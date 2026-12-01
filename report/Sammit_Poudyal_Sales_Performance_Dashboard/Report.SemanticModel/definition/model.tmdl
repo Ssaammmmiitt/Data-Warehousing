@@ -1,0 +1,44 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_ProTooling = ["DevMode"]
+
+annotation PBI_QueryOrder = ["DIM_DAY","DIM_CUSTOMER","DIM_CATEGORY","DIM_ITEM","DIM_DIVISION","DIM_DEPARTMENT","FCT_SALES","DIM_LOCN","DIM_REGION","DIM_SUBCATEGORY","DIM_CITY","FCT_INVENTORY","_Measures"]
+
+ref table DIM_DAY
+ref table DateTableTemplate_35d4c99d-79b6-43c0-9481-a9a3e757e092
+ref table DIM_CUSTOMER
+ref table LocalDateTable_938687ee-ec30-44da-bce6-e7049a497035
+ref table LocalDateTable_4b077b2e-a91a-4271-81da-649064e76a34
+ref table LocalDateTable_946f4788-49c7-4b39-bd9e-9ca60b975fbd
+ref table DIM_ITEM
+ref table LocalDateTable_28ce7587-aee9-455a-82b0-b2fe5e5b0b55
+ref table LocalDateTable_464f062a-95cd-4126-8143-f832c5868dec
+ref table LocalDateTable_8aeb0f23-c018-4ea8-bab9-d26932fe160f
+ref table LocalDateTable_c0456323-e937-4b7d-9818-43dc4b5d5da6
+ref table FCT_SALES
+ref table LocalDateTable_450097d1-f98d-46ad-a5d7-e19a8f508385
+ref table LocalDateTable_79741e92-521f-411b-83ae-3346ae1c88fe
+ref table LocalDateTable_a35f6f77-5673-4620-ab48-279f79a19fa5
+ref table DIM_LOCN
+ref table LocalDateTable_b500ce19-6e2e-4e83-ac5b-30f0bcc1fc59
+ref table LocalDateTable_e801c740-7278-417c-8c4b-cb03b7378d1e
+ref table LocalDateTable_115d2f81-d3d2-43d2-b87d-baa8e2085619
+ref table LocalDateTable_89f839bf-1a60-4c35-b9d7-9149eba12627
+ref table FCT_INVENTORY
+ref table LocalDateTable_c78040d7-944d-4f7e-bc19-f7b20c440b1f
+ref table LocalDateTable_0392b5b0-2f8e-4aef-a982-317bbf3aa4ad
+ref table LocalDateTable_6929bded-efa3-4bd5-817a-c2440f20ac13
+ref table _Measures
+ref table 'Slicer Quarter'
+
+ref cultureInfo en-US
+

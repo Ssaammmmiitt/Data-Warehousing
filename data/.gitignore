@@ -1,0 +1,31 @@
+# Generated pipeline / history files — keep structure + any READMEs
+landing/*.csv
+archive/**/*
+!archive/**/README.md
+!archive/**/README.*
+!archive/**/.gitkeep
+archive_hist/**/*
+!archive_hist/**/README.md
+!archive_hist/**/README.*
+!archive_hist/**/.gitkeep
+archive_report/**/*
+!archive_report/**/README.md
+!archive_report/**/README.*
+!archive_report/**/.gitkeep
+history/**/*
+!history/**/README.md
+!history/**/README.*
+!history/**/.gitkeep
+store/*.txt
+store/*.csv
+**/*.parquet
+**/*.zip
+
+# Seed calendar is small and useful in-repo
+!seed/
+!seed/**
+
+# Placeholders + docs at data root
+!**/.gitkeep
+!README.md
+!README.*

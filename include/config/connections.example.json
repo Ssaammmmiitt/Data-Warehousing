@@ -1,0 +1,33 @@
+{
+  "snowflake_medallion": {
+    "conn_type": "snowflake",
+    "description": "Key-pair auth as AIRFLOW_SVC. The private key is a mounted file, never stored here.",
+    "login": "AIRFLOW_SVC",
+    "schema": "BRONZE",
+    "extra": {
+      "account": "<ORGNAME>-<ACCOUNTNAME>",
+      "warehouse": "MEDALLION_WH",
+      "database": "MEDALLION_DB",
+      "role": "MEDALLION_ROLE",
+      "private_key_file": "/opt/airflow/secrets/rsa_key.p8"
+    }
+  },
+  "fs_landing": {
+    "conn_type": "fs",
+    "description": "Base folder the FileSensor watches for the four daily drops.",
+    "extra": {
+      "path": "/opt/airflow/data/landing"
+    }
+  },
+  "smtp_default": {
+    "conn_type": "smtp",
+    "description": "Local Mailpit SMTP (L11). Host is the compose service name.",
+    "host": "mailpit",
+    "port": 1025,
+    "login": "",
+    "password": "",
+    "extra": {
+      "from_email": "airflow@medallion.local"
+    }
+  }
+}

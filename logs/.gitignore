@@ -1,0 +1,6 @@
+# Airflow / local logs
+*
+!.gitignore
+!.gitkeep
+!README.md
+!README.*

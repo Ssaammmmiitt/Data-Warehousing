@@ -1,0 +1,10 @@
+# Private working encyclopedia — keep other teaching docs
+final_state.md
+powerbi.md
+agent_context_2.md
+*.bak
+~$*
+
+# Keep READMEs
+!README.md
+!README.*

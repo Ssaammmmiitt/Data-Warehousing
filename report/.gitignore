@@ -1,0 +1,14 @@
+# Power BI Desktop project local files (Microsoft default + extras)
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+**/.pbi/unappliedChanges.json
+
+# Exported Desktop binaries (prefer .pbip source)
+*.pbix
+*.pbit
+
+# Keep docs
+!README.md
+!**/README.md
+!README.*
+!**/README.*

@@ -1,0 +1,24 @@
+{
+  "medallion_config": {
+    "database": "MEDALLION_HIST_DB",
+    "warehouse": "MEDALLION_WH",
+    "schemas": {
+      "bronze": "BRONZE",
+      "silver": "SILVER",
+      "gold": "GOLD",
+      "audit": "AUDIT"
+    },
+    "landing_path": "/opt/airflow/data/landing",
+    "archive_path": "/opt/airflow/data/archive_hist",
+    "seed_path": "/opt/airflow/data/seed",
+    "history_path": "/opt/airflow/data/history/files",
+    "outlier_rules": {
+      "price_ratio_max": 10,
+      "price_ratio_min": 0.1,
+      "max_sold_qty": 1000,
+      "max_line_net_amt": 50000,
+      "max_on_hand_qty": 100000
+    },
+    "alert_email": "poudyal.sammit.work@gmail.com"
+  }
+}

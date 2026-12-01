@@ -1,0 +1,28 @@
+-- Phase 0: clone the LIVE database, then empty ONLY the clone.
+-- NEVER run DROP SCHEMA against MEDALLION_DB.
+-- Run as SYSADMIN (or a role that can clone / grant).
+
+USE ROLE SYSADMIN;
+USE WAREHOUSE MEDALLION_WH;
+
+-- Optional freeze (point-in-time safety copy of the working ETL DB).
+CREATE DATABASE IF NOT EXISTS MEDALLION_DB_SNAPSHOT_20261125 CLONE MEDALLION_DB
+    COMMENT = 'Frozen copy of MEDALLION_DB before history bulk work';
+
+-- Working clone for 2023→today history + Power BI.
+CREATE DATABASE IF NOT EXISTS MEDALLION_HIST_DB CLONE MEDALLION_DB
+    COMMENT = 'History bulk ETL + reports. MEDALLION_DB stays untouched.';
+
+-- Clones do not copy database-level grants.
+GRANT USAGE, CREATE SCHEMA ON DATABASE MEDALLION_HIST_DB TO ROLE MEDALLION_ROLE;
+
+-- Empty the clone so DDL IF NOT EXISTS does not keep old shapes / high water.
+DROP SCHEMA IF EXISTS MEDALLION_HIST_DB.BRONZE CASCADE;
+DROP SCHEMA IF EXISTS MEDALLION_HIST_DB.SILVER CASCADE;
+DROP SCHEMA IF EXISTS MEDALLION_HIST_DB.GOLD   CASCADE;
+DROP SCHEMA IF EXISTS MEDALLION_HIST_DB.AUDIT  CASCADE;
+
+-- ===== Verify (run after) =====
+-- SHOW SCHEMAS IN DATABASE MEDALLION_HIST_DB;
+-- SELECT COUNT(*) FROM MEDALLION_DB.GOLD.FCT_SALES;              -- unchanged
+-- SELECT COUNT(*) FROM MEDALLION_DB_SNAPSHOT_20261125.GOLD.FCT_SALES;

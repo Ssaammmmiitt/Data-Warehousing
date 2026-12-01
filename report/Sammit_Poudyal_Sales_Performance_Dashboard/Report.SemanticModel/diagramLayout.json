@@ -1,0 +1,126 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 263.47480057304125,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 911,
+            "y": 0
+          },
+          "nodeIndex": "DIM_CUSTOMER",
+          "nodeLineageTag": "eded6c43-b199-46fa-a42d-a5a0430dbbfa",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 1
+        },
+        {
+          "location": {
+            "x": 53.621027279028226,
+            "y": 557.51444978018424
+          },
+          "nodeIndex": "DIM_DAY",
+          "nodeLineageTag": "e0dcd1c1-906c-4fde-8bbb-3b4656e7ff80",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 2
+        },
+        {
+          "location": {
+            "x": 103.11198526062992,
+            "y": 0
+          },
+          "nodeIndex": "DIM_ITEM",
+          "nodeLineageTag": "20ca7ade-23d7-4804-af7b-8223cb814ead",
+          "size": {
+            "height": 287.73601880342164,
+            "width": 234
+          },
+          "zIndex": 3
+        },
+        {
+          "location": {
+            "x": 902.82588684139444,
+            "y": 617.21656790820339
+          },
+          "nodeIndex": "DIM_LOCN",
+          "nodeLineageTag": "0c48e548-6ae0-41b7-a8c3-261f36c36213",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 4
+        },
+        {
+          "location": {
+            "x": 646.90867923031988,
+            "y": 267.7631052781332
+          },
+          "nodeIndex": "FCT_INVENTORY",
+          "nodeLineageTag": "3390ae55-71ac-45af-8e0c-c0701cc617d5",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 5
+        },
+        {
+          "location": {
+            "x": 373.23546963446961,
+            "y": 269.26753899902826
+          },
+          "nodeIndex": "FCT_SALES",
+          "nodeLineageTag": "2b274f62-84cf-45fd-8a4f-5611b6d49f37",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 6
+        },
+        {
+          "location": {
+            "x": 1200.2403643383536,
+            "y": 416.418515890332
+          },
+          "nodeIndex": "_Measures",
+          "nodeLineageTag": "f36aed77-1416-494d-af70-a74d406e3a03",
+          "size": {
+            "height": 544.05897542518585,
+            "width": 186.35030202402459
+          },
+          "zIndex": 8
+        },
+        {
+          "location": {
+            "x": 1206.3854642312051,
+            "y": 215.659190026175
+          },
+          "nodeIndex": "Slicer Quarter",
+          "nodeLineageTag": "a794ff89-e773-4b04-93a8-028c318a4a2e",
+          "size": {
+            "height": 145,
+            "width": 194.759072255079
+          },
+          "zIndex": 7
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 71.354072416455665,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

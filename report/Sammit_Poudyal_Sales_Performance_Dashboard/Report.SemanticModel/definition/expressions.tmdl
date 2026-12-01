@@ -1,0 +1,84 @@
+expression DIM_CATEGORY =
+		let
+		    Source = Snowflake.Databases("bgwifit-jd83290.snowflakecomputing.com","MEDALLION_WH",[Implementation="2.0"]),
+		    MEDALLION_HIST_DB_Database = Source{[Name="MEDALLION_HIST_DB",Kind="Database"]}[Data],
+		    GOLD_Schema = MEDALLION_HIST_DB_Database{[Name="GOLD",Kind="Schema"]}[Data],
+		    DIM_CATEGORY_Table = GOLD_Schema{[Name="DIM_CATEGORY",Kind="Table"]}[Data]
+		in
+		    DIM_CATEGORY_Table
+	lineageTag: 0571b75b-99c4-4739-8e74-6fb31e80dfce
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression DIM_DIVISION =
+		let
+		    Source = Snowflake.Databases("bgwifit-jd83290.snowflakecomputing.com","MEDALLION_WH",[Implementation="2.0"]),
+		    MEDALLION_HIST_DB_Database = Source{[Name="MEDALLION_HIST_DB",Kind="Database"]}[Data],
+		    GOLD_Schema = MEDALLION_HIST_DB_Database{[Name="GOLD",Kind="Schema"]}[Data],
+		    DIM_DIVISION_Table = GOLD_Schema{[Name="DIM_DIVISION",Kind="Table"]}[Data]
+		in
+		    DIM_DIVISION_Table
+	lineageTag: 1de23e73-366e-4c0c-b1f6-ba1229e599f3
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression DIM_DEPARTMENT =
+		let
+		    Source = Snowflake.Databases("bgwifit-jd83290.snowflakecomputing.com","MEDALLION_WH",[Implementation="2.0"]),
+		    MEDALLION_HIST_DB_Database = Source{[Name="MEDALLION_HIST_DB",Kind="Database"]}[Data],
+		    GOLD_Schema = MEDALLION_HIST_DB_Database{[Name="GOLD",Kind="Schema"]}[Data],
+		    DIM_DEPARTMENT_Table = GOLD_Schema{[Name="DIM_DEPARTMENT",Kind="Table"]}[Data]
+		in
+		    DIM_DEPARTMENT_Table
+	lineageTag: a7c8da1a-98ee-44d3-84e8-a7bf3be268f6
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression DIM_REGION =
+		let
+		    Source = Snowflake.Databases("bgwifit-jd83290.snowflakecomputing.com","MEDALLION_WH",[Implementation="2.0"]),
+		    MEDALLION_HIST_DB_Database = Source{[Name="MEDALLION_HIST_DB",Kind="Database"]}[Data],
+		    GOLD_Schema = MEDALLION_HIST_DB_Database{[Name="GOLD",Kind="Schema"]}[Data],
+		    DIM_REGION_Table = GOLD_Schema{[Name="DIM_REGION",Kind="Table"]}[Data]
+		in
+		    DIM_REGION_Table
+	lineageTag: 97bdecc2-87ff-42b0-b7c4-afdbfe6bfea8
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression DIM_SUBCATEGORY =
+		let
+		    Source = Snowflake.Databases("bgwifit-jd83290.snowflakecomputing.com","MEDALLION_WH",[Implementation="2.0"]),
+		    MEDALLION_HIST_DB_Database = Source{[Name="MEDALLION_HIST_DB",Kind="Database"]}[Data],
+		    GOLD_Schema = MEDALLION_HIST_DB_Database{[Name="GOLD",Kind="Schema"]}[Data],
+		    DIM_SUBCATEGORY_Table = GOLD_Schema{[Name="DIM_SUBCATEGORY",Kind="Table"]}[Data]
+		in
+		    DIM_SUBCATEGORY_Table
+	lineageTag: 7ba918c3-e3b2-4063-988c-7fa250239963
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression DIM_CITY =
+		let
+		    Source = Snowflake.Databases("bgwifit-jd83290.snowflakecomputing.com","MEDALLION_WH",[Implementation="2.0"]),
+		    MEDALLION_HIST_DB_Database = Source{[Name="MEDALLION_HIST_DB",Kind="Database"]}[Data],
+		    GOLD_Schema = MEDALLION_HIST_DB_Database{[Name="GOLD",Kind="Schema"]}[Data],
+		    DIM_CITY_Table = GOLD_Schema{[Name="DIM_CITY",Kind="Table"]}[Data]
+		in
+		    DIM_CITY_Table
+	lineageTag: 523bd746-9b76-4841-9f00-92e23b9b79f8
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

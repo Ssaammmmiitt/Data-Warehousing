@@ -1,0 +1,278 @@
+table DIM_DAY
+	lineageTag: e0dcd1c1-906c-4fde-8bbb-3b4656e7ff80
+	dataCategory: Time
+
+	column DAY_KY
+		dataType: double
+		isHidden
+		lineageTag: 6aed33e7-ff88-499d-b655-a35454bbe218
+		summarizeBy: none
+		sourceColumn: DAY_KY
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column CALENDAR_DT
+		dataType: dateTime
+		isKey
+		formatString: Long Date
+		lineageTag: c216074e-d51f-4a64-9255-786796a4e68b
+		summarizeBy: none
+		sourceColumn: CALENDAR_DT
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column DAY_OF_MONTH
+		dataType: double
+		lineageTag: e0ba574c-0505-44c5-b638-beb21eb90a87
+		summarizeBy: sum
+		sourceColumn: DAY_OF_MONTH
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column DAY_OF_WEEK_NUM
+		dataType: double
+		lineageTag: 4975cea8-a952-4e26-9050-ccdc5606bb78
+		summarizeBy: sum
+		sourceColumn: DAY_OF_WEEK_NUM
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column DAY_OF_WEEK_NM
+		dataType: string
+		lineageTag: 04e325d2-cc42-4712-9e4e-b6720661a9d8
+		summarizeBy: none
+		sourceColumn: DAY_OF_WEEK_NM
+
+		annotation SummarizationSetBy = Automatic
+
+	column WEEK_OF_YEAR_NUM
+		dataType: double
+		lineageTag: e6e21d86-0d41-485c-a4db-26f730c65ead
+		summarizeBy: sum
+		sourceColumn: WEEK_OF_YEAR_NUM
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column MONTH_NUM
+		dataType: double
+		lineageTag: b417cbac-f01a-4184-99a8-97deb92bd0db
+		summarizeBy: sum
+		sourceColumn: MONTH_NUM
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column MONTH_NM
+		dataType: string
+		lineageTag: 98a50fde-8295-44c5-bef1-62f9ffaa5582
+		summarizeBy: none
+		sourceColumn: MONTH_NM
+
+		annotation SummarizationSetBy = Automatic
+
+	column QUARTER_NUM
+		dataType: double
+		lineageTag: 558d490a-11c6-43a9-ad4b-58406b777e86
+		summarizeBy: sum
+		sourceColumn: QUARTER_NUM
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column YEAR_NUM
+		dataType: double
+		lineageTag: b29ff1f9-1d7f-4165-8cd0-662b81e0efb7
+		summarizeBy: sum
+		sourceColumn: YEAR_NUM
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column WEEKEND_FLG
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 34b6b062-7cd3-42a0-abbb-49c6dd98cba8
+		summarizeBy: none
+		sourceColumn: WEEKEND_FLG
+
+		annotation SummarizationSetBy = Automatic
+
+	column HOLIDAY_FLG
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 15974ba8-a67d-4e4a-8f67-d64f6b7c11ae
+		summarizeBy: none
+		sourceColumn: HOLIDAY_FLG
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Year Quarter' = DIM_DAY[YEAR_NUM] & " Q" & DIM_DAY[QUARTER_NUM]
+		lineageTag: aeeca4ab-ef1d-47f9-9df4-c2390606dd7f
+		summarizeBy: none
+		sortByColumn: 'Year Quarter Sort'
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Year Quarter Sort' = DIM_DAY[YEAR_NUM] * 10 + DIM_DAY[QUARTER_NUM]
+		isHidden
+		lineageTag: 35d88491-97ee-4a7f-a63e-ee8bf18027cc
+		summarizeBy: sum
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Month Label' = DIM_DAY[MONTH_NM] & " " & DIM_DAY[YEAR_NUM]
+		lineageTag: fd7ece5f-a5f7-470b-ba4c-5a4f3e4fe8b2
+		summarizeBy: none
+		sortByColumn: 'Month Sort'
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month Sort' = DIM_DAY[YEAR_NUM] * 100 + DIM_DAY[MONTH_NUM]
+		isHidden
+		lineageTag: 98eebdc1-df30-4854-b1a5-7568b19dfe96
+		summarizeBy: sum
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Week Label' = ```
+			
+			    "W" & FORMAT ( DIM_DAY[WEEK_OF_YEAR_NUM], "00" ) & " " & DIM_DAY[YEAR_NUM]
+			```
+		lineageTag: ccf53696-c62d-4f05-8b81-71cc8f5f990f
+		summarizeBy: none
+		sortByColumn: 'Week Sort'
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Week Sort' = DIM_DAY[YEAR_NUM] * 100 + DIM_DAY[WEEK_OF_YEAR_NUM]
+		isHidden
+		lineageTag: 63ae13bf-9fde-4d2b-8ada-f4d22a35e724
+		summarizeBy: sum
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Quarter Start' =
+			
+			DATE ( DIM_DAY[YEAR_NUM], ( DIM_DAY[QUARTER_NUM] - 1 ) * 3 + 1, 1 )
+		formatString: yyyy-mm-dd
+		lineageTag: 745e99ca-43e2-4a2c-9ae1-ba8b2c851e2f
+		summarizeBy: none
+
+		changedProperty = DataType
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column 'Quarter End' =
+			
+			EOMONTH ( DATE ( DIM_DAY[YEAR_NUM], DIM_DAY[QUARTER_NUM] * 3, 1 ), 0 )
+		formatString: yyyy-mm-dd
+		lineageTag: 709aaaa4-7c23-4e17-8f47-2766a84a4b3a
+		summarizeBy: none
+
+		changedProperty = DataType
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column 'Day Of Quarter' =
+			
+			DATEDIFF ( [Quarter Start], DIM_DAY[CALENDAR_DT], DAY ) + 1
+		formatString: 0
+		lineageTag: ca221264-1edf-4c06-82dd-5133b3120d6a
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+	hierarchy Calendar
+		lineageTag: 6049ca3b-5594-4e3d-a05d-09cfe495d466
+
+		level YEAR_NUM
+			lineageTag: 22c77fdb-93c3-4fbf-83cb-527b053f22c9
+			column: YEAR_NUM
+
+		level QUARTER_NUM
+			lineageTag: 95a7c329-f283-4780-92c9-2504a1bb6127
+			column: QUARTER_NUM
+
+		level MONTH_NM
+			lineageTag: 01809907-77ce-49a4-920e-99f2b5bd347c
+			column: MONTH_NM
+
+		level CALENDAR_DT
+			lineageTag: 35823223-921c-4775-811a-fbdd8bd2159e
+			column: CALENDAR_DT
+
+	hierarchy 'Trading Calendar'
+		lineageTag: 675cb6e6-2117-43fa-83e0-60d2980b08e3
+
+		level 'Year Quarter'
+			lineageTag: 5a0ca55a-a3b9-49d0-b248-a96d15df6788
+			column: 'Year Quarter'
+
+		level 'Month Label'
+			lineageTag: cd6919a9-3d76-4dd4-9f73-368b22edc9b4
+			column: 'Month Label'
+
+		level 'Week Label'
+			lineageTag: 90e2b0d9-664d-454f-b776-dffc580be747
+			column: 'Week Label'
+
+		level CALENDAR_DT
+			lineageTag: cd9b52d3-1aa4-4cd4-a84e-282b076c8332
+			column: CALENDAR_DT
+
+	partition DIM_DAY = m
+		mode: import
+		source =
+				let
+				    Source = Snowflake.Databases("bgwifit-jd83290.snowflakecomputing.com","MEDALLION_WH",[Implementation="2.0"]),
+				    MEDALLION_HIST_DB_Database = Source{[Name="MEDALLION_HIST_DB",Kind="Database"]}[Data],
+				    GOLD_Schema = MEDALLION_HIST_DB_Database{[Name="GOLD",Kind="Schema"]}[Data],
+				    DIM_DAY_Table = GOLD_Schema{[Name="DIM_DAY",Kind="Table"]}[Data]
+				in
+				    DIM_DAY_Table
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

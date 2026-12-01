@@ -1,0 +1,113 @@
+relationship cddd3a92-9e22-4772-a89e-7363ff17bbb7
+	joinOnDateBehavior: datePartOnly
+	fromColumn: DIM_CUSTOMER.LAST_SEEN_DT
+	toColumn: LocalDateTable_938687ee-ec30-44da-bce6-e7049a497035.Date
+
+relationship 1355f788-ae2e-4e1b-bf17-741a7bfd4dbe
+	joinOnDateBehavior: datePartOnly
+	fromColumn: DIM_CUSTOMER.INSERT_TS
+	toColumn: LocalDateTable_4b077b2e-a91a-4271-81da-649064e76a34.Date
+
+relationship 49fd6b9e-fae8-43d3-bcbc-1ba27850211a
+	joinOnDateBehavior: datePartOnly
+	fromColumn: DIM_CUSTOMER.UPDATE_TS
+	toColumn: LocalDateTable_946f4788-49c7-4b39-bd9e-9ca60b975fbd.Date
+
+relationship dd6b09b7-0ce3-4d1e-8dc4-3aa747d152aa
+	joinOnDateBehavior: datePartOnly
+	fromColumn: DIM_ITEM.EFFECTIVE_START_DT
+	toColumn: LocalDateTable_28ce7587-aee9-455a-82b0-b2fe5e5b0b55.Date
+
+relationship 1cabfffc-607d-46f4-aa41-2bb11f0a7af9
+	joinOnDateBehavior: datePartOnly
+	fromColumn: DIM_ITEM.EFFECTIVE_END_DT
+	toColumn: LocalDateTable_464f062a-95cd-4126-8143-f832c5868dec.Date
+
+relationship f1d7317a-ed2b-4cd9-a440-16625c67bb64
+	joinOnDateBehavior: datePartOnly
+	fromColumn: DIM_ITEM.INSERT_TS
+	toColumn: LocalDateTable_8aeb0f23-c018-4ea8-bab9-d26932fe160f.Date
+
+relationship 4770a0e4-2932-41a4-8b2b-495bca297cf9
+	joinOnDateBehavior: datePartOnly
+	fromColumn: DIM_ITEM.UPDATE_TS
+	toColumn: LocalDateTable_c0456323-e937-4b7d-9818-43dc4b5d5da6.Date
+
+relationship 8d395dab-4a33-441a-b35b-91f4de576345
+	joinOnDateBehavior: datePartOnly
+	fromColumn: FCT_SALES.SALE_DT
+	toColumn: LocalDateTable_450097d1-f98d-46ad-a5d7-e19a8f508385.Date
+
+relationship fc65701f-7b0d-410f-98a8-c1d6425ce0b9
+	joinOnDateBehavior: datePartOnly
+	fromColumn: FCT_SALES.INSERT_TS
+	toColumn: LocalDateTable_79741e92-521f-411b-83ae-3346ae1c88fe.Date
+
+relationship 76563513-9632-433b-a362-9d84553338dd
+	joinOnDateBehavior: datePartOnly
+	fromColumn: FCT_SALES.UPDATE_TS
+	toColumn: LocalDateTable_a35f6f77-5673-4620-ab48-279f79a19fa5.Date
+
+relationship 6a935e03-56b4-4725-83ac-df49eec10305
+	joinOnDateBehavior: datePartOnly
+	fromColumn: DIM_LOCN.EFFECTIVE_START_DT
+	toColumn: LocalDateTable_b500ce19-6e2e-4e83-ac5b-30f0bcc1fc59.Date
+
+relationship 50a2db33-991a-4fc5-93ce-fc96f61f174a
+	joinOnDateBehavior: datePartOnly
+	fromColumn: DIM_LOCN.EFFECTIVE_END_DT
+	toColumn: LocalDateTable_e801c740-7278-417c-8c4b-cb03b7378d1e.Date
+
+relationship 6d3bdd29-f2e4-4430-8e98-e348c78f35e2
+	joinOnDateBehavior: datePartOnly
+	fromColumn: DIM_LOCN.INSERT_TS
+	toColumn: LocalDateTable_115d2f81-d3d2-43d2-b87d-baa8e2085619.Date
+
+relationship 1dec789d-871d-4ba1-ba2b-a028085b19f0
+	joinOnDateBehavior: datePartOnly
+	fromColumn: DIM_LOCN.UPDATE_TS
+	toColumn: LocalDateTable_89f839bf-1a60-4c35-b9d7-9149eba12627.Date
+
+relationship cf6b341d-f372-4864-b64f-60eb6e9c1e1c
+	joinOnDateBehavior: datePartOnly
+	fromColumn: FCT_INVENTORY.EFFECTIVE_END_DT
+	toColumn: LocalDateTable_c78040d7-944d-4f7e-bc19-f7b20c440b1f.Date
+
+relationship 32672bb2-43e5-4f6e-82a0-aa26f40b7499
+	joinOnDateBehavior: datePartOnly
+	fromColumn: FCT_INVENTORY.INSERT_TS
+	toColumn: LocalDateTable_0392b5b0-2f8e-4aef-a982-317bbf3aa4ad.Date
+
+relationship 23d22e45-815e-49ea-88ed-c5a1e13461f3
+	joinOnDateBehavior: datePartOnly
+	fromColumn: FCT_INVENTORY.UPDATE_TS
+	toColumn: LocalDateTable_6929bded-efa3-4bd5-817a-c2440f20ac13.Date
+
+relationship AutoDetected_8dba3754-1e43-4523-a0a8-dcdcc5e69fcc
+	fromColumn: FCT_SALES.DAY_KY
+	toColumn: DIM_DAY.DAY_KY
+
+relationship AutoDetected_9890be09-0b0a-411c-81b8-73d14298d31e
+	fromColumn: FCT_SALES.CUSTOMER_KY
+	toColumn: DIM_CUSTOMER.CUSTOMER_KY
+
+relationship AutoDetected_d21b6474-35f1-47fc-bdf9-07048984ca62
+	fromColumn: FCT_SALES.ITEM_KY
+	toColumn: DIM_ITEM.ITEM_KY
+
+relationship AutoDetected_a95b1cba-66bb-433c-8da1-7d7f7bf91330
+	fromColumn: FCT_INVENTORY.ITEM_KY
+	toColumn: DIM_ITEM.ITEM_KY
+
+relationship AutoDetected_90b5ad27-46fe-474e-972d-a53fff00fad7
+	fromColumn: FCT_SALES.LOCN_KY
+	toColumn: DIM_LOCN.LOCN_KY
+
+relationship AutoDetected_df67ff91-3183-4155-b9ba-afa843758058
+	fromColumn: FCT_INVENTORY.LOCN_KY
+	toColumn: DIM_LOCN.LOCN_KY
+
+relationship 046a6dcb-fd93-484d-b20b-7f30ddaf0910
+	fromColumn: FCT_INVENTORY.SNAPSHOT_DT
+	toColumn: DIM_DAY.CALENDAR_DT
+
