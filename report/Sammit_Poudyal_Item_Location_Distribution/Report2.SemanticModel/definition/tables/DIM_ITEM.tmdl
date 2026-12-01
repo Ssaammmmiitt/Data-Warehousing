@@ -1,0 +1,254 @@
+table DIM_ITEM
+	lineageTag: 20ca7ade-23d7-4804-af7b-8223cb814ead
+
+	column ITEM_KY
+		dataType: double
+		isHidden
+		lineageTag: 4b38783f-7be7-429f-8b66-56cdf733beb7
+		summarizeBy: none
+		sourceColumn: ITEM_KY
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ITEM_ID
+		dataType: string
+		lineageTag: 5d9b815d-c446-4a11-9dda-89910ff191c9
+		summarizeBy: none
+		sourceColumn: ITEM_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column ITEM_NM
+		dataType: string
+		lineageTag: 29de9baf-500f-4a85-928c-bae2bc40141c
+		summarizeBy: none
+		sourceColumn: ITEM_NM
+
+		annotation SummarizationSetBy = Automatic
+
+	column ITEM_DESC
+		dataType: string
+		lineageTag: 258d8785-3f0d-4951-9c22-3bff42fd2b1c
+		summarizeBy: none
+		sourceColumn: ITEM_DESC
+
+		annotation SummarizationSetBy = Automatic
+
+	column BRAND_NM
+		dataType: string
+		lineageTag: eb66640c-abee-48ab-8fd6-fe81eae59775
+		summarizeBy: none
+		sourceColumn: BRAND_NM
+
+		annotation SummarizationSetBy = Automatic
+
+	column ITEM_TYPE
+		dataType: string
+		lineageTag: 7a1b34e0-1546-49c9-8b92-0ac66c6ea4f1
+		summarizeBy: none
+		sourceColumn: ITEM_TYPE
+
+		annotation SummarizationSetBy = Automatic
+
+	column ACTIVE_FLG
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 8cf828a9-ebab-496f-92ba-9125a06f5399
+		summarizeBy: none
+		sourceColumn: ACTIVE_FLG
+
+		annotation SummarizationSetBy = Automatic
+
+	column SIZE_NM
+		dataType: string
+		lineageTag: e8bc7aca-a68e-49b7-997a-4a16474d81fd
+		summarizeBy: none
+		sourceColumn: SIZE_NM
+
+		annotation SummarizationSetBy = Automatic
+
+	column COLOUR_NM
+		dataType: string
+		lineageTag: b5bae17a-8edb-4a33-a892-5ee93eb2906f
+		summarizeBy: none
+		sourceColumn: COLOUR_NM
+
+		annotation SummarizationSetBy = Automatic
+
+	column EFFECTIVE_START_DT
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		lineageTag: 1c4f1916-5792-40d1-8d9f-4f95a0b6a78a
+		summarizeBy: none
+		sourceColumn: EFFECTIVE_START_DT
+
+		variation Variation
+			isDefault
+			relationship: dd6b09b7-0ce3-4d1e-8dc4-3aa747d152aa
+			defaultHierarchy: LocalDateTable_28ce7587-aee9-455a-82b0-b2fe5e5b0b55.'Date Hierarchy'
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column EFFECTIVE_END_DT
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		lineageTag: 745161e3-b240-4113-a32e-8a9a0351959b
+		summarizeBy: none
+		sourceColumn: EFFECTIVE_END_DT
+
+		variation Variation
+			isDefault
+			relationship: 1cabfffc-607d-46f4-aa41-2bb11f0a7af9
+			defaultHierarchy: LocalDateTable_464f062a-95cd-4126-8143-f832c5868dec.'Date Hierarchy'
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column CURRENT_FLG
+		dataType: boolean
+		isHidden
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 176db8ab-601e-42ce-b6d1-2791066e1e03
+		summarizeBy: none
+		sourceColumn: CURRENT_FLG
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column INSERT_TS
+		dataType: dateTime
+		isHidden
+		formatString: General Date
+		lineageTag: 3846b9dc-18fc-482b-afcb-993c8a32e22d
+		summarizeBy: none
+		sourceColumn: INSERT_TS
+
+		variation Variation
+			isDefault
+			relationship: f1d7317a-ed2b-4cd9-a440-16625c67bb64
+			defaultHierarchy: LocalDateTable_8aeb0f23-c018-4ea8-bab9-d26932fe160f.'Date Hierarchy'
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column UPDATE_TS
+		dataType: dateTime
+		isHidden
+		formatString: General Date
+		lineageTag: 9a22b952-6cad-427c-9ce2-5cd7d9934e7a
+		summarizeBy: none
+		sourceColumn: UPDATE_TS
+
+		variation Variation
+			isDefault
+			relationship: 4770a0e4-2932-41a4-8b2b-495bca297cf9
+			defaultHierarchy: LocalDateTable_c0456323-e937-4b7d-9818-43dc4b5d5da6.'Date Hierarchy'
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column SUBCATEGORY_ID
+		dataType: string
+		lineageTag: f1c24001-52a9-44cc-9338-eb63675e04ff
+		summarizeBy: none
+		sourceColumn: SUBCATEGORY_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column SUBCATEGORY_NM
+		dataType: string
+		lineageTag: ff599bb1-7243-4573-8b48-f39d779114b9
+		summarizeBy: none
+		sourceColumn: SUBCATEGORY_NM
+
+		annotation SummarizationSetBy = Automatic
+
+	column CATEGORY_ID
+		dataType: string
+		lineageTag: 70e5d160-6c5d-4d7d-9a9e-6ab1ae027dc1
+		summarizeBy: none
+		sourceColumn: CATEGORY_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column CATEGORY_NM
+		dataType: string
+		lineageTag: 29abcb6a-cb39-4f35-86f8-a6b61b6c1845
+		summarizeBy: none
+		sourceColumn: CATEGORY_NM
+
+		annotation SummarizationSetBy = Automatic
+
+	column DEPARTMENT_ID
+		dataType: string
+		lineageTag: de23c92d-49c4-46ba-9835-32457f3b8f51
+		summarizeBy: none
+		sourceColumn: DEPARTMENT_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column DEPARTMENT_NM
+		dataType: string
+		lineageTag: a728ebab-040a-4f47-937c-f4f10b227b66
+		summarizeBy: none
+		sourceColumn: DEPARTMENT_NM
+
+		annotation SummarizationSetBy = Automatic
+
+	hierarchy Product
+		lineageTag: 35e2cfe8-d59c-4127-8480-26d3eb4c4201
+
+		level DEPARTMENT_NM
+			lineageTag: 98d72837-a48b-405f-a775-ae409636deba
+			column: DEPARTMENT_NM
+
+		level CATEGORY_NM
+			lineageTag: ef596ac4-0a90-431e-808d-c4d338c02da1
+			column: CATEGORY_NM
+
+		level SUBCATEGORY_NM
+			lineageTag: 0b2f3986-3150-415c-acc3-374b9bee3175
+			column: SUBCATEGORY_NM
+
+		level ITEM_NM
+			lineageTag: 1438a1f0-1184-47d0-af6f-4249ccd38843
+			column: ITEM_NM
+
+	partition DIM_ITEM = m
+		mode: import
+		source =
+				let
+				    Source = Snowflake.Databases("bgwifit-jd83290.snowflakecomputing.com","MEDALLION_WH",[Implementation="2.0"]),
+				    MEDALLION_HIST_DB_Database = Source{[Name="MEDALLION_HIST_DB",Kind="Database"]}[Data],
+				    GOLD_Schema = MEDALLION_HIST_DB_Database{[Name="GOLD",Kind="Schema"]}[Data],
+				    DIM_ITEM_Table = GOLD_Schema{[Name="DIM_ITEM",Kind="Table"]}[Data],
+				    #"Merged Queries" = Table.NestedJoin(DIM_ITEM_Table, {"SUBCATEGORY_KY"}, DIM_SUBCATEGORY, {"SUBCATEGORY_KY"}, "DIM_SUBCATEGORY", JoinKind.LeftOuter),
+				    #"Expanded DIM_SUBCATEGORY" = Table.ExpandTableColumn(#"Merged Queries", "DIM_SUBCATEGORY", {"SUBCATEGORY_ID", "SUBCATEGORY_NM", "CATEGORY_KY"}, {"SUBCATEGORY_ID", "SUBCATEGORY_NM", "CATEGORY_KY"}),
+				    #"Merged Queries1" = Table.NestedJoin(#"Expanded DIM_SUBCATEGORY", {"CATEGORY_KY"}, DIM_CATEGORY, {"CATEGORY_KY"}, "DIM_CATEGORY", JoinKind.LeftOuter),
+				    #"Expanded DIM_CATEGORY" = Table.ExpandTableColumn(#"Merged Queries1", "DIM_CATEGORY", {"CATEGORY_ID", "CATEGORY_NM", "DEPARTMENT_KY"}, {"CATEGORY_ID", "CATEGORY_NM", "DEPARTMENT_KY"}),
+				    #"Merged Queries2" = Table.NestedJoin(#"Expanded DIM_CATEGORY", {"DEPARTMENT_KY"}, DIM_DEPARTMENT, {"DEPARTMENT_KY"}, "DIM_DEPARTMENT", JoinKind.LeftOuter),
+				    #"Expanded DIM_DEPARTMENT" = Table.ExpandTableColumn(#"Merged Queries2", "DIM_DEPARTMENT", {"DEPARTMENT_ID", "DEPARTMENT_NM"}, {"DEPARTMENT_ID", "DEPARTMENT_NM"}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Expanded DIM_DEPARTMENT",{"SUBCATEGORY_KY", "CATEGORY_KY", "DEPARTMENT_KY"})
+				in
+				    #"Removed Columns"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

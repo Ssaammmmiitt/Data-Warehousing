@@ -191,4 +191,4 @@ Set Quarter **2026 Q4** → Save.
 
 ~1,400 DAG days is too slow for a demo. History is generated with the same pipeline code, loaded set-based into **`MEDALLION_HIST_DB`**, then Power BI imports Gold. Details: [`history_bulk_guide.md`](history_bulk_guide.md).
 
-Report 2 (bands / colour / size) and warehouse views like `VW_SALES_REPORT` are **not** in this `.pbip` — see [`final_state.md`](final_state.md) §19.
+Report 2 (bands / colour / size) is a **separate** build: copy this model, then follow [`report2_guide.md`](report2_guide.md). Warehouse views like `VW_SALES_REPORT` remain optional — see [`final_state.md`](final_state.md) §19.

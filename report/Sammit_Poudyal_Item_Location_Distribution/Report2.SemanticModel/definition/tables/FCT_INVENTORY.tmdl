@@ -1,0 +1,210 @@
+table FCT_INVENTORY
+	lineageTag: 3390ae55-71ac-45af-8e0c-c0701cc617d5
+
+	measure 'On Hand Qty' =
+			
+			CALCULATE (
+			    SUM ( FCT_INVENTORY[ON_HAND_QTY] ),
+			    LASTDATE ( DIM_DAY[CALENDAR_DT] )
+			)
+		lineageTag: 460cfa17-8337-41ae-b92f-1610c28bfa9c
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Reserved Qty' =
+			
+			CALCULATE (
+			    SUM ( FCT_INVENTORY[RESERVED_QTY] ),
+			    LASTDATE ( DIM_DAY[CALENDAR_DT] )
+			)
+		lineageTag: d1d22e88-00bc-410e-8a9b-22b5cf2a7f2f
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'In Transit Qty' =
+			
+			CALCULATE (
+			    SUM ( FCT_INVENTORY[IN_TRANSIT_QTY] ),
+			    LASTDATE ( DIM_DAY[CALENDAR_DT] )
+			)
+		lineageTag: bd6bf16c-f777-45a1-a7fe-0ff16cfd554f
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Available Qty' =
+			
+			CALCULATE (
+			    SUM ( FCT_INVENTORY[AVAILABLE_QTY] ),
+			    LASTDATE ( DIM_DAY[CALENDAR_DT] )
+			)
+		lineageTag: f4e0dfef-d238-4826-8e89-d2d35517dc0c
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column INVENTORY_KY
+		dataType: double
+		isHidden
+		lineageTag: eea7ea2d-1750-4d90-918e-990a7fc1fe91
+		summarizeBy: sum
+		sourceColumn: INVENTORY_KY
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ITEM_KY
+		dataType: double
+		isHidden
+		lineageTag: 12f1efd1-8610-4861-85ee-41945977f317
+		summarizeBy: none
+		sourceColumn: ITEM_KY
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column LOCN_KY
+		dataType: double
+		isHidden
+		lineageTag: db5526a8-2d4e-4256-9ffd-dc435ac20f0d
+		summarizeBy: none
+		sourceColumn: LOCN_KY
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column SNAPSHOT_DT
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 64cf4ce8-6686-4b91-8a1c-7d7c698976d2
+		summarizeBy: none
+		sourceColumn: SNAPSHOT_DT
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column ON_HAND_QTY
+		dataType: double
+		lineageTag: 1758bb32-4034-4fe3-845a-81d532776788
+		summarizeBy: sum
+		sourceColumn: ON_HAND_QTY
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column RESERVED_QTY
+		dataType: double
+		lineageTag: 3b506d58-599c-4328-a9c4-6b7a23f2f3f3
+		summarizeBy: sum
+		sourceColumn: RESERVED_QTY
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column IN_TRANSIT_QTY
+		dataType: double
+		lineageTag: 75370507-1aa4-4d1b-b343-b41d24b41c12
+		summarizeBy: sum
+		sourceColumn: IN_TRANSIT_QTY
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column AVAILABLE_QTY
+		dataType: double
+		lineageTag: 55d81526-60e8-4d74-820f-b042cf8addce
+		summarizeBy: sum
+		sourceColumn: AVAILABLE_QTY
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column EFFECTIVE_END_DT
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 15ba0ffa-ceeb-47a2-af3b-1ad71a7cc3a5
+		summarizeBy: none
+		sourceColumn: EFFECTIVE_END_DT
+
+		variation Variation
+			isDefault
+			relationship: cf6b341d-f372-4864-b64f-60eb6e9c1e1c
+			defaultHierarchy: LocalDateTable_c78040d7-944d-4f7e-bc19-f7b20c440b1f.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column CURRENT_FLG
+		dataType: boolean
+		isHidden
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: d819c49e-1653-4eba-bf22-3d0fb55f3236
+		summarizeBy: none
+		sourceColumn: CURRENT_FLG
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column INSERT_TS
+		dataType: dateTime
+		isHidden
+		formatString: General Date
+		lineageTag: fec8a2ce-bd59-40ae-8a33-c0804282e49d
+		summarizeBy: none
+		sourceColumn: INSERT_TS
+
+		variation Variation
+			isDefault
+			relationship: 32672bb2-43e5-4f6e-82a0-aa26f40b7499
+			defaultHierarchy: LocalDateTable_0392b5b0-2f8e-4aef-a982-317bbf3aa4ad.'Date Hierarchy'
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column UPDATE_TS
+		dataType: dateTime
+		isHidden
+		formatString: General Date
+		lineageTag: ada3dd4c-164d-4b95-ac70-c09396854fdc
+		summarizeBy: none
+		sourceColumn: UPDATE_TS
+
+		variation Variation
+			isDefault
+			relationship: 23d22e45-815e-49ea-88ed-c5a1e13461f3
+			defaultHierarchy: LocalDateTable_6929bded-efa3-4bd5-817a-c2440f20ac13.'Date Hierarchy'
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition FCT_INVENTORY = m
+		mode: import
+		source =
+				let
+				    Source = Snowflake.Databases("bgwifit-jd83290.snowflakecomputing.com","MEDALLION_WH",[Implementation="2.0"]),
+				    MEDALLION_HIST_DB_Database = Source{[Name="MEDALLION_HIST_DB",Kind="Database"]}[Data],
+				    GOLD_Schema = MEDALLION_HIST_DB_Database{[Name="GOLD",Kind="Schema"]}[Data],
+				    FCT_INVENTORY_Table = GOLD_Schema{[Name="FCT_INVENTORY",Kind="Table"]}[Data]
+				in
+				    FCT_INVENTORY_Table
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

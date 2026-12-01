@@ -1,0 +1,254 @@
+table DIM_LOCN
+	lineageTag: 0c48e548-6ae0-41b7-a8c3-261f36c36213
+
+	column LOCN_KY
+		dataType: double
+		isHidden
+		lineageTag: 89fdc908-fbbe-4323-ac53-34d257dd2309
+		summarizeBy: none
+		sourceColumn: LOCN_KY
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column LOCN_ID
+		dataType: string
+		lineageTag: 95c6e862-2e70-4500-a3aa-66150c92cd18
+		summarizeBy: none
+		sourceColumn: LOCN_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column LOCN_NM
+		dataType: string
+		lineageTag: 2a6e1b52-60ca-40ec-9597-903a04fbf817
+		summarizeBy: none
+		sourceColumn: LOCN_NM
+
+		annotation SummarizationSetBy = Automatic
+
+	column LOCN_TYPE
+		dataType: string
+		lineageTag: a4e6dbc1-b2cf-4873-8c38-8581a0afee17
+		summarizeBy: none
+		sourceColumn: LOCN_TYPE
+
+		annotation SummarizationSetBy = Automatic
+
+	column ADDRESS_TXT
+		dataType: string
+		lineageTag: 3fb9cf95-09a9-4124-9d87-c0be16079fc7
+		summarizeBy: none
+		sourceColumn: ADDRESS_TXT
+
+		annotation SummarizationSetBy = Automatic
+
+	column POSTAL_CD
+		dataType: string
+		lineageTag: d6de1100-5e15-4152-8ff8-8fcc837e4caf
+		summarizeBy: none
+		sourceColumn: POSTAL_CD
+
+		annotation SummarizationSetBy = Automatic
+
+	column ACTIVE_FLG
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: bad2994d-49df-4b86-aafd-48de4db355ee
+		summarizeBy: none
+		sourceColumn: ACTIVE_FLG
+
+		annotation SummarizationSetBy = Automatic
+
+	column EFFECTIVE_START_DT
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		lineageTag: 424fd87b-586c-4648-bb80-b4be8f328a31
+		summarizeBy: none
+		sourceColumn: EFFECTIVE_START_DT
+
+		variation Variation
+			isDefault
+			relationship: 6a935e03-56b4-4725-83ac-df49eec10305
+			defaultHierarchy: LocalDateTable_b500ce19-6e2e-4e83-ac5b-30f0bcc1fc59.'Date Hierarchy'
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column EFFECTIVE_END_DT
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		lineageTag: 4e8a6b2c-a5be-4d36-8aaf-95fb5e0ed57c
+		summarizeBy: none
+		sourceColumn: EFFECTIVE_END_DT
+
+		variation Variation
+			isDefault
+			relationship: 50a2db33-991a-4fc5-93ce-fc96f61f174a
+			defaultHierarchy: LocalDateTable_e801c740-7278-417c-8c4b-cb03b7378d1e.'Date Hierarchy'
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column CURRENT_FLG
+		dataType: boolean
+		isHidden
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: ac058158-5e49-4fbb-9b68-2183e71e5944
+		summarizeBy: none
+		sourceColumn: CURRENT_FLG
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column INSERT_TS
+		dataType: dateTime
+		isHidden
+		formatString: General Date
+		lineageTag: cea715fa-e40c-4a49-831b-f518ef26919c
+		summarizeBy: none
+		sourceColumn: INSERT_TS
+
+		variation Variation
+			isDefault
+			relationship: 6d3bdd29-f2e4-4430-8e98-e348c78f35e2
+			defaultHierarchy: LocalDateTable_115d2f81-d3d2-43d2-b87d-baa8e2085619.'Date Hierarchy'
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column UPDATE_TS
+		dataType: dateTime
+		isHidden
+		formatString: General Date
+		lineageTag: 1b6251db-a783-485f-a5f8-b70ebe753ed1
+		summarizeBy: none
+		sourceColumn: UPDATE_TS
+
+		variation Variation
+			isDefault
+			relationship: 1dec789d-871d-4ba1-ba2b-a028085b19f0
+			defaultHierarchy: LocalDateTable_89f839bf-1a60-4c35-b9d7-9149eba12627.'Date Hierarchy'
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column CITY_ID
+		dataType: string
+		lineageTag: a0242313-9e27-4563-8206-97ef65088e07
+		summarizeBy: none
+		sourceColumn: CITY_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column CITY_NM
+		dataType: string
+		lineageTag: 06856abe-519e-4af3-8ed8-4de5a1427993
+		summarizeBy: none
+		sourceColumn: CITY_NM
+
+		annotation SummarizationSetBy = Automatic
+
+	column STATE_PROVINCE_NM
+		dataType: string
+		lineageTag: d7ddf4c1-9712-4e6d-90b3-694919a6c766
+		summarizeBy: none
+		sourceColumn: STATE_PROVINCE_NM
+
+		annotation SummarizationSetBy = Automatic
+
+	column COUNTRY_NM
+		dataType: string
+		lineageTag: 5558aa2a-ac75-43bb-9d4f-accf0427f98f
+		summarizeBy: none
+		sourceColumn: COUNTRY_NM
+
+		annotation SummarizationSetBy = Automatic
+
+	column REGION_ID
+		dataType: string
+		lineageTag: fa31ddef-f8b0-4b43-a9ce-2291dd3f3d5b
+		summarizeBy: none
+		sourceColumn: REGION_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column REGION_NM
+		dataType: string
+		lineageTag: 0a7e00a4-2c10-479c-8a14-3d30035cbe57
+		summarizeBy: none
+		sourceColumn: REGION_NM
+
+		annotation SummarizationSetBy = Automatic
+
+	column DIVISION_ID
+		dataType: string
+		lineageTag: 219560c0-164c-492f-84ca-ebe5cd9eb9ac
+		summarizeBy: none
+		sourceColumn: DIVISION_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column DIVISION_NM
+		dataType: string
+		lineageTag: e74df435-1176-4ce5-8103-c64a14c43e6b
+		summarizeBy: none
+		sourceColumn: DIVISION_NM
+
+		annotation SummarizationSetBy = Automatic
+
+	hierarchy Location
+		lineageTag: 5fd32dc4-f093-4f95-805c-35eacd7ed57f
+
+		level DIVISION_NM
+			lineageTag: a131d7b3-f130-4c81-aca6-4b2bd770491f
+			column: DIVISION_NM
+
+		level REGION_NM
+			lineageTag: 83023c7e-6cd7-4288-bc6f-d06997e8c8d9
+			column: REGION_NM
+
+		level CITY_NM
+			lineageTag: 5c495098-52b3-4a5e-9401-c478e7041efd
+			column: CITY_NM
+
+		level LOCN_NM
+			lineageTag: 2268c3b3-8c3d-4414-8c11-87451d2dfde7
+			column: LOCN_NM
+
+	partition DIM_LOCN = m
+		mode: import
+		source =
+				let
+				    Source = Snowflake.Databases("bgwifit-jd83290.snowflakecomputing.com","MEDALLION_WH",[Implementation="2.0"]),
+				    MEDALLION_HIST_DB_Database = Source{[Name="MEDALLION_HIST_DB",Kind="Database"]}[Data],
+				    GOLD_Schema = MEDALLION_HIST_DB_Database{[Name="GOLD",Kind="Schema"]}[Data],
+				    DIM_LOCN_Table = GOLD_Schema{[Name="DIM_LOCN",Kind="Table"]}[Data],
+				    #"Merged Queries" = Table.NestedJoin(DIM_LOCN_Table, {"CITY_KY"}, DIM_CITY, {"CITY_KY"}, "DIM_CITY", JoinKind.LeftOuter),
+				    #"Expanded DIM_CITY" = Table.ExpandTableColumn(#"Merged Queries", "DIM_CITY", {"CITY_ID", "CITY_NM", "STATE_PROVINCE_NM", "COUNTRY_NM", "REGION_KY"}, {"CITY_ID", "CITY_NM", "STATE_PROVINCE_NM", "COUNTRY_NM", "REGION_KY"}),
+				    #"Merged Queries1" = Table.NestedJoin(#"Expanded DIM_CITY", {"REGION_KY"}, DIM_REGION, {"REGION_KY"}, "DIM_REGION", JoinKind.LeftOuter),
+				    #"Expanded DIM_REGION" = Table.ExpandTableColumn(#"Merged Queries1", "DIM_REGION", {"REGION_ID", "REGION_NM", "DIVISION_KY"}, {"REGION_ID", "REGION_NM", "DIVISION_KY"}),
+				    #"Merged Queries2" = Table.NestedJoin(#"Expanded DIM_REGION", {"DIVISION_KY"}, DIM_DIVISION, {"DIVISION_KY"}, "DIM_DIVISION", JoinKind.LeftOuter),
+				    #"Expanded DIM_DIVISION" = Table.ExpandTableColumn(#"Merged Queries2", "DIM_DIVISION", {"DIVISION_ID", "DIVISION_NM"}, {"DIVISION_ID", "DIVISION_NM"}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Expanded DIM_DIVISION",{"CITY_KY", "REGION_KY", "DIVISION_KY"})
+				in
+				    #"Removed Columns"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

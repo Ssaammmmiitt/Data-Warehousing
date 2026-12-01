@@ -1,0 +1,44 @@
+table 'Slicer Quarter'
+	lineageTag: a794ff89-e773-4b04-93a8-028c318a4a2e
+
+	column 'Year Quarter'
+		lineageTag: 21f2e9f6-65a1-44c8-b760-d710e70e7b9c
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: DIM_DAY[Year Quarter]
+		sortByColumn: 'Year Quarter Sort'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Year Quarter Sort'
+		lineageTag: a0dec561-cee0-407e-bb93-3aaa734032e6
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: DIM_DAY[Year Quarter Sort]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition 'Slicer Quarter' = calculated
+		mode: import
+		source =
+				
+				VAR _lastSale = CALCULATE ( MAX ( FCT_SALES[SALE_DT] ) )
+				VAR _lastQSort =
+				    CALCULATE (
+				        MAX ( DIM_DAY[Year Quarter Sort] ),
+				        TREATAS ( { _lastSale }, DIM_DAY[CALENDAR_DT] )
+				    )
+				RETURN
+				    SUMMARIZE (
+				        FILTER (
+				            DIM_DAY,
+				            DIM_DAY[Year Quarter Sort] <= _lastQSort
+				        ),
+				        DIM_DAY[Year Quarter],
+				        DIM_DAY[Year Quarter Sort]
+				    )
+
+	annotation PBI_Id = f3937934d65e479f8ee30fbed2b22654
+

@@ -1,0 +1,121 @@
+table DIM_CUSTOMER
+	lineageTag: eded6c43-b199-46fa-a42d-a5a0430dbbfa
+
+	column CUSTOMER_KY
+		dataType: double
+		isHidden
+		lineageTag: 94316478-ef53-4d95-b138-fbf749488744
+		summarizeBy: none
+		sourceColumn: CUSTOMER_KY
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column CUSTOMER_ID
+		dataType: string
+		lineageTag: a164dc9f-c8a6-491b-9e67-068e76209390
+		summarizeBy: none
+		sourceColumn: CUSTOMER_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column CUSTOMER_NM
+		dataType: string
+		lineageTag: b708bce8-f13b-483e-84ba-d92f517a6a1e
+		summarizeBy: none
+		sourceColumn: CUSTOMER_NM
+
+		annotation SummarizationSetBy = Automatic
+
+	column CUSTOMER_TYPE
+		dataType: string
+		lineageTag: f1d794a8-1c35-4f57-afd0-7b54b3efe389
+		summarizeBy: none
+		sourceColumn: CUSTOMER_TYPE
+
+		annotation SummarizationSetBy = Automatic
+
+	column EMAIL_TXT
+		dataType: string
+		lineageTag: 450de1b1-5b4e-42aa-ab54-058dcbd6f136
+		summarizeBy: none
+		sourceColumn: EMAIL_TXT
+
+		annotation SummarizationSetBy = Automatic
+
+	column PHONE_NUM
+		dataType: string
+		lineageTag: 3f65e449-c29c-4d95-9b9b-ad6cc5cfd270
+		summarizeBy: none
+		sourceColumn: PHONE_NUM
+
+		annotation SummarizationSetBy = Automatic
+
+	column LAST_SEEN_DT
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 3ef8965b-eb71-4efd-a22d-f49e4a6cdd94
+		summarizeBy: none
+		sourceColumn: LAST_SEEN_DT
+
+		variation Variation
+			isDefault
+			relationship: cddd3a92-9e22-4772-a89e-7363ff17bbb7
+			defaultHierarchy: LocalDateTable_938687ee-ec30-44da-bce6-e7049a497035.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column INSERT_TS
+		dataType: dateTime
+		isHidden
+		formatString: General Date
+		lineageTag: 2d9b1532-3e3f-4b58-88a6-c646ff853e9a
+		summarizeBy: none
+		sourceColumn: INSERT_TS
+
+		variation Variation
+			isDefault
+			relationship: 1355f788-ae2e-4e1b-bf17-741a7bfd4dbe
+			defaultHierarchy: LocalDateTable_4b077b2e-a91a-4271-81da-649064e76a34.'Date Hierarchy'
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column UPDATE_TS
+		dataType: dateTime
+		isHidden
+		formatString: General Date
+		lineageTag: 84bd2e64-ca5f-474c-86c2-bc86a5fb16bb
+		summarizeBy: none
+		sourceColumn: UPDATE_TS
+
+		variation Variation
+			isDefault
+			relationship: 49fd6b9e-fae8-43d3-bcbc-1ba27850211a
+			defaultHierarchy: LocalDateTable_946f4788-49c7-4b39-bd9e-9ca60b975fbd.'Date Hierarchy'
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DIM_CUSTOMER = m
+		mode: import
+		source =
+				let
+				    Source = Snowflake.Databases("bgwifit-jd83290.snowflakecomputing.com","MEDALLION_WH",[Implementation="2.0"]),
+				    MEDALLION_HIST_DB_Database = Source{[Name="MEDALLION_HIST_DB",Kind="Database"]}[Data],
+				    GOLD_Schema = MEDALLION_HIST_DB_Database{[Name="GOLD",Kind="Schema"]}[Data],
+				    DIM_CUSTOMER_Table = GOLD_Schema{[Name="DIM_CUSTOMER",Kind="Table"]}[Data]
+				in
+				    DIM_CUSTOMER_Table
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
