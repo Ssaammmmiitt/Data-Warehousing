@@ -20,14 +20,14 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Slicer Quarter"
+                      "Entity": "Slicer Period"
                     }
                   },
-                  "Property": "Year Quarter"
+                  "Property": "Quarter"
                 }
               },
-              "queryRef": "Slicer Quarter.Year Quarter",
-              "nativeQueryRef": "Year Quarter",
+              "queryRef": "Slicer Period.Quarter",
+              "nativeQueryRef": "Quarter",
               "active": true
             }
           ]
@@ -64,7 +64,7 @@
                 "From": [
                   {
                     "Name": "s",
-                    "Entity": "Slicer Quarter",
+                    "Entity": "Slicer Period",
                     "Type": 0
                   }
                 ],
@@ -80,7 +80,7 @@
                                   "Source": "s"
                                 }
                               },
-                              "Property": "Year Quarter"
+                              "Property": "Quarter"
                             }
                           }
                         ],
@@ -88,7 +88,7 @@
                           [
                             {
                               "Literal": {
-                                "Value": "'2025 Q4'"
+                                "Value": "'Q1'"
                               }
                             }
                           ]

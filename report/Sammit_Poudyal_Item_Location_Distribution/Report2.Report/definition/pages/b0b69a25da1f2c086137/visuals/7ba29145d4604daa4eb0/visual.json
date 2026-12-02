@@ -23,11 +23,11 @@
                       "Entity": "DIM_ITEM"
                     }
                   },
-                  "Property": "CATEGORY_NM"
+                  "Property": "SUBCATEGORY_NM"
                 }
               },
-              "queryRef": "DIM_ITEM.CATEGORY_NM",
-              "nativeQueryRef": "CATEGORY_NM",
+              "queryRef": "DIM_ITEM.SUBCATEGORY_NM",
+              "nativeQueryRef": "SUBCATEGORY_NM",
               "active": true
             }
           ]
@@ -172,7 +172,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Class'"
+                  "Value": "'Subclass'"
                 }
               }
             },

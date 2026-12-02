@@ -91,22 +91,40 @@ table _Measures
 			        ADDCOLUMNS (
 			            _items,
 			            "@id", DIM_ITEM[ITEM_ID],
-			            "@ns", [Item NS Page],
-			            "@ln", [Item Lines Page]
+			            "@ns",
+			                VAR _id = DIM_ITEM[ITEM_ID]
+			                RETURN
+			                    CALCULATE (
+			                        [Net Sales],
+			                        ALLSELECTED ( DIM_ITEM[DEPARTMENT_NM], DIM_ITEM[CATEGORY_NM], DIM_ITEM[SUBCATEGORY_NM], DIM_ITEM[SIZE_NM], DIM_ITEM[COLOUR_NM] ),
+			                        ALLSELECTED ( DIM_LOCN[DIVISION_NM], DIM_LOCN[REGION_NM], DIM_LOCN[LOCN_TYPE] ),
+			                        REMOVEFILTERS ( FCT_SALES ),
+			                        DIM_ITEM[ITEM_ID] = _id
+			                    ),
+			            "@ln",
+			                VAR _id = DIM_ITEM[ITEM_ID]
+			                RETURN
+			                    CALCULATE (
+			                        COUNTROWS ( FCT_SALES ),
+			                        ALLSELECTED ( DIM_ITEM[DEPARTMENT_NM], DIM_ITEM[CATEGORY_NM], DIM_ITEM[SUBCATEGORY_NM], DIM_ITEM[SIZE_NM], DIM_ITEM[COLOUR_NM] ),
+			                        ALLSELECTED ( DIM_LOCN[DIVISION_NM], DIM_LOCN[REGION_NM], DIM_LOCN[LOCN_TYPE] ),
+			                        REMOVEFILTERS ( FCT_SALES ),
+			                        DIM_ITEM[ITEM_ID] = _id
+			                    )
 			        ),
 			        [@ln] > 0
 			    )
-			-- @id and @ns are copied into real columns. Ranking against @ns itself
-			-- always sees the current row, so every item would become Band A.
 			VAR _pairs =
 			    SELECTCOLUMNS ( _scope, "ITEM_ID", [@id], "NS", [@ns] )
-			VAR _total = SUMX ( FILTER ( _pairs, [NS] > 0 ), [NS] )
+			-- Separate copy, built before the row loop, so each item is compared with the others.
+			VAR _nsOnly = SELECTCOLUMNS ( _pairs, "NS2", [NS] )
+			VAR _total = SUMX ( FILTER ( _nsOnly, [NS2] > 0 ), [NS2] )
 			VAR _banded =
 			    ADDCOLUMNS (
 			        _pairs,
 			        "@band",
 			            VAR _n = [NS]
-			            VAR _before = SUMX ( _pairs, IF ( [NS] > _n, [NS] ) )
+			            VAR _before = SUMX ( FILTER ( _nsOnly, [NS2] > _n ), [NS2] )
 			            RETURN
 			                IF (
 			                    _n <= 0,

@@ -4,10 +4,10 @@
   "position": {
     "x": 847.99999999999989,
     "y": 16,
-    "z": 1002,
+    "z": 3000,
     "height": 192,
     "width": 240,
-    "tabOrder": 1002
+    "tabOrder": 3000
   },
   "visual": {
     "visualType": "slicer",
@@ -88,7 +88,7 @@
                           [
                             {
                               "Literal": {
-                                "Value": "'Q2'"
+                                "Value": "'Q4'"
                               }
                             }
                           ]
