@@ -9,6 +9,15 @@
         "page": "2.3.1"
       },
       "type": "SharedResources"
+    },
+    "customTheme": {
+      "name": "Customm7847787523443355.json",
+      "reportVersionAtImport": {
+        "visual": "2.14.0",
+        "report": "3.4.0",
+        "page": "2.3.1"
+      },
+      "type": "RegisteredResources"
     }
   },
   "objects": {
@@ -62,6 +71,11 @@
       "name": "RegisteredResources",
       "type": "RegisteredResources",
       "items": [
+        {
+          "name": "Customm7847787523443355.json",
+          "path": "Customm7847787523443355.json",
+          "type": "CustomTheme"
+        },
         {
           "name": "logo6584186787529888.png",
           "path": "logo6584186787529888.png",

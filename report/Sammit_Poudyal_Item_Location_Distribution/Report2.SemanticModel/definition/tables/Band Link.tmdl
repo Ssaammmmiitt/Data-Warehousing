@@ -1,0 +1,22 @@
+table 'Band Link'
+	isHidden
+	lineageTag: 97e74ea6-e170-4201-b5e6-df3408cde171
+
+	column Link
+		isHidden
+		formatString: 0
+		lineageTag: fd06029a-a0af-465e-9af1-49d166a60356
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Link]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Band Link' = calculated
+		mode: import
+		source =
+				
+				DATATABLE ( "Link", INTEGER, { { 1 } } )
+
+	annotation PBI_Id = b45b2ff40ed6460eb0f7a19baefb95f2
+

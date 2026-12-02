@@ -9,7 +9,7 @@ model Model
 
 annotation __PBI_TimeIntelligenceEnabled = 1
 
-annotation PBI_ProTooling = ["DevMode"]
+annotation PBI_ProTooling = ["DevMode","DaxQueryView_Desktop"]
 
 annotation PBI_QueryOrder = ["DIM_DAY","DIM_CUSTOMER","DIM_CATEGORY","DIM_ITEM","DIM_DIVISION","DIM_DEPARTMENT","FCT_SALES","DIM_LOCN","DIM_REGION","DIM_SUBCATEGORY","DIM_CITY","FCT_INVENTORY","_Measures"]
 
@@ -39,6 +39,12 @@ ref table LocalDateTable_0392b5b0-2f8e-4aef-a982-317bbf3aa4ad
 ref table LocalDateTable_6929bded-efa3-4bd5-817a-c2440f20ac13
 ref table _Measures
 ref table 'Slicer Quarter'
+ref table 'Slicer Period'
+ref table Band
+ref table 'Band Metric'
+ref table 'Mode Toggle'
+ref table Dimension
+ref table 'Band Link'
 
 ref cultureInfo en-US
 

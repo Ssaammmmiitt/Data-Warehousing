@@ -1,13 +1,161 @@
 # Report 2 — Item and Location Distribution
 
-**Goal:** Show buyers and store ops how Net Sales / items sit in **Performance Bands A–D**, how that mix looks by product and location attributes, and how bands **shift over the last four quarters**.
+**Goal:** Show buyers and store ops how items fall into **Performance Bands A–D**, how that mix looks by product and location attributes, and how bands **shift over the last four quarters**.
 
 **Database:** `MEDALLION_HIST_DB.GOLD` only (same as Report 1).  
-**Learning focus (brief):** field parameters, bookmarks, shapes/buttons, drill up/down, drill through, **dynamic** ABC banding in DAX, ranking + cumulative share.
+**You will practise:** field parameters, bookmarks, shapes/buttons, drill up/down, drill through, **dynamic** ABC banding in DAX, ranking + cumulative share.
 
-**Wireframes:** follow the course PPT (Item Distribution Count / %, Quarterly Distribution Graph / Table, Drill through Item Sales Detail). This guide maps those screens to Desktop clicks; it does not replace the PPT layout.
+**Wireframes (your four screenshots):**
 
-**Related:** Report 1 status [`report_guide.md`](report_guide.md) · inventory [`final_state.md`](final_state.md) §19.6 · HIST load [`history_bulk_guide.md`](history_bulk_guide.md).
+| # | Screen | Used for |
+|---|--------|----------|
+| 1 | Item Performance Distribution – **Count** | Page 1, Count mode |
+| 2 | Item Performance Distribution – **Percentage** | Page 1, % mode (same layout, different numbers/titles) |
+| 3 | Quarterly Distribution Report (Count / %) | Page 2 (screenshots 3 and 4 are the same layout; the toggle shows **%** in the capture) |
+| — | Drill through – Item Sales Detail | Hidden page — **no screenshot**; build from the brief (§13) |
+
+**Related:** Report 1 [`report_guide.md`](report_guide.md) · HIST load [`history_bulk_guide.md`](history_bulk_guide.md) · inventory [`final_state.md`](final_state.md) §19.6.
+
+> **Sample numbers in the wireframe will not match yours.** The wireframe shows 5 departments and ~850 items. Your HIST data has **6 departments** and **~199 items**, so band counts will be smaller. Match the **structure and behaviour**, not the digits.
+
+---
+
+## Read this first — Power BI Desktop map and click recipes
+
+Every build step later in this guide says things like "do **Recipe R4**". The recipes are the exact mouse clicks. Learn them once; the rest of the guide is then just *what* to put in them.
+
+> Menu names move slightly between Power BI Desktop releases. If a label is not exactly where this guide says, use the **search box at the top of the window** (Tell me / Search) and type the name, or hover the icons in the left rail.
+
+### Screen map
+
+```
+┌──────────────────────────────────────────────────────────────────────────────────────┐
+│ File  Home  Insert  Modeling  View  Optimize  Help   [Table tools] [Column tools]    │ ← ribbon tabs
+│                                                      [Measure tools] [Format]         │   (the bracketed tabs appear only when
+├────┬─────────────────────────────────────────────────┬────────┬───────────┬──────────┤    you select a table / column / measure / visual)
+│ 📊 │                                                 │Filters │Visualiza- │  Data    │
+│ ▦  │            CANVAS (the page)                     │  pane  │tions pane │  pane    │
+│ ⛓  │                                                 │        │ Build /   │ (tables, │
+│ ⌨  │                                                 │        │ Format    │ columns, │
+│    │                                                 │        │ visual    │ measures)│
+├────┴─────────────────────────────────────────────────┴────────┴───────────┴──────────┤
+│ [Page 1] [Page 2] [Item Sales Detail] [+]                                    ← page tabs │
+└──────────────────────────────────────────────────────────────────────────────────────┘
+```
+
+| Where | What it is |
+|-------|------------|
+| **Left rail** (icons, top to bottom) | **Report view** (bar-chart icon — where you build pages), **Table view** (grid icon — see raw rows), **Model view** (diagram icon — relationships), **DAX query view** (only if enabled). Hover to see names. |
+| **Ribbon** | **Home** (New measure, Transform data, Refresh, Publish, Format painter), **Insert** (visuals, Text box, Buttons, Shapes, Image), **Modeling** (New table, New column, New parameter, Sort, Make date table), **View** (Themes, Page view, **Selection**, **Bookmarks**, **Sync slicers**, **Performance analyzer**, Gridlines/Snap to grid). |
+| **Right panes** | **Filters** pane (page/visual filters, drill-through), **Visualizations** pane (top: visual icons; below: two tabs — **Build visual** (the wells) and **Format visual** (the paintbrush)), **Data** pane (your tables). Collapse/expand any pane with its small arrow. |
+| **Bottom** | Page tabs and the **+** to add a page. |
+| **Contextual ribbons** | Click a **table** in the Data pane → **Table tools**. Click a **column** → **Column tools**. Click a **measure** → **Measure tools**. Click a **visual** on the canvas → **Format** tab appears (Edit interactions, Align, Group, Bring forward). |
+
+**"Wells"** = the drop areas under the Build visual tab (X-axis, Y-axis, Legend, Values, Rows, Columns, Tooltips…). You fill a well by dragging a field from the Data pane onto it, or by clicking the field's checkbox (Power BI guesses the well — always check it).
+
+**"Click empty canvas"** = click on the page background, away from any visual. The Format tab then shows **page** settings instead of visual settings.
+
+### The click recipes
+
+**R1 — Open a project.** File → **Open report** → **Browse this device** → pick `Report.pbip` in the folder → Open. (Or double-click `Report.pbip` in Windows Explorer.) Wait for the "Loading model" spinner to finish before you click anything.
+
+**R2 — Pages (add / rename / delete / hide).**
+- **Add:** click the **+** to the right of the last page tab (bottom of the window).
+- **Rename:** **double-click** the tab → type the new name → Enter.
+- **Delete:** **right-click** the tab → **Delete page** → confirm **Delete**.
+- **Hide (for the drill-through page):** **right-click** the tab → **Hide page** (a small eye-slash icon appears on the tab).
+- **Reorder:** drag the tab left/right.
+
+**R3 — Page size and background.** Click **empty canvas** → Visualizations pane → **Format page** (the page icon, next to the Build icon) → expand **Canvas settings** → **Type: Custom** → **Width 1920**, **Height 1080** (pixels). Then expand **Canvas background** → **Color** → pick *Custom colour* → enter `#FAFAFA` → **Transparency 0%**. Repeat for **Wallpaper** if you see grey margins (set wallpaper to the same colour). Do this on all three pages.
+
+**R4 — Create a measure.**
+1. In the **Data** pane, **right-click** the table `_Measures` → **New measure**. (Doing it from this table puts the measure in `_Measures`. If you use Home → New measure with a different table selected, the measure lands there.)
+2. A **formula bar** opens above the canvas with `Measure = ` pre-filled. **Select all** (Ctrl+A) in the bar and **paste the whole block from this guide, including the name and the `=`** (e.g. `Sel Q Idx = VAR _y = …`).
+3. New line inside the bar: **Shift+Enter**. Format code: **Alt+Shift+F**.
+4. Press **Enter** (or click the ✓ at the left of the bar) to commit. A red squiggle means a typo — hover for the message.
+5. The measure appears in `_Measures` with a calculator icon. Rename later: select it → **F2**.
+
+**R5 — Set a measure's number format.** Click the measure in the Data pane → **Measure tools** tab → **Format** dropdown → choose **Whole number**, **Decimal number**, **Percentage** or **Currency**; use the small boxes next to it for decimal places and the thousands separator.
+- **Dynamic format string** (used for `Band Items Value` and `Cell Total`): select the measure → Measure tools → **Format** dropdown → **Dynamic**. The formula bar now shows the measure on top and a second dropdown/expression named **Format** below it. Replace the second expression with `IF ( [Is Percent Mode], "0.0%", "#,0" )` and press Enter.
+
+**R6 — Create a calculated column.** In the Data pane **click the table** (e.g. `DIM_ITEM`) → **Table tools** tab → **New column** → in the formula bar replace the whole text with the block from the guide (e.g. `Total = "Total"`) → Enter. The column appears in that table with a column icon.
+
+**R7 — Create a calculated table.** Ribbon → **Modeling** → **New table** → in the formula bar paste the block (e.g. `Band = DATATABLE(…)`) → Enter. A new table appears in the Data pane. (Use **Home → Enter data** only for tiny manual tables — this guide uses DAX instead.)
+
+**R8 — Sort by column.** In the Data pane **click the text column** (e.g. `Band[Band Label]`) → **Column tools** tab → **Sort by column** → choose the numeric column (e.g. `Band Sort`). You do **not** see a change in the Data pane; you see it in visuals.
+
+**R9 — Hide a table / column from Report view.** Data pane → **right-click** → **Hide in report view**. A hidden item is greyed out; you can still use it in DAX. (Tick *View hidden* from the Data pane's ⋯ menu if you need to see them.)
+
+**R10 — Insert a visual and fill its wells.**
+1. **Click empty canvas** first (so the new visual is not placed inside another one).
+2. In the **Visualizations** pane click the visual's icon — or from **Insert** tab → Visuals. Hover icons for names: *Clustered column chart*, *Stacked bar chart*, *100% stacked column chart*, *Table*, *Matrix*, *Card*, *Slicer*.
+3. With the new visual selected, open **Build visual** (the first tab under the icons).
+4. **Drag** a field from the Data pane onto the right **well**. Fields from the Data pane are listed as `Table > Field`; measures have a calculator icon.
+5. Remove a field: click the **×** on its chip in the well, or drag it out.
+6. To show "Sum of …" vs the value itself: for a *measure* nothing is needed; for a *column* in Values choose **Don't summarize** from the chip's dropdown arrow.
+
+**R11 — Change visual type.** Select the visual → click a different icon in the Visualizations pane. Matching wells keep their fields.
+
+**R12 — Exact size and position.** Select the visual → **Format visual** tab (paintbrush) → **General** sub-tab → expand **Properties** → **Size**: *Height* and *Width*; **Position**: *Horizontal* (x) and *Vertical* (y). Type the numbers from the position tables. (Do this before fine-tuning looks so everything lines up on the 1920×1080 canvas.) Turn on **View → Gridlines** and **Snap to grid** if you want help aligning.
+
+**R13 — Title (static) and title from a measure (dynamic).** Select visual → Format visual → **General** → expand **Title** → toggle **On** → **Text** box: type the title. For a **dynamic** title: click the **fx** button at the right of the Text box → *Format style* **Field value** → *What field should we base this on?* → expand `_Measures` → pick the title measure (e.g. `Clustered Title`) → **OK**. Colour/size are in the same Title card (**Font color**, **Text size**, **Bold**, **Alignment**).
+
+**R14 — Rename a column header (for one visual only).** Select visual → Build visual → in the well, **double-click** the field chip → type the new name → Enter. (Or right-click the chip → **Rename for this visual**.)
+
+**R15 — Visual-level filter (including on a measure).** Select the visual → open the **Filters** pane (View → Filters if hidden). Under **Filters on this visual**, drag the measure/field from the Data pane into **Add data fields here** (or onto the existing list).
+- For a measure like `Is Last 4 Quarters`: set **Filter type** = *Advanced filtering* → **Show items when the value**: **is** → type `1` → **Apply filter**. Measures cannot use Basic filtering.
+- For a column like `DIM_DAY[Year Quarter]` you could use Basic filtering and tick values.
+- A filter on a measure that is `1` or blank behaves as "keep rows where measure = 1".
+
+**R16 — Make a slicer a dropdown / tiles and force single selection.**
+- Insert slicer (R10) and drop the field into **Field**.
+- Format visual → **Visual** sub-tab → **Slicer settings** → **Options** → **Style**: choose **Dropdown**, **Tile** (buttons) or **List**. For tiles: **Orientation** → **Horizontal** (it's in the same *Options* group).
+- **Slicer settings → Selection**: toggle **Single select** On. Turn **Show "Select all" option** Off. If you also see **Require single selection** (strict), turn it On — it makes the slicer impossible to clear, which `SELECTEDVALUE` relies on.
+- **Default value:** just click the value you want selected (e.g. 2026) — that selection is saved as the slicer default. *Save the report with the intended defaults visible* (Desktop writes whatever is selected at save time).
+- **Appearance:** Format visual → Visual → **Slicer header** (title text/fill), **Values** (text/fill; use **Selected items** fill for the active tile), **Items** (padding).
+
+**R17 — Edit interactions (stop a slicer filtering another visual).**
+1. **Click the slicer** that you want to control.
+2. **Format** tab (top ribbon, appears when a visual is selected) → **Edit interactions**.
+3. Over **every other visual** two small icons appear at the top-right: **Filter** (funnel) and **None** (⊘). Click **None** on the ones this slicer must *not* affect; click **Filter** on the ones it must affect.
+4. Click **Edit interactions** again to leave the mode.
+5. Repeat for each slicer.
+
+**R18 — Sync slicers across pages.** **View** tab → **Sync slicers** (opens a pane). **Click the slicer** on the canvas. In the pane you see a grid: one row per page, two columns — **sync** (circular arrows) and **visible** (eye). Tick **sync** on the pages you want kept equal and **visible** on the pages where a copy of the slicer should exist. Ticking *visible* creates the copy on the other page automatically; position it with R12.
+
+**R19 — Shapes, text boxes, images, lines.** **Insert** tab:
+- **Text box** → click-drag on canvas → type; select text to change font/size/colour (a mini-toolbar appears).
+- **Shapes** → **Rectangle** / **Line** → drag. Format visual → **Style**: **Fill** (colour, transparency), **Border/Line** (colour, width/weight), **Rounded corners**.
+- **Image** → browse to the logo file.
+- Order: **Format** tab → **Bring forward / Send backward**, or use the Selection pane (R22).
+
+**R20 — Buttons and button actions.** **Insert** → **Buttons** → **Blank** (or **Back** for navigation). Select the button → Format button → **Style** → **Text** On → type the label, set font colour; **Fill**, **Border** as needed. → **Action** card On → **Type**: **Bookmark** → **Bookmark**: pick the bookmark (or **Back**). Tip: hover the button with **Ctrl+click** to follow it in Desktop; a plain click only selects it.
+
+**R21 — Bookmarks.** **View** → **Bookmarks** (opens the pane).
+1. Put the page in the exact state you want to remember (slicers, visible/hidden visuals).
+2. Pane → **Add** → a bookmark appears; **double-click** to rename (or ⋯ → Rename).
+3. ⋯ next to the bookmark → switch options: **Data** (slicers/filters), **Display** (visual visibility, spotlight), **Current page** (only this page), and *All visuals* vs *Selected visuals*.
+4. After you change the state again, ⋯ → **Update** to overwrite.
+5. Click the bookmark name to test it.
+
+**R22 — Selection pane (show/hide, rename, group, reorder).** **View** → **Selection**. Each visual is a row. **Eye icon** hides/shows it on the canvas (design-time and for bookmarks). **Double-click** a name to rename it (rename to meaningful names: `Table – Flat`, `Matrix – Hierarchy`). **Ctrl+click** several rows → **right-click** → **Group**. **Drag** to change the z-order (top = in front).
+
+**R23 — Conditional formatting (colour by a rule).** Select the table/matrix → Build visual → in **Values** well click the **dropdown arrow on the field** → **Conditional formatting** → **Font color** (or *Background color*). In the dialog: **Format style: Rules** → **Based on field**: pick the numeric measure (e.g. `Band Move Direction`) → **Summarization** *First* if asked → add rules: *If value* **=** `1` *then* green; **+ New rule** *If value* **=** `-1` *then* red → OK.
+
+**R24 — Drill through (set up and use).**
+- *Set up (on the target page):* select **empty canvas** → Filters pane → **Drill through** section → drag each field you want to accept into **Add drill-through fields here** → toggle **Keep all filters** On.
+- *Use:* on the source page **right-click a bar/row/cell** → **Drill through** → **Item Sales Detail**. A **Back** button on the target page returns you (R20).
+- A page with fields in its Drill-through well is automatically a drill-through page; hide it with R2.
+
+**R25 — Save.** **File** → **Save** (Ctrl+S). Before saving, set every slicer to its default (see R16). If a prompt appears about "Apply changes" (yellow bar), click **Apply changes** first.
+
+**R26 — Field parameter.** **Modeling** → **New parameter** → **Fields**. In the dialog: **Name** = `Dimension`; drag fields from the list on the right into the **Fields** list (order = button order); tick **Add slicer to this page**; **Create**. Rename display labels afterwards by editing the table's DAX (see §6.7).
+
+**R27 — Format painter.** Select a finished visual → **Home** → **Format painter** → click the target visual. Copies style (colours, borders), not fields. Saves a lot of time for 6 slicers.
+
+**R28 — Copy a visual.** Select → **Ctrl+C** → click the target page → **Ctrl+V**. The copy keeps fields and format; position it with R12.
+
+**R29 — Check what a visual is doing.** Select → **View** → **Performance analyzer** → **Start recording** → **Refresh visuals** → expand a visual to see *DAX query* time. Use when the table is slow (§13).
 
 ---
 
@@ -15,551 +163,1852 @@
 
 | Option | Verdict |
 |--------|---------|
-| **Blank `.pbip` + re-import Gold** | Waste. You already have the star fold, Size/Colour, Product hierarchy, Net Sales, Quarter calendar, HIST binding. |
-| **Add Report 2 pages inside Report 1 file** | Works technically; muddles two briefs and two demos in one file. |
-| **Copy Report 1 project → new folder → delete old pages → build Report 2 canvases** | **Do this.** Reuse the semantic model; treat the **report pages** as fresh work. |
+| Blank `.pbip` + re-import Gold | Waste — star fold, Size/Colour, Product hierarchy, HIST binding already exist |
+| Add Report 2 pages inside Report 1 | Works but muddles two briefs |
+| **Copy Report 1 → new folder → delete old pages → build Report 2** | **Do this** |
 
-### Why copy the model
+### Do once — detailed clicks
 
-Report 2 needs the same facts and dims Report 1 already loads. The new work is **not** Snowflake or Power Query — it is:
+**A. Make the copy (Windows Explorer, not Power BI).**
+1. **Close Power BI Desktop completely** (File → Exit; check the taskbar so no window is left).
+2. Open **File Explorer** → navigate to `Desktop\Bootcamp\copied\report\`.
+3. **Right-click** the folder `Sammit_Poudyal_Sales_Performance_Dashboard` → **Copy**, then right-click in an empty area of `report\` → **Paste**. Windows creates `… - Copy`.
+4. **Rename** the copy (select → **F2**) to `Sammit_Poudyal_Item_Location_Distribution`.
+5. Open that new folder. You should see `Report.pbip`, `Report.SemanticModel`, `Report.Report` (and maybe a hidden `.pbi` folder). **Delete the hidden `.pbi` folder inside the copy if it exists** (View → Show → Hidden items) — it holds a cache of Report 1.
 
-1. Dynamic **Performance Band** (must follow every slicer).  
-2. **Field parameter** for Dimension (+ a Total mode).  
-3. **Bookmarks** for Graph ↔ Table and Count ↔ %.  
-4. **Drill through** to a hidden detail page.  
-5. **Band-moved** highlight across four quarters.
+**B. Open it and clear Report 1's pages.**
+1. Double-click the **new** `Report.pbip` (R1). Wait for load.
+2. Bottom page tabs: you will see **QTD Trading Dashboard** and **Running Total**.
+3. First **add** a new blank page with the **+** (R2) and rename it `Item Performance Distribution` — a report must always keep at least one page, so add before deleting.
+4. **Right-click** `QTD Trading Dashboard` → **Delete page** → confirm. Repeat for `Running Total`.
+5. Add two more pages with **+** and name them `Quarterly Distribution` and `Item Sales Detail`.
+6. **File → Save** (R25). Power BI may ask nothing; the title bar should show the new folder name.
 
-### What to do (once)
+**C. Confirm the model came across.** Left rail → **Model view**. You should see `FCT_SALES`, `DIM_ITEM`, `DIM_LOCN`, `DIM_DAY`, `FCT_INVENTORY`, `DIM_CUSTOMER`, `_Measures` and `Slicer Quarter`. Back to **Report view**. In the Data pane, click `FCT_SALES` → tick `NET_SALES_AMT` — a card showing roughly the same total as Report 1 proves the data link is alive (delete the card afterwards). If values are empty: **Home → Refresh**.
+
+**D. Optional cleanup of Report 1 leftovers (do not skip the keep list).** The Report 1 measures (`Net Sales`, `Units`, `Discount`, `Discount %`, `Gross Sales`, `Transactioncount`, `Is Selected Quarter` …) stay — Report 2 reuses `Net Sales`, `Units` and `Discount`. You can leave `Slicer Quarter` and the other Report 1 measures; they do no harm.
+
+### Do once — short version
 
 1. Close Power BI Desktop.  
-2. Copy folder  
-   `report/Sammit_Poudyal_Sales_Performance_Dashboard`  
-   →  
-   `report/Sammit_Poudyal_Item_Location_Distribution`  
-3. Rename display names inside Desktop later if you want (File / report title). Keep `.pbip` openable.  
-4. Open the **new** `.pbip`. Delete Report 1 pages (**QTD Trading Dashboard**, **Running Total**) — or hide them and ignore them. Prefer **delete** so the file is only Report 2.  
-5. Keep the model: `DIM_*`, `FCT_SALES`, `_Measures`, `Slicer Quarter`. You will **add** measures and a few helper tables; you will not rebuild Import.
+2. Copy `report/Sammit_Poudyal_Sales_Performance_Dashboard` → `report/Sammit_Poudyal_Item_Location_Distribution`.  
+3. Open the **new** `Report.pbip`.  
+4. Delete Report 1 pages (**QTD Trading Dashboard**, **Running Total**). Create three pages (names in §5).  
+5. Keep the semantic model. You will **add** a few tables, columns, and measures — no Snowflake work.
 
-You still “start fresh” on the **canvas and Report 2 skills**. You do not start fresh on Gold.
-
-**Desktop rule (same as Report 1):** close Desktop before agent edits to the `.pbip`. Leave Quarter on a sensible default (e.g. **2026 Q4**) when you Save.
+**Desktop rule:** close Desktop before agent edits to the `.pbip`. Save with Year **2026** and Quarter **Q4** selected.
 
 ---
 
-## 1. Brief name → column (same dictionary as Report 1)
+## 1. Wireframe → requirement map
+
+### 1.1 Page 1 — Item Performance Distribution (screenshots 1 & 2)
+
+Read the page top to bottom:
+
+| Zone | What the wireframe shows | What you build |
+|------|--------------------------|----------------|
+| Header | Logo left, centred **title** + subtitle “ABC banding of items by Net Sales, recalculated in the current filter context”, orange rule under header | Image + **Card** (dynamic title) + text box + line |
+| Row 1 | **Year**, **Quarter**, Department, Subclass, Region, Location Type — each a labelled dropdown/chip (“Department: All”) | 6 dropdown slicers (§8) |
+| Row 2 | Label **Dimension**; button row: **Total, Department, Class, Subclass, Size, Colour, Region, District**; then **Count / %** toggle (dark teal = active); **Reset filters** link bottom-right of this row | Field-parameter slicer (tile style) + `Mode Toggle` slicer + Reset button |
+| Left chart | **Clustered Column – {Dimension} vs Performance Band ({Count\|Percentage})**; Axis = dimension; Legend = Band A–D; Y-axis title **Items** (Count) or **% of Items** (%) | Clustered column |
+| Right chart | **Stacked Bar – Sales Mix % and Discount Penetration**; categories on Y; stacked A–D along X; X-axis title **Sales Mix %** (0–100) | Stacked bar (not 100% stacked — values already sum to 100%) |
+| Bottom | **Table Grid – {Dimension} vs Performance Band ({Count\|Percentage})**; columns Dimension, Band A, Band B, Band C, Band D, **Total**, **Sales Mix %**; final row **Total**; caption “Drill up / down: Department → Class → Subclass → Item” | Table or matrix (§9.6) |
+
+**Reading the numbers (so your DAX matches):**
+
+| Observation | Meaning |
+|-------------|---------|
+| Count mode, Apparel: 42 / 78 / 131 / 19, Total **270** | Items per band for that department; Total = items with sales |
+| % mode, Apparel: 15.6% / 28.9% / 48.5% / 7.0%, Total **100.0%** | **% of items** in that row (`42 ÷ 270 = 15.6%`) |
+| **Sales Mix %** column stays **61.0%** in both modes | Net Sales share of **Band A** in that row (matches the dark Band A segment on the stacked bar, which ends at ~61) |
+| Band A only ~49–66% of sales by department (not ~80%) | **Bands are calculated once for the whole page filter, then split by the row dimension.** They are **not** re-ranked inside each department |
+| Total row: 124 / 235 / 431 / 61 → **851**; 58.4% | Page-level totals |
+
+> **Key rule:** Rank items using **slicer + period filters only**. The dimension on the axis (Department, Region, …) only **slices the result**. A **District** slicer *does* change who is Band A (brief: “Band A for the chain may be Band C inside one district”).
+
+**Period on Page 1:** **selected quarter only** (Year + Quarter slicers). “Last 4 Quarters” is Page 2.
+
+### 1.2 Page 2 — Quarterly Distribution Report (screenshots 3 & 4)
+
+| Zone | Wireframe | Build |
+|------|-----------|-------|
+| Header | Title **Quarterly Distribution Report**; subtitle “Performance band migration across the last 4 quarters” | Same header style as Page 1 |
+| Row | **Quarter: 2026 Q1**, Department: All, Region: All, Location Type: All; right: **Count / %** | Synced slicers + synced Mode toggle |
+| Left | **100% Stacked Column – Performance Band by Quarter**; 4 quarters on X (e.g. 2025 Q2 … 2026 Q1); legend at bottom; Y title **% of Items** | 100% stacked column |
+| Right 1 | **Selected Quarter – {label}**: columns Band, Items, % Items, Net Sales (`3.02M`), Mix % | Table with Band on rows |
+| Right 2 | **Last 4 Quarters – Band Distribution**: rows = 4 quarters, columns Band A–D (% in % mode, counts in Count mode) | Table |
+| Right 3 | **Items that moved band between {first Q} and {last Q}**: Item, Subclass, From, To | Table filtered to moved items |
+| Footer | “Right-click any row to drill through to Item Sales Detail” | Text box |
+
+> The sample list shows **C → C**. That row is a wireframe slip; your table must show only **From ≠ To**.
+
+### 1.3 Hidden page — Item Sales Detail
+
+No screenshot. Use the field list and rules in §13 (table, filter summary at top, record count, Back button).
+
+---
+
+## 2. Brief name → column
 
 | Brief | Column | Table |
 |-------|--------|--------|
-| Year | year part of `Year Quarter` / `DIM_DAY` calendar | `DIM_DAY` |
-| Quarter | `Slicer Quarter[Year Quarter]` (disconnected) **or** `DIM_DAY[Year Quarter]` on axes | — |
+| Year | `YEAR_NUM` (slicer: `Slicer Period[Year]`) | `DIM_DAY` / new table |
+| Quarter | `Slicer Period[Quarter]` (+ `Year Quarter` on axes) | |
 | Department | `DEPARTMENT_NM` | `DIM_ITEM` |
 | Class | `CATEGORY_NM` | `DIM_ITEM` |
 | Subclass | `SUBCATEGORY_NM` | `DIM_ITEM` |
-| Size | `SIZE_NM` | `DIM_ITEM` |
-| Colour | `COLOUR_NM` | `DIM_ITEM` |
+| Size / Colour | `SIZE_NM` / `COLOUR_NM` | `DIM_ITEM` |
 | Region | `DIVISION_NM` | `DIM_LOCN` |
 | District | `REGION_NM` | `DIM_LOCN` |
-| Location | `LOCN_NM` (or your location name column) | `DIM_LOCN` |
+| Location | `LOCN_NM` | `DIM_LOCN` |
 | Location Type | `LOCN_TYPE` | `DIM_LOCN` |
-| Item | `ITEM_ID` + description column | `DIM_ITEM` |
+| Item | `ITEM_ID` (key), `ITEM_NM`, `ITEM_DESC` | `DIM_ITEM` |
+| Txn ID / Line | `TRANSACTION_ID` / `LINE_NUM` | `FCT_SALES` |
+| Txn date | `SALE_DT` | `FCT_SALES` |
+| Units / Gross / Discount / Net | `SOLD_QTY` / `SALES_AMT` / `DISCOUNT_AMT` / `NET_SALES_AMT` | `FCT_SALES` |
 
-**Hard rules**
-
-- Band and “items per band” use **`ITEM_ID`**, never `ITEM_KY` (SCD2 would split one item into many bands).  
-- Trading dates use **`DAY_KY` / `SALE_DT`**, never load timestamps.  
-- Band is **calculated in the current filter context** — do **not** store A/B/C/D in Snowflake for the live report.
-
-**Already in the copied model:** Product hierarchy Department → Class → Subclass → Item; Size; Colour; location hierarchy; `Net Sales`, `Units`, `Discount`, `Gross Sales`.
+**Rules:** count and band items by **`ITEM_ID`** (never `ITEM_KY` — SCD2 splits one item). Use **transaction date** (`SALE_DT` / `DAY_KY`), never load timestamps. The wireframe **Dimension** row omits **Location Type**; the brief lists it — add it as a ninth button.
 
 ---
 
-## 2. What “done” looks like (three surfaces)
+## 3. Concepts (why)
 
-### Page 1 — Item Performance Distribution
+| Concept | Why |
+|---------|-----|
+| **Dynamic band (measure)** | Band must change with slicers; a stored column cannot |
+| **Page-level ranking, row-level split** | Matches the wireframe numbers (§1.1) and keeps Mix % summing to 100% per category |
+| **Field parameter** | One chart definition, many “group by” attributes |
+| **Disconnected tables** (`Band`, `Mode Toggle`, `Slicer Period`, `Band Metric`) | Stable legends/toggles; no relationship to facts |
+| **Quarter Index** (`Year × 4 + Quarter`) | “Last 4 quarters” works across year boundaries |
+| **Bookmarks** | Reset filters, show/hide extra filter panel, flat vs hierarchy table |
+| **Drill through** | From band bars/rows to the lines behind them |
 
-| Need | Meaning |
-|------|---------|
-| Filters | Year, Quarter, Department, Class, Subclass, Size, Colour, Region, District, Location, Location Type |
-| Dimension control | Field parameter (or equivalent) so charts/tables regroup by the chosen attribute; include **Total** (no category breakdown) |
-| Selected Quarter | Band mix for the one selected quarter |
-| Last 4 Quarters | Selected quarter + the three before it |
-| Visuals | Clustered column, stacked bar (Sales Mix % + Discount Penetration), table(s) of Dimension × Band |
-| Toggles | **Count ↔ Percentage**; **Graphical ↔ Tabular** (bookmarks + buttons) |
-| Reset | Clears user filters (bookmark or “Clear all slicers”) |
-| Drill through | From main visuals → hidden Item Sales Detail |
-
-### Page 2 — Quarterly Distribution Report
-
-| Need | Meaning |
-|------|---------|
-| Focus | Band distribution **across the last 4 quarters** (migration story) |
-| Visuals | 100% stacked column (band by quarter) for Graph; matching tables for Tabular; Count and % modes |
-| Drill up/down | Department → Class → Subclass → Item on the matrix/chart hierarchy |
-| Band-moved | Highlight items whose band at the **first** of the four quarters ≠ band at the **last** |
-| Same filters / Dimension / toggles / reset / drill through pattern as Page 1 |
-
-### Hidden page — Item Sales Detail (drill through)
-
-| Need | Meaning |
-|------|---------|
-| Table | Transaction Date, Txn ID, Txn Line No, Location Name, District, Region, Item ID, Description, Subclass, Class, Department, Size, Colour, Units, Gross Sales, Discount, Net Sales, Performance Band (+ extras if useful) |
-| Header | Show filters passed from the source page |
-| Card | Count of rows in the detail table |
-| Back | Button → returns to the calling page |
+**ABC rule:** rank positive-sales items by Net Sales (high → low). An item is **A** if the cumulative share **before** it is below 80%; **B** if below 95%; otherwise **C**. Items with Net Sales ≤ 0 are **D**. Ties share a band.
 
 ---
 
-## 3. Concepts — why each feature exists
+## 4. Build order
 
-### 3.1 Dynamic Performance Band (not a column)
+| Step | Do | Pass when |
+|------|-----|-----------|
+| A | Project copy + pages (§5) | File opens; three pages exist |
+| B | Model objects (§6) | Tables/columns exist; slicer works in a test table |
+| C | Measures in order (§7) | Matrix test passes (§7.8) |
+| D | Page 1 (§8–9) | Matches screenshot 1 & 2 |
+| E | Page 2 (§10–11) | Matches screenshot 3 |
+| F | Bookmarks (§12) | Reset + panel + table toggle work |
+| G | Drill through (§13) | Right-click → detail → Back |
+| H | Verify + save (§14) | Checklist passes |
 
-**Why:** An item that is Band A for the whole chain can be Band C inside one District. If you store the band in SQL, it cannot follow slicers. The brief wants **dynamic segmentation**.
+Do **not** build charts until the test matrix in §7.8 shows correct bands.
 
-**What:** For the **current filter context** (after all slicers, and for the period you define):
-
-1. Rank **items** (`ITEM_ID`) by Net Sales descending.  
-2. Running share of total Net Sales.  
-3. **A** = cumulative share up to 80%. **B** = next 15% (to 95%). **C** = rest of positive sellers. **D** = zero or negative Net Sales.
-
-You expose the band as a **measure** (or a calculated table pattern used with `TREATAS` / disconnected band labels) that visuals can put on a legend/axis. Common teaching pattern: disconnected `Band Labels` table `{A,B,C,D}` + measure that returns Net Sales / count / mix **only for the band of the current item set**.
-
-### 3.2 Field parameter (Dimension slicer)
-
-**Why:** One chart definition, many “group by” columns, without duplicating six visuals.
-
-**What:** Modeling → **New parameter** → **Fields**. Add:
-
-- Department, Class, Subclass, Size, Colour, Region, District, Location Type  
-- Plus a **Total** option (constant / measure-driven “All” so the chart shows overall band mix with no category axis)
-
-Selecting a field swaps the axis/rows of the visuals bound to that parameter.
-
-### 3.3 Bookmarks + buttons (Graph / Table, Count / %)
-
-**Why:** Wireframes show four combinations without four separate reports.
-
-**What:** Build both visual sets (or both measure sets), then bookmarks that **show/hide** the right visuals and (if needed) apply the right measure. Buttons invoke bookmarks. Selection state: “Graph + %”, “Graph + Count”, “Table + %”, “Table + Count”.
-
-### 3.4 Drill through
-
-**Why:** Band charts answer “how much”; buyers then ask “which lines?”.
-
-**What:** Hidden page with Keep all filters + drill-through fields (Band, Dimension value, Quarter, etc.). Right-click visual → Drill through. Back button = Bookmark to previous page or the built-in Back button action.
-
-### 3.5 Last 4 Quarters
-
-**Why:** Band **migration** needs a short time spine, not only one quarter.
-
-**What:** Reuse disconnected `Slicer Quarter`. Measure or filter: quarter index in `[selIdx - 3, selIdx]` inclusive. Page 1 “Selected Quarter” vs “Last 4 Quarters” can be two visual groups or a bookmark/slicer mode — match the PPT.
-
-### 3.6 Sales Mix % and Discount Penetration
-
-| Metric | Formula idea |
-|--------|----------------|
-| Items per Band | Distinct `ITEM_ID` with that band in context |
-| Sales Mix % | Net Sales of band (in a dimension member) ÷ Net Sales of **all bands in that same dimension member** → sums to 100% per category |
-| Units Mix % | Same on Units |
-| Discount Penetration | Net Sales where line `DISCOUNT_AMT > 0` ÷ Net Sales |
-
-**Why Mix % is not “band ÷ grand total”:** the brief wants Menswear bands to sum to 100% and Womenswear bands to sum to 100% when Dimension = Department.
+**How to follow this guide:** each step has (1) **what and why** (tables/DAX), then (2) a **Click path** or **Detailed clicks** list with the exact menus. If a click path says "R12", look it up in *Read this first — click recipes* at the top of the file. Do the steps in order; after each **Check:** line, confirm before moving on.
 
 ---
 
-## 4. Build order (do in this sequence)
+## 5. Step A — Pages
 
-Do not jump to bookmarks before bands work in a single matrix.
+| Page | Name |
+|------|------|
+| 1 | `Item Performance Distribution` |
+| 2 | `Quarterly Distribution` |
+| 3 | `Item Sales Detail` (hide later) |
 
-| Step | Deliverable | Passes when… |
-|------|-------------|--------------|
-| A | Project copy; empty/new pages named | File opens on HIST; Report 1 pages gone or unused |
-| B | Slicers + sync Quarter | Filters match the brief name map |
-| C | Band DAX + Band label table | Matrix Item × Band shows A–D; totals match Net Sales; District slicer changes who is A |
-| D | Mix % + Discount Penetration | Mix sums ~100% within a Department; penetration between 0 and 1 |
-| E | Field parameter Dimension + Total | Changing Dimension regroups the same visuals |
-| F | Page 1 layouts (Selected Q + Last 4) | Matches PPT structure (ignore pixel-perfect fonts) |
-| G | Count / % and Graph / Table bookmarks | Four buttons behave; Reset works |
-| H | Page 2 quarterly 100% stack + band-moved | Four quarters on axis; moved items flagged |
-| I | Drill-through page + back | Row count card; filters visible; returns |
-| J | Polish + Save with Quarter = 2026 Q4 | Demo script below works |
+Canvas **1920 × 1080**, page background `#FAFAFA` (wireframe is white/very light grey). Reuse Report 1 logo image if you still have it (Insert → Image).
+
+**Palette (approximate from screenshots — use the eyedropper in Desktop on the PPT if you want exact):**
+
+| Use | Hex |
+|-----|-----|
+| Header/table header dark teal | `#0F4C5C` |
+| Band A | `#18687B` |
+| Band B | `#4F98AB` |
+| Band C | `#FFA62B` |
+| Band D | `#5C666D` |
+| Card/slicer cream | `#FFF8EC` |
+| Accent rule | `#F2A33A` |
+| Selected tile | `#18687B` (white text) |
+
+Set these four band colours on **every** chart legend (Format → Visual → Columns/Bars → Colors → per series).
+
+### 5.1 Click path — set up each page
+
+For **each** of the three pages:
+
+1. Click the page tab at the bottom.
+2. **Click empty canvas** (the grey/white area, away from visuals).
+3. Visualizations pane → **Format page** (page icon) → **Canvas settings** → **Type** = **Custom** → **Width** `1920`, **Height** `1080` (R3).
+4. Same pane → **Canvas background** → **Color** → **More colours…** → **Custom** → hex `FAFAFA` → **Transparency** `0%`.
+5. View tab → tick **Page view → Fit to page** so the whole 1920×1080 is visible, and tick **Gridlines** + **Snap to grid** (these two help alignment; they do not print).
+6. Add the **logo** (Page 1 and Page 2 only): **Insert → Image** → browse to the Report 1 logo file (look under `report/<new folder>/Report.Report/StaticResources/RegisteredResources/`, or the original logo on disk) → Open → drag to the top-left → R12: Width `200`, Height `66`, Horizontal `56`, Vertical `18`. Format visual → **General → Properties → Lock aspect** On. Format → **General → Alt text**: `Company logo`.
+
+### 5.2 Click path — theme colours (optional, saves time)
+
+Use the theme's **Data colors** (up to 8 colours). This is the right place: the theme colours become the default series colours for every new visual, so the legends pick up Band A–D automatically.
+
+1. Click the **Design** tab on the ribbon (in your build the **Themes** group lives there).
+2. In the **Themes** group, open the theme dropdown → **Customize theme** (or **Customize current theme**).
+3. Find the **Data colors** section. It shows up to eight numbered colour slots.
+4. Set the first four slots to the band colours, in this order (click a slot → enter the hex value in the picker's **Hex** box → Enter):
+   - Slot 1 → `18687B` (Band A)
+   - Slot 2 → `4F98AB` (Band B)
+   - Slot 3 → `FFA62B` (Band C)
+   - Slot 4 → `5C666D` (Band D)
+   - Slot 5 → `0F4C5C` (header teal, optional)
+5. Leave the other slots and the **Other colors** groups (Data, Structural, Sentiment, Divergent) at their defaults.
+6. Click **Apply** (or **Save**) and close the dialog.
+7. **Check:** add a clustered column chart with a `Band` legend (§9.2). The legend should read Band A–D in the colours above without any per-series colour changes. If a series still shows a default colour, the visual was created before the theme change; re-create it or set that one colour manually (§9.2 step 7).
+8. **Optional:** the theme can be saved as a JSON file (theme dropdown → **Save current theme**) so you can re-apply it to other reports.
+
+**Why keep §9.2 step 7 anyway:** a visual that already exists keeps its colours when the theme changes, so per-visual colours are the fallback.
 
 ---
 
-## 5. Step A — Project setup
+## 6. Step B — Model additions
 
-1. Close Desktop. Copy the Report 1 folder as in §0.  
-2. Open the new `.pbip` → **Transform data** only if you need a missing column (you should not). Confirm `SIZE_NM`, `COLOUR_NM`, `SUBCATEGORY_NM` on `DIM_ITEM`.  
-3. Model view: confirm seven star relationships; `Slicer Quarter` still has **no** relationship to `DIM_DAY`.  
-4. Delete Report 1 pages. Create blank pages:  
-   - `Item Performance Distribution`  
-   - `Quarterly Distribution`  
-   - `Item Sales Detail` (later: hide from view / hide page)  
-5. Optional: create a measure table folder or keep adding to `_Measures`.
+Home → **Transform data** is **not** needed. Use **Modeling → New table / New column**. Keep new objects in `_Measures` only for measures.
 
-**Reasoning:** One model, three canvases. Hiding the detail page prevents users landing on it from the tab strip; drill through still opens it.
-
----
-
-## 6. Step B — Filters and period helpers
-
-### 6.1 Slicers on Page 1 and Page 2
-
-Add slicers (dropdowns are fine): Year (if you expose it), Quarter (`Slicer Quarter`), Department, Class, Subclass, Size, Colour, Region, District, Location, Location Type.
-
-**Interactions:** same Report 1 rule — slicers **do not filter each other** (Edit interactions → None between slicers); they **do** filter charts/tables. That matches “filters are independent” behaviour buyers expect from the brief.
-
-Sync the Quarter slicer across Page 1 and Page 2 (View → Sync slicers).
-
-### 6.2 Selected quarter vs last four
-
-Keep using `Slicer Quarter` + `Year Quarter Sort` (already capped at 2026 Q4 in Report 1).
-
-Add measures (names can vary; keep them obvious):
+### 6.1 `DIM_ITEM[Total]` (for the “Total” dimension)
 
 ```DAX
-Selected Quarter Sort =
-SELECTEDVALUE ( 'Slicer Quarter'[Year Quarter Sort] )
+Total = "Total"
+```
+Table: `DIM_ITEM`, New column. **Why:** a field parameter needs a real column; one constant column makes “Total” = one bar/row for the whole filtered estate.
+
+**Click path:**
+1. Left rail → **Report view**.
+2. Data pane (right) → click the table name **`DIM_ITEM`** once (it highlights; the **Table tools** tab appears).
+3. Ribbon → **Table tools** → **New column**.
+4. In the formula bar, **select everything** (Ctrl+A) and type `Total = "Total"` → **Enter**.
+5. The column `Total` appears inside `DIM_ITEM`. Click it → **Column tools** → **Data type: Text**, **Summarization: Don't summarize**.
+6. **Check:** Left rail → **Table view** → pick `DIM_ITEM` → scroll right: every row shows `Total`.
+
+### 6.2 `DIM_DAY[Quarter Index]`
+
+```DAX
+Quarter Index = DIM_DAY[YEAR_NUM] * 4 + DIM_DAY[QUARTER_NUM]
+```
+**Why:** `2025 Q4` and `2026 Q1` differ by 1, not by 7 (`20254` vs `20261`).
+
+**Click path:**
+1. Data pane → click table **`DIM_DAY`** → **Table tools → New column**.
+2. Formula bar → replace with the `Quarter Index = …` line → **Enter**.
+3. Click the new column → **Column tools** → **Data type: Whole number**, **Format: General**, **Summarization: Don't summarize**.
+4. **Check (Table view):** left rail → **Table view** → `DIM_DAY` → find the rows for 2025-12-31 and 2026-01-01. `Quarter Index` must read **8104** (2025 Q4: 2025×4+4) and **8105** (2026 Q1: 2026×4+1) — they differ by **1**. If not, re-read the formula.
+
+### 6.3 `Slicer Period` (disconnected Year + Quarter)
+
+```DAX
+Slicer Period =
+SELECTCOLUMNS (
+    FILTER (
+        SUMMARIZE (
+            DIM_DAY,
+            DIM_DAY[YEAR_NUM],
+            DIM_DAY[QUARTER_NUM],
+            DIM_DAY[Year Quarter],
+            DIM_DAY[Year Quarter Sort]
+        ),
+        DIM_DAY[Year Quarter Sort] <= 20264
+    ),
+    "Year", DIM_DAY[YEAR_NUM],
+    "Quarter", "Q" & DIM_DAY[QUARTER_NUM],
+    "Quarter No", DIM_DAY[QUARTER_NUM],
+    "Year Quarter", DIM_DAY[Year Quarter],
+    "Year Quarter Sort", DIM_DAY[Year Quarter Sort]
+)
+```
+**Why separate Year and Quarter:** the wireframe has **Year: 2026** and **Quarter: Q1** chips. **Do not** create a relationship to `DIM_DAY`. Cap `20264` = 2026 Q4 (same as Report 1); raise it if history extends.
+
+Sort **Year Quarter** by **Year Quarter Sort** (Column tools → Sort by column).
+
+**Click path:**
+1. **Modeling** tab → **New table** (R7).
+2. Formula bar → paste the whole `Slicer Period = …` block → **Enter**. A table icon appears named `Slicer Period` with 5 columns: `Year`, `Quarter`, `Quarter No`, `Year Quarter`, `Year Quarter Sort`.
+3. Click `Slicer Period[Year Quarter]` → **Column tools → Sort by column → Year Quarter Sort** (R8).
+4. Click `Slicer Period[Quarter]` → **Column tools → Sort by column → Quarter No** (otherwise Q1…Q4 sort alphabetically — fine here, but explicit is safer).
+5. Click `Slicer Period[Year]` → **Column tools → Summarization: Don't summarize**, **Data type: Whole number**, **Format: Whole number**, and turn the **thousands separator off** (the comma button). It must read `2026`, not `2,026.00`. Do the same for `Quarter No` and `Year Quarter Sort`.
+6. Left rail → **Model view** → confirm **no line** touches `Slicer Period`. If Power BI auto-created one, **right-click the line → Delete**.
+7. **Check (Table view):** `Slicer Period` has one row per quarter from the first quarter of data to 2026 Q4.
+
+### 6.4 `Band`
+
+```DAX
+Band =
+DATATABLE (
+    "Band", STRING,
+    "Band Label", STRING,
+    "Band Sort", INTEGER,
+    {
+        { "A", "Band A", 1 },
+        { "B", "Band B", 2 },
+        { "C", "Band C", 3 },
+        { "D", "Band D", 4 }
+    }
+)
+```
+Sort **Band Label** by **Band Sort**. **Use `Band Label` on visuals**; DAX uses `Band[Band]` (letter).
+
+**Click path:**
+1. **Modeling → New table** → paste the `Band = DATATABLE(…)` block → **Enter**.
+2. Data pane → expand `Band` → click `Band Label` → **Column tools → Sort by column → Band Sort**.
+3. Click `Band Sort` → **Column tools → Summarization: Don't summarize**.
+4. Model view → leave `Band` with no relationships for now. §7.8 adds a one-row link so a visual can show `Band` beside `DIM_ITEM`. Do not delete that link once it exists.
+5. **Check:** Report view → insert a **Slicer** with `Band[Band Label]` → it must list **Band A, Band B, Band C, Band D** in that order. Delete the test slicer.
+
+### 6.5 `Band Metric` (hidden helper)
+
+```DAX
+Band Metric =
+DATATABLE (
+    "Metric", STRING,
+    { { "Items" }, { "Net Sales" }, { "Units" }, { "Discounted Net Sales" }, { "Lines" }, { "Label" } }
+)
+```
+Hide table from Report view. **Why:** one `Band Engine` measure, many wrappers (§7).
+
+**Click path:**
+1. **Modeling → New table** → paste `Band Metric = DATATABLE(…)` → Enter.
+2. Data pane → **right-click** `Band Metric` → **Hide in report view** (R9).
+3. Model view → confirm no relationships.
+
+### 6.6 `Mode Toggle`
+
+```DAX
+Mode Toggle =
+DATATABLE ( "Mode", STRING, "Mode Sort", INTEGER, { { "Count", 1 }, { "%", 2 } } )
+```
+Sort `Mode` by `Mode Sort`.
+
+**Click path:**
+1. **Modeling → New table** → paste `Mode Toggle = DATATABLE(…)` → Enter.
+2. Click `Mode Toggle[Mode]` → **Column tools → Sort by column → Mode Sort**.
+3. Click `Mode Sort` → **Summarization: Don't summarize**.
+4. Model view → no relationships.
+
+### 6.7 Field parameter `Dimension`
+
+**Modeling → New parameter → Fields.** Name: **Dimension**. Add in this order:
+
+| Display | Field |
+|---------|--------|
+| Total | `DIM_ITEM[Total]` |
+| Department | `DIM_ITEM[DEPARTMENT_NM]` |
+| Class | `DIM_ITEM[CATEGORY_NM]` |
+| Subclass | `DIM_ITEM[SUBCATEGORY_NM]` |
+| Size | `DIM_ITEM[SIZE_NM]` |
+| Colour | `DIM_ITEM[COLOUR_NM]` |
+| Region | `DIM_LOCN[DIVISION_NM]` |
+| District | `DIM_LOCN[REGION_NM]` |
+| Location Type | `DIM_LOCN[LOCN_TYPE]` |
+
+**Do not** put a hierarchy in the parameter — Power BI cannot (see §9.6 for drill up/down).
+
+**Click path:**
+1. Click the tab **Item Performance Distribution** (the slicer you add in step 6 lands on the page that is open).
+2. **Modeling** tab → **New parameter** → **Fields**.
+3. In the dialog:
+   - **Name:** type `Dimension`.
+   - Right-hand list shows all tables → expand `DIM_ITEM` → **drag** `Total` into the **Fields** list on the left (or tick it). Expand and add in this order: `DEPARTMENT_NM`, `CATEGORY_NM`, `SUBCATEGORY_NM`, `SIZE_NM`, `COLOUR_NM`; then `DIM_LOCN` → `DIVISION_NM`, `REGION_NM`, `LOCN_TYPE`.
+   - **Add slicer to this page:** look for this checkbox at the bottom of the dialog. **If you cannot see it, skip it** — your Desktop build does not offer it in this dialog. You will add the slicer by hand in step 6.
+   - Click **Create**.
+4. Power BI creates a table `Dimension` with three columns: `Dimension` (the label), `Dimension Fields` (hidden internal), and `Dimension Order`. It does **not** place a slicer on the page for you.
+5. **Rename the labels.** The labels default to the raw column names (`DEPARTMENT_NM` …). Click the table `Dimension` in the Data pane → click the column `Dimension` → the formula bar shows the table's DAX. Replace it with:
+
+```DAX
+Dimension = {
+    ( "Total",         NAMEOF ( 'DIM_ITEM'[Total] ),           0 ),
+    ( "Department",    NAMEOF ( 'DIM_ITEM'[DEPARTMENT_NM] ),   1 ),
+    ( "Class",         NAMEOF ( 'DIM_ITEM'[CATEGORY_NM] ),     2 ),
+    ( "Subclass",      NAMEOF ( 'DIM_ITEM'[SUBCATEGORY_NM] ),  3 ),
+    ( "Size",          NAMEOF ( 'DIM_ITEM'[SIZE_NM] ),         4 ),
+    ( "Colour",        NAMEOF ( 'DIM_ITEM'[COLOUR_NM] ),       5 ),
+    ( "Region",        NAMEOF ( 'DIM_LOCN'[DIVISION_NM] ),     6 ),
+    ( "District",      NAMEOF ( 'DIM_LOCN'[REGION_NM] ),       7 ),
+    ( "Location Type", NAMEOF ( 'DIM_LOCN'[LOCN_TYPE] ),       8 )
+}
+```
+   Press **Enter**. The three columns keep their names (`Dimension`, `Dimension Fields`, `Dimension Order`). If Desktop instead shows `Value1 / Value2 / Value3`, press **Ctrl+Z** and re-do the step on the **table** `Dimension` (not on a visual).
+6. **Add the slicer by hand:** click the **Item Performance Distribution** tab → click **empty canvas** → Visualizations pane → **Slicer** icon → Build visual → **Field** well ← expand the table `Dimension` → drag the column **`Dimension`** (not `Dimension Fields`) in. Then R12 position (§8.4).
+7. **Check with a DAX query (instead of clicking the slicer):**
+   1. Left rail → **DAX query view** (the bottom icon, a code window). If you cannot see it, enable it under **File → Options and settings → Options → Preview features** (or check the **View** tab), then restart Desktop.
+   2. Select everything in the query editor (Ctrl+A) and paste:
+
+```DAX
+EVALUATE
+SELECTCOLUMNS (
+    'Dimension',
+    "Label", 'Dimension'[Dimension],
+    "Sort No", 'Dimension'[Dimension Order]
+)
+ORDER BY [Sort No] ASC
 ```
 
-```DAX
-Is In Last 4 Quarters =
-VAR _sel = [Selected Quarter Sort]
-VAR _this = SELECTEDVALUE ( DIM_DAY[Year Quarter Sort] )
-VAR _selIdx = QUOTIENT ( _sel, 10 ) * 4 + MOD ( _sel, 10 )
-VAR _thisIdx = QUOTIENT ( _this, 10 ) * 4 + MOD ( _this, 10 )
-RETURN
-    IF (
-        NOT ISBLANK ( _sel ) && NOT ISBLANK ( _this )
-            && _thisIdx >= _selIdx - 3
-            && _thisIdx <= _selIdx,
-        1,
-        0
-    )
-```
+   *(Why the earlier version failed: `Order` is a reserved word in DAX queries, so `[Order]` could not be resolved. The alias is now `Sort No`, and sorting uses the `ORDER BY` clause.)*
 
-```DAX
-Is Selected Quarter =
--- same idea as Report 1: 1 when row quarter = slicer quarter
-```
+   3. Click **Run**. The result grid must show nine rows in this order:
 
-**Why index math:** `Year Quarter Sort` like `20264` is year*10+quarter; converting to a linear quarter index makes “three before” correct across year boundaries (2026 Q1 ← 2025 Q4).
+| Sort No | Label |
+|-------|-------|
+| 0 | Total |
+| 1 | Department |
+| 2 | Class |
+| 3 | Subclass |
+| 4 | Size |
+| 5 | Colour |
+| 6 | Region |
+| 7 | District |
+| 8 | Location Type |
 
-Use visual filters:
+   4. If the labels show the raw column names (`DEPARTMENT_NM`…) or the rows are out of order, the rename DAX in step 5 was not applied. Re-do step 5.
+   5. The query view only reads data; it changes nothing in the report. Close it by clicking the **Report view** icon in the left rail.
 
-- Selected-quarter visuals: `Is Selected Quarter = 1`  
-- Last-4 visuals: `Is In Last 4 Quarters = 1`  
+> The label "Region" is `DIVISION_NM` and "District" is `REGION_NM` — the brief's names differ from the warehouse's. That mapping is deliberate (§2).
 
-Do **not** put `Is Selected Quarter` on a visual whose only axis is Band with no date — use `TREATAS` / `CALCULATE` with the selected quarter instead (same lesson as Report 1 cards).
+### 6.8 Model checks
+
+- `Slicer Period`, `Band`, `Band Metric`, `Mode Toggle` have **no** relationships.  
+- Seven original star relationships unchanged.
+
+**How to check (Model view):** left rail → **Model view** (diagram icon). You see boxes for each table. Lines = relationships.
+- `Slicer Period`, `Band`, `Band Metric`, `Mode Toggle`, `Dimension` should be **floating boxes with no lines**. If a line exists: **right-click the line → Delete**.
+- Click an existing line (e.g. `DIM_ITEM` to `FCT_SALES`) → the **Properties** pane (right) must show **Cardinality: One to many**, **Cross filter direction: Single**, **Make this relationship active: ✓**.
+- **Layout tip:** drag the five floating tables into a row at the bottom so they do not hide the star.
 
 ---
 
-## 7. Step C — Performance Band DAX (core of Report 2)
+## 7. Step C — Measures (in this order)
 
-### 7.1 Disconnected band labels
+Create all in `_Measures`. Paste, then verify with §7.8 before moving on.
 
-Create table (Enter data or DAX calculated table):
+### 7.0A Fast path — create all §7 measures with one DAX query
 
-| Band | Band Sort |
-|------|-----------|
-| A | 1 |
-| B | 2 |
-| C | 3 |
-| D | 4 |
+Instead of typing 44 measures one by one, paste this single script into **DAX query view** and push it into the model. Order does not matter inside the script (DAX resolves the dependencies). The manual route in §7.0 below still works if you prefer it.
 
-No relationships. Sort Band by Band Sort.
+**Before you start:** §6 must be finished (tables `Slicer Period`, `Band`, `Band Metric`, `Mode Toggle`, `Dimension`, columns `DIM_ITEM[Total]` and `DIM_DAY[Quarter Index]` exist), and the Report 1 measures `Net Sales`, `Units`, `Discount` still exist in `_Measures`.
 
-**Why disconnected:** visuals need a stable legend. Items are classified by measure logic into those labels; you do not relate Band → Item in the model.
-
-### 7.2 Classification logic (teach this out loud)
-
-For a given filter context and period:
-
-1. Compute Net Sales per `ITEM_ID`.  
-2. Items with Net Sales ≤ 0 → **D**.  
-3. Remaining items: rank by Net Sales desc; cumulative Net Sales / total positive Net Sales.  
-4. First time cumulative share crosses 0.80 → still **A** for items up to that point; next until 0.95 → **B**; rest → **C**.
-
-Pseudo-measure pattern (adapt names; test in a matrix with `ITEM_ID` on rows before wiring charts):
+**Clicks:**
+1. Left rail → **DAX query view** (code-window icon).
+2. Open a fresh tab (**+** next to the query tab). **Ctrl+A**, delete anything in it.
+3. Copy the whole script below, paste it, click **Run**. A one-row result (`Defined = 1`) means the syntax is valid. Red squiggles = a table/column name does not exist yet (fix §6 first).
+4. Look **above the word `DEFINE`** (and above each `MEASURE` line): small grey links appear (CodeLens). Click **Update model: Add all new measures** (wording can be *Update all measures* / *Add new measures*). If only per-measure links appear, click **Update model: Add new measure** on each; no copying needed.
+5. Confirm the prompt if Desktop asks. The measures are written into the table named in the script, `_Measures`.
+6. Left rail → **Report view** → Data pane → expand `_Measures`: you should see the new names (e.g. `Band Engine`, `Cell A`, `Moved Title`).
+7. **Formats do not travel with a query.** Now apply the formats in the §7.0 table (R5), including the **Dynamic** format on `Band Items Value` and `Cell A–D`/`Cell Total`.
+8. If you re-run the script later, the CodeLens will say **Overwrite measure** — that is how you update a measure after editing it.
 
 ```DAX
-Item Band =
-VAR _ns = [Net Sales]
-RETURN
-    IF (
-        ISBLANK ( _ns ) || _ns <= 0,
-        "D",
-        VAR _rank =
-            RANKX (
-                ALLSELECTED ( DIM_ITEM[ITEM_ID] ),
-                [Net Sales],
-                ,
-                DESC,
-                DENSE
-            )
-        VAR _cum =
-            SUMX (
-                FILTER (
-                    ALLSELECTED ( DIM_ITEM[ITEM_ID] ),
-                    RANKX (
-                        ALLSELECTED ( DIM_ITEM[ITEM_ID] ),
-                        [Net Sales],
-                        ,
-                        DESC,
-                        DENSE
-                    ) <= _rank
-                ),
-                [Net Sales]
-            )
-        VAR _tot =
+// =====================================================================
+// Report 2 — all §7 measures (paste in DAX query view, then
+// "Update model: Add all new measures")
+// =====================================================================
+DEFINE
+    // ---- 7.1 Period helpers -------------------------------------------
+    MEASURE _Measures[Sel Q Idx] =
+        VAR _y = SELECTEDVALUE ( 'Slicer Period'[Year] )
+        VAR _q = SELECTEDVALUE ( 'Slicer Period'[Quarter No] )
+        RETURN
+            IF ( NOT ISBLANK ( _y ) && NOT ISBLANK ( _q ), _y * 4 + _q )
+
+    MEASURE _Measures[Selected Period Label] =
+        SELECTEDVALUE ( 'Slicer Period'[Year Quarter], "—" )
+
+    MEASURE _Measures[Is Last 4 Quarters] =
+        VAR _sel = [Sel Q Idx]
+        VAR _this = SELECTEDVALUE ( DIM_DAY[Quarter Index] )
+        RETURN
+            IF ( NOT ISBLANK ( _sel ) && NOT ISBLANK ( _this ) && _this >= _sel - 3 && _this <= _sel, 1, 0 )
+
+    // ---- 7.2 Page-level helpers ---------------------------------------
+    MEASURE _Measures[Item NS Page] =
+        VAR _item = SELECTEDVALUE ( DIM_ITEM[ITEM_ID] )
+        RETURN
             CALCULATE (
                 [Net Sales],
-                FILTER ( ALLSELECTED ( DIM_ITEM[ITEM_ID] ), [Net Sales] > 0 )
+                ALLSELECTED ( DIM_ITEM[DEPARTMENT_NM], DIM_ITEM[CATEGORY_NM], DIM_ITEM[SUBCATEGORY_NM], DIM_ITEM[SIZE_NM], DIM_ITEM[COLOUR_NM] ),
+                ALLSELECTED ( DIM_LOCN[DIVISION_NM], DIM_LOCN[REGION_NM], DIM_LOCN[LOCN_TYPE] ),
+                REMOVEFILTERS ( FCT_SALES ),
+                FILTER ( ALL ( DIM_ITEM[ITEM_ID] ), ISBLANK ( _item ) || DIM_ITEM[ITEM_ID] = _item )
             )
-        VAR _share = DIVIDE ( _cum, _tot )
+
+    MEASURE _Measures[Item Lines Page] =
+        VAR _item = SELECTEDVALUE ( DIM_ITEM[ITEM_ID] )
+        RETURN
+            CALCULATE (
+                COUNTROWS ( FCT_SALES ),
+                ALLSELECTED ( DIM_ITEM[DEPARTMENT_NM], DIM_ITEM[CATEGORY_NM], DIM_ITEM[SUBCATEGORY_NM], DIM_ITEM[SIZE_NM], DIM_ITEM[COLOUR_NM] ),
+                ALLSELECTED ( DIM_LOCN[DIVISION_NM], DIM_LOCN[REGION_NM], DIM_LOCN[LOCN_TYPE] ),
+                REMOVEFILTERS ( FCT_SALES ),
+                FILTER ( ALL ( DIM_ITEM[ITEM_ID] ), ISBLANK ( _item ) || DIM_ITEM[ITEM_ID] = _item )
+            )
+
+    MEASURE _Measures[Items With Sales] =
+        COUNTROWS (
+            FILTER ( VALUES ( DIM_ITEM[ITEM_ID] ), CALCULATE ( COUNTROWS ( FCT_SALES ) ) > 0 )
+        )
+
+    // ---- 7.3 Band Engine (core) ---------------------------------------
+    MEASURE _Measures[Band Engine] =
+        VAR _metric = SELECTEDVALUE ( 'Band Metric'[Metric] )
+        VAR _bandKey = SELECTEDVALUE ( Band[Band] )
+        VAR _items =
+            CALCULATETABLE (
+                VALUES ( DIM_ITEM[ITEM_ID] ),
+                ALLSELECTED ( DIM_ITEM[ITEM_ID] ),
+                ALLSELECTED ( DIM_ITEM[DEPARTMENT_NM], DIM_ITEM[CATEGORY_NM], DIM_ITEM[SUBCATEGORY_NM], DIM_ITEM[SIZE_NM], DIM_ITEM[COLOUR_NM] ),
+                ALLSELECTED ( DIM_LOCN[DIVISION_NM], DIM_LOCN[REGION_NM], DIM_LOCN[LOCN_TYPE] ),
+                ALLSELECTED ( FCT_SALES )
+            )
+        VAR _scope =
+            FILTER (
+                ADDCOLUMNS (
+                    _items,
+                    "@id", DIM_ITEM[ITEM_ID],
+                    "@ns",
+                        VAR _id = DIM_ITEM[ITEM_ID]
+                        RETURN
+                            CALCULATE (
+                                [Net Sales],
+                                ALLSELECTED ( DIM_ITEM[DEPARTMENT_NM], DIM_ITEM[CATEGORY_NM], DIM_ITEM[SUBCATEGORY_NM], DIM_ITEM[SIZE_NM], DIM_ITEM[COLOUR_NM] ),
+                                ALLSELECTED ( DIM_LOCN[DIVISION_NM], DIM_LOCN[REGION_NM], DIM_LOCN[LOCN_TYPE] ),
+                                REMOVEFILTERS ( FCT_SALES ),
+                                DIM_ITEM[ITEM_ID] = _id
+                            ),
+                    "@ln",
+                        VAR _id = DIM_ITEM[ITEM_ID]
+                        RETURN
+                            CALCULATE (
+                                COUNTROWS ( FCT_SALES ),
+                                ALLSELECTED ( DIM_ITEM[DEPARTMENT_NM], DIM_ITEM[CATEGORY_NM], DIM_ITEM[SUBCATEGORY_NM], DIM_ITEM[SIZE_NM], DIM_ITEM[COLOUR_NM] ),
+                                ALLSELECTED ( DIM_LOCN[DIVISION_NM], DIM_LOCN[REGION_NM], DIM_LOCN[LOCN_TYPE] ),
+                                REMOVEFILTERS ( FCT_SALES ),
+                                DIM_ITEM[ITEM_ID] = _id
+                            )
+                ),
+                [@ln] > 0
+            )
+        VAR _pairs =
+            SELECTCOLUMNS ( _scope, "ITEM_ID", [@id], "NS", [@ns] )
+        -- Separate copy, built before the row loop, so each item is compared with the others.
+        VAR _nsOnly = SELECTCOLUMNS ( _pairs, "NS2", [NS] )
+        VAR _total = SUMX ( FILTER ( _nsOnly, [NS2] > 0 ), [NS2] )
+        VAR _banded =
+            ADDCOLUMNS (
+                _pairs,
+                "@band",
+                    VAR _n = [NS]
+                    VAR _before = SUMX ( FILTER ( _nsOnly, [NS2] > _n ), [NS2] )
+                    RETURN
+                        IF (
+                            _n <= 0,
+                            "D",
+                            SWITCH (
+                                TRUE (),
+                                _before < 0.80 * _total, "A",
+                                _before < 0.95 * _total, "B",
+                                "C"
+                            )
+                        )
+            )
+        VAR _hasBand = HASONEVALUE ( Band[Band] )
+        VAR _picked =
+            FILTER ( _banded, IF ( _hasBand, [@band] = _bandKey, TRUE () ) )
+        VAR _ids = SELECTCOLUMNS ( _picked, "ITEM_ID", [ITEM_ID] )
         RETURN
             SWITCH (
-                TRUE (),
-                _share <= 0.80, "A",
-                _share <= 0.95, "B",
-                "C"
+                _metric,
+                "Items", CALCULATE ( [Items With Sales], KEEPFILTERS ( TREATAS ( _ids, DIM_ITEM[ITEM_ID] ) ) ),
+                "Net Sales", CALCULATE ( [Net Sales], KEEPFILTERS ( TREATAS ( _ids, DIM_ITEM[ITEM_ID] ) ) ),
+                "Units", CALCULATE ( [Units], KEEPFILTERS ( TREATAS ( _ids, DIM_ITEM[ITEM_ID] ) ) ),
+                "Discounted Net Sales",
+                    CALCULATE ( [Net Sales], FCT_SALES[DISCOUNT_AMT] > 0, KEEPFILTERS ( TREATAS ( _ids, DIM_ITEM[ITEM_ID] ) ) ),
+                "Lines", CALCULATE ( COUNTROWS ( FCT_SALES ), KEEPFILTERS ( TREATAS ( _ids, DIM_ITEM[ITEM_ID] ) ) ),
+                "Label",
+                    VAR _cur = SELECTEDVALUE ( DIM_ITEM[ITEM_ID] )
+                    RETURN
+                        MAXX (
+                            FILTER ( _banded, [ITEM_ID] = _cur ),
+                            SWITCH ( [@band], "A", 1, "B", 2, "C", 3, 4 )
+                        )
             )
-    )
+
+    // ---- 7.4 Period wrapper -------------------------------------------
+    MEASURE _Measures[Band Value] =
+        VAR _idx = [Sel Q Idx]
+        VAR _hasQuarter =
+            ISFILTERED ( DIM_DAY[Year Quarter] ) || ISFILTERED ( DIM_DAY[Quarter Index] )
+        RETURN
+            IF ( _hasQuarter, [Band Engine], CALCULATE ( [Band Engine], DIM_DAY[Quarter Index] = _idx ) )
+
+    // ---- 7.5 Named metrics --------------------------------------------
+    MEASURE _Measures[Items By Band] = CALCULATE ( [Band Value], 'Band Metric'[Metric] = "Items" )
+    MEASURE _Measures[Net Sales By Band] = CALCULATE ( [Band Value], 'Band Metric'[Metric] = "Net Sales" )
+    MEASURE _Measures[Units By Band] = CALCULATE ( [Band Value], 'Band Metric'[Metric] = "Units" )
+    MEASURE _Measures[Discounted Net Sales By Band] = CALCULATE ( [Band Value], 'Band Metric'[Metric] = "Discounted Net Sales" )
+    MEASURE _Measures[Detail Rows] = CALCULATE ( [Band Value], 'Band Metric'[Metric] = "Lines" )
+    MEASURE _Measures[Band Code (Item)] = CALCULATE ( [Band Value], 'Band Metric'[Metric] = "Label" )
+    MEASURE _Measures[Items All Bands] = CALCULATE ( [Items By Band], REMOVEFILTERS ( Band ) )
+
+    // ---- 7.6 Mix and penetration --------------------------------------
+    MEASURE _Measures[Sales Mix %] =
+        DIVIDE (
+            [Net Sales By Band],
+            CALCULATE ( [Net Sales By Band], REMOVEFILTERS ( Band ) )
+        )
+
+    MEASURE _Measures[Units Mix %] =
+        DIVIDE (
+            [Units By Band],
+            CALCULATE ( [Units By Band], REMOVEFILTERS ( Band ) )
+        )
+
+    MEASURE _Measures[Discount Penetration By Band] =
+        DIVIDE ( [Discounted Net Sales By Band], [Net Sales By Band] )
+
+    MEASURE _Measures[Discount Penetration] =
+        DIVIDE ( CALCULATE ( [Net Sales], FCT_SALES[DISCOUNT_AMT] > 0 ), [Net Sales] )
+
+    // ---- 7.7 Count / % toggle, cells and titles -----------------------
+    MEASURE _Measures[Is Percent Mode] =
+        SELECTEDVALUE ( 'Mode Toggle'[Mode], "Count" ) = "%"
+
+    MEASURE _Measures[Band Items Value] =
+        IF (
+            [Is Percent Mode],
+            DIVIDE ( [Items By Band], [Items All Bands] ),
+            [Items By Band]
+        )
+
+    MEASURE _Measures[Cell A] = CALCULATE ( [Band Items Value], Band[Band] = "A" )
+    MEASURE _Measures[Cell B] = CALCULATE ( [Band Items Value], Band[Band] = "B" )
+    MEASURE _Measures[Cell C] = CALCULATE ( [Band Items Value], Band[Band] = "C" )
+    MEASURE _Measures[Cell D] = CALCULATE ( [Band Items Value], Band[Band] = "D" )
+
+    MEASURE _Measures[Cell Total] =
+        IF (
+            [Is Percent Mode],
+            IF ( [Items All Bands] > 0, 1 ),
+            [Items All Bands]
+        )
+
+    MEASURE _Measures[Sales Mix % Band A] = CALCULATE ( [Sales Mix %], Band[Band] = "A" )
+
+    MEASURE _Measures[Dimension Name] = SELECTEDVALUE ( 'Dimension'[Dimension], "Total" )
+    MEASURE _Measures[Mode Name] = IF ( [Is Percent Mode], "Percentage", "Count" )
+    MEASURE _Measures[Page 1 Title] = "Item Performance Distribution – " & [Mode Name]
+    MEASURE _Measures[Clustered Title] =
+        "Clustered Column – " & [Dimension Name] & " vs Performance Band (" & [Mode Name] & ")"
+    MEASURE _Measures[Table Title] =
+        "Table Grid – " & [Dimension Name] & " vs Performance Band (" & [Mode Name] & ")"
+
+    // ---- 7.9 Page 2 measures ------------------------------------------
+    MEASURE _Measures[Items Pct] = DIVIDE ( [Items By Band], [Items All Bands] )
+
+    MEASURE _Measures[Last Q Idx] = [Sel Q Idx]
+    MEASURE _Measures[First Q Idx] = [Sel Q Idx] - 3
+
+    MEASURE _Measures[First Q Label] =
+        VAR _i = [First Q Idx]
+        RETURN CALCULATE ( SELECTEDVALUE ( DIM_DAY[Year Quarter] ), DIM_DAY[Quarter Index] = _i )
+
+    MEASURE _Measures[Band Code First Q] =
+        VAR _i = [First Q Idx]
+        RETURN CALCULATE ( [Band Code (Item)], DIM_DAY[Quarter Index] = _i )
+
+    MEASURE _Measures[Band Code Last Q] =
+        VAR _i = [Last Q Idx]
+        RETURN CALCULATE ( [Band Code (Item)], DIM_DAY[Quarter Index] = _i )
+
+    MEASURE _Measures[Band From] =
+        SWITCH ( [Band Code First Q], 1, "Band A", 2, "Band B", 3, "Band C", 4, "Band D" )
+
+    MEASURE _Measures[Band To] =
+        SWITCH ( [Band Code Last Q], 1, "Band A", 2, "Band B", 3, "Band C", 4, "Band D" )
+
+    MEASURE _Measures[Band Moved] =
+        VAR _f = [Band Code First Q]
+        VAR _l = [Band Code Last Q]
+        RETURN IF ( NOT ISBLANK ( _f ) && NOT ISBLANK ( _l ) && _f <> _l, 1, 0 )
+
+    MEASURE _Measures[Band Move Direction] =
+        VAR _f = [Band Code First Q]
+        VAR _l = [Band Code Last Q]
+        RETURN IF ( _l < _f, 1, IF ( _l > _f, -1, 0 ) )
+
+    MEASURE _Measures[Moved Title] =
+        "Items that moved band between " & [First Q Label] & " and " & [Selected Period Label]
+
+    MEASURE _Measures[Selected Quarter Title] = "Selected Quarter – " & [Selected Period Label]
+
+EVALUATE
+ROW ( "Defined", 1 )
 ```
 
-**Performance note:** `RANKX` + `SUMX` over all items is heavy on HIST. Acceptable for the bootcamp demo; if Desktop crawls, restrict the period first (Selected Quarter) and avoid putting Band on millions of detail rows until drill through.
-
-### 7.3 Sales / count in a band (for charts)
-
-Pattern: for each row of `Band[Band]`, calculate Net Sales (or distinct items) only for items whose `Item Band` equals that label.
+**Part 2 — the three Item Sales Detail measures (§13).** Run this later, at §13, the same way (new query tab → paste → Run → *Add all new measures*):
 
 ```DAX
-Net Sales By Band =
-VAR _b = SELECTEDVALUE ( Band[Band] )
+DEFINE
+    MEASURE _Measures[Item Band (Detail)] =
+        SWITCH ( [Band Code (Item)], 1, "Band A", 2, "Band B", 3, "Band C", 4, "Band D" )
+
+    MEASURE _Measures[Detail Line In Scope] =
+        VAR _inPeriod =
+            IF (
+                ISFILTERED ( DIM_DAY[Year Quarter] ),
+                1,
+                IF ( SELECTEDVALUE ( DIM_DAY[Quarter Index] ) = [Sel Q Idx], 1, 0 )
+            )
+        VAR _bandOk =
+            IF (
+                ISFILTERED ( Band[Band] ),
+                IF ( [Band Code (Item)] = SWITCH ( SELECTEDVALUE ( Band[Band] ), "A", 1, "B", 2, "C", 3, 4 ), 1, 0 ),
+                1
+            )
+        RETURN
+            IF ( _inPeriod = 1 && _bandOk = 1, 1 )
+
+    MEASURE _Measures[Filter Summary] =
+        "Quarter: " & [Selected Period Label]
+            & " | Band: "
+            & IF ( ISFILTERED ( Band[Band] ), SELECTEDVALUE ( Band[Band Label], "Multiple" ), "All" )
+            & " | Department: "
+            & IF ( ISFILTERED ( DIM_ITEM[DEPARTMENT_NM] ), CONCATENATEX ( VALUES ( DIM_ITEM[DEPARTMENT_NM] ), DIM_ITEM[DEPARTMENT_NM], ", " ), "All" )
+            & " | Class: "
+            & IF ( ISFILTERED ( DIM_ITEM[CATEGORY_NM] ), CONCATENATEX ( VALUES ( DIM_ITEM[CATEGORY_NM] ), DIM_ITEM[CATEGORY_NM], ", " ), "All" )
+            & " | Subclass: "
+            & IF ( ISFILTERED ( DIM_ITEM[SUBCATEGORY_NM] ), CONCATENATEX ( VALUES ( DIM_ITEM[SUBCATEGORY_NM] ), DIM_ITEM[SUBCATEGORY_NM], ", " ), "All" )
+            & " | Region: "
+            & IF ( ISFILTERED ( DIM_LOCN[DIVISION_NM] ), CONCATENATEX ( VALUES ( DIM_LOCN[DIVISION_NM] ), DIM_LOCN[DIVISION_NM], ", " ), "All" )
+            & " | District: "
+            & IF ( ISFILTERED ( DIM_LOCN[REGION_NM] ), CONCATENATEX ( VALUES ( DIM_LOCN[REGION_NM] ), DIM_LOCN[REGION_NM], ", " ), "All" )
+            & " | Location Type: "
+            & IF ( ISFILTERED ( DIM_LOCN[LOCN_TYPE] ), CONCATENATEX ( VALUES ( DIM_LOCN[LOCN_TYPE] ), DIM_LOCN[LOCN_TYPE], ", " ), "All" )
+
+EVALUATE
+ROW ( "Defined", 1 )
+```
+
+**Common errors when running the script:**
+
+| Message | Fix |
+|---------|-----|
+| *Cannot find table 'Slicer Period' / 'Band' / 'Mode Toggle' / 'Dimension'* | §6 step for that table is not done yet. |
+| *Column 'Quarter Index' cannot be found* | §6.2 not done. |
+| *Cannot find name '[Net Sales]'* | The Report 1 measure was deleted. Re-create it: `Net Sales = SUM ( FCT_SALES[NET_SALES_AMT] )` (and `Units = SUM ( FCT_SALES[SOLD_QTY] )`). |
+| *Multiple columns cannot be converted to a scalar value* in `Band Engine` | `IF` cannot return a table. Use the `FILTER` form of `_picked` in the script (already corrected). |
+| *Cannot find name 'Order' / reserved word* | Do not name a column or alias `Order`; this script does not. |
+| No CodeLens links appear | Click once inside the `DEFINE` line, wait 2 seconds, or re-run. If still missing, update Desktop (DAX query view "Update model" needs a recent version) or use the manual route in §7.0. |
+| Measures appear in a different table | You pasted a script with a different table name. This script writes to `_Measures`; if you want another home, change the prefix everywhere. |
+
+---
+
+### 7.0 How to enter every measure (read once) — manual alternative
+
+For **each** DAX block below that starts with a name and `=` (for example `Sel Q Idx = …`):
+
+1. Report view → Data pane → **right-click `_Measures`** → **New measure** (R4).
+2. Click in the formula bar → **Ctrl+A** → **paste the entire block** (the first line `Name =` is the measure name).
+3. If a single block contains several measures (e.g. the `Items By Band = …` group of six lines), **paste and commit one measure at a time** — the formula bar accepts only one measure per commit.
+4. **Enter** to commit. No red squiggle = OK.
+5. Set its **format** (R5) using the table below.
+6. Move on. **Order matters**: a measure that references another one will show a red error until the referenced measure exists. If you hit "Cannot find name '[X]'", create X first.
+
+**Formats to apply (Measure tools → Format).** Grouped by data type. Names inside each group are alphabetical.
+
+| Measure | Format |
+|---------|--------|
+| `Band Move Direction`, `Band Moved`, `Detail Line In Scope`, `Is Last 4 Quarters`, `Sel Q Idx` | Whole number |
+| `Band From`, `Band To`, `Clustered Title`, `Dimension Name`, `Filter Summary`, `First Q Label`, `Item Band (Detail)`, `Mode Name`, `Moved Title`, `Page 1 Title`, `Selected Period Label`, `Selected Quarter Title`, `Table Title` | Text (nothing to set) |
+| `Discounted Net Sales By Band`, `Item NS Page`, `Net Sales By Band` | Currency, 0 decimals (`Item NS Page` and `Net Sales By Band` may use custom `0.00,,"M"`) |
+| `Band Code (Item)`, `Band Code First Q`, `Band Code Last Q`, `Detail Rows`, `First Q Idx`, `Item Lines Page`, `Items All Bands`, `Items By Band`, `Items With Sales`, `Last Q Idx`, `Units By Band` | Whole number, thousands separator on |
+| `Discount Penetration`, `Discount Penetration By Band`, `Items Pct`, `Sales Mix %`, `Sales Mix % Band A`, `Units Mix %` | Percentage, **1 decimal** |
+| `Is Percent Mode` | True/False (nothing to set) |
+| `Band Items Value`, `Cell A`, `Cell B`, `Cell C`, `Cell D`, `Cell Total` | **Dynamic**, one measure at a time. Measure tools → **Format** → **Dynamic**. The formula bar splits in two. **Keep** the measure DAX in the top box (do not replace it). In the lower box, the dropdown says **Format** — replace only that expression with `IF ( [Is Percent Mode], "0.0%", "#,0" )` and press Enter. `"0.0%"` is the display when Mode is %. `"#,0"` is the display when Mode is Count. Paste that same Format expression on all six measures. |
+| `Band Engine`, `Band Value` | General (helpers — not placed on a visual) |
+
+`Item Band (Detail)`, `Detail Line In Scope`, and `Filter Summary` are created at §13; set their format then.
+
+**Organise (optional but tidy):** select several measures in the Data pane (Ctrl+click) → Measure tools → **Display folder** → type e.g. `1 Period`, `2 Band engine`, `3 Mix`, `4 Page 1 cells`, `5 Page 2`, `6 Detail` → Enter.
+
+### 7.1 Period helpers
+
+```DAX
+Sel Q Idx =
+VAR _y = SELECTEDVALUE ( 'Slicer Period'[Year] )
+VAR _q = SELECTEDVALUE ( 'Slicer Period'[Quarter No] )
+RETURN
+    IF ( NOT ISBLANK ( _y ) && NOT ISBLANK ( _q ), _y * 4 + _q )
+```
+
+```DAX
+Selected Period Label =
+SELECTEDVALUE ( 'Slicer Period'[Year Quarter], "—" )
+```
+
+```DAX
+Is Last 4 Quarters =
+VAR _sel = [Sel Q Idx]
+VAR _this = SELECTEDVALUE ( DIM_DAY[Quarter Index] )
+RETURN
+    IF ( NOT ISBLANK ( _sel ) && NOT ISBLANK ( _this ) && _this >= _sel - 3 && _this <= _sel, 1, 0 )
+```
+Use as a **visual filter = 1** on Page 2 visuals that have `DIM_DAY[Year Quarter]` on rows/axis.
+
+### 7.2 Page-level helpers (ignore the dimension on the axis)
+
+```DAX
+Item NS Page =
+VAR _item = SELECTEDVALUE ( DIM_ITEM[ITEM_ID] )
 RETURN
     CALCULATE (
         [Net Sales],
-        FILTER ( ALLSELECTED ( DIM_ITEM[ITEM_ID] ), [Item Band] = _b )
+        ALLSELECTED ( DIM_ITEM[DEPARTMENT_NM], DIM_ITEM[CATEGORY_NM], DIM_ITEM[SUBCATEGORY_NM], DIM_ITEM[SIZE_NM], DIM_ITEM[COLOUR_NM] ),
+        ALLSELECTED ( DIM_LOCN[DIVISION_NM], DIM_LOCN[REGION_NM], DIM_LOCN[LOCN_TYPE] ),
+        REMOVEFILTERS ( FCT_SALES ),
+        FILTER ( ALL ( DIM_ITEM[ITEM_ID] ), ISBLANK ( _item ) || DIM_ITEM[ITEM_ID] = _item )
     )
 ```
 
 ```DAX
-Items Per Band =
-VAR _b = SELECTEDVALUE ( Band[Band] )
+Item Lines Page =
+VAR _item = SELECTEDVALUE ( DIM_ITEM[ITEM_ID] )
 RETURN
     CALCULATE (
-        DISTINCTCOUNT ( DIM_ITEM[ITEM_ID] ),
-        FILTER ( ALLSELECTED ( DIM_ITEM[ITEM_ID] ), [Item Band] = _b )
+        COUNTROWS ( FCT_SALES ),
+        ALLSELECTED ( DIM_ITEM[DEPARTMENT_NM], DIM_ITEM[CATEGORY_NM], DIM_ITEM[SUBCATEGORY_NM], DIM_ITEM[SIZE_NM], DIM_ITEM[COLOUR_NM] ),
+        ALLSELECTED ( DIM_LOCN[DIVISION_NM], DIM_LOCN[REGION_NM], DIM_LOCN[LOCN_TYPE] ),
+        REMOVEFILTERS ( FCT_SALES ),
+        FILTER ( ALL ( DIM_ITEM[ITEM_ID] ), ISBLANK ( _item ) || DIM_ITEM[ITEM_ID] = _item )
+    )
+```
+**Why `ALLSELECTED` on those columns:** it removes the **visual’s** Department/Region/… grouping but **keeps slicers**. If the Department slicer is set to Apparel, only Apparel items stay in scope. Do **not** use `ALLSELECTED ( FCT_SALES )` here. That gives every item the same page total, so the rank puts them all in Band A. The `FILTER` puts the current item back.
+
+```DAX
+Items With Sales =
+COUNTROWS (
+    FILTER ( VALUES ( DIM_ITEM[ITEM_ID] ), CALCULATE ( COUNTROWS ( FCT_SALES ) ) > 0 )
+)
+```
+
+### 7.3 `Band Engine` (core)
+
+```DAX
+Band Engine =
+VAR _metric = SELECTEDVALUE ( 'Band Metric'[Metric] )
+VAR _bandKey = SELECTEDVALUE ( Band[Band] )
+VAR _items =
+    CALCULATETABLE (
+        VALUES ( DIM_ITEM[ITEM_ID] ),
+        ALLSELECTED ( DIM_ITEM[ITEM_ID] ),
+        ALLSELECTED ( DIM_ITEM[DEPARTMENT_NM], DIM_ITEM[CATEGORY_NM], DIM_ITEM[SUBCATEGORY_NM], DIM_ITEM[SIZE_NM], DIM_ITEM[COLOUR_NM] ),
+        ALLSELECTED ( DIM_LOCN[DIVISION_NM], DIM_LOCN[REGION_NM], DIM_LOCN[LOCN_TYPE] ),
+        ALLSELECTED ( FCT_SALES )
+    )
+VAR _scope =
+    FILTER (
+        ADDCOLUMNS (
+            _items,
+            "@id", DIM_ITEM[ITEM_ID],
+            "@ns",
+                VAR _id = DIM_ITEM[ITEM_ID]
+                RETURN
+                    CALCULATE (
+                        [Net Sales],
+                        ALLSELECTED ( DIM_ITEM[DEPARTMENT_NM], DIM_ITEM[CATEGORY_NM], DIM_ITEM[SUBCATEGORY_NM], DIM_ITEM[SIZE_NM], DIM_ITEM[COLOUR_NM] ),
+                        ALLSELECTED ( DIM_LOCN[DIVISION_NM], DIM_LOCN[REGION_NM], DIM_LOCN[LOCN_TYPE] ),
+                        REMOVEFILTERS ( FCT_SALES ),
+                        DIM_ITEM[ITEM_ID] = _id
+                    ),
+            "@ln",
+                VAR _id = DIM_ITEM[ITEM_ID]
+                RETURN
+                    CALCULATE (
+                        COUNTROWS ( FCT_SALES ),
+                        ALLSELECTED ( DIM_ITEM[DEPARTMENT_NM], DIM_ITEM[CATEGORY_NM], DIM_ITEM[SUBCATEGORY_NM], DIM_ITEM[SIZE_NM], DIM_ITEM[COLOUR_NM] ),
+                        ALLSELECTED ( DIM_LOCN[DIVISION_NM], DIM_LOCN[REGION_NM], DIM_LOCN[LOCN_TYPE] ),
+                        REMOVEFILTERS ( FCT_SALES ),
+                        DIM_ITEM[ITEM_ID] = _id
+                    )
+        ),
+        [@ln] > 0
+    )
+VAR _pairs =
+    SELECTCOLUMNS ( _scope, "ITEM_ID", [@id], "NS", [@ns] )
+-- Separate copy, built before the row loop, so each item is compared with the others.
+VAR _nsOnly = SELECTCOLUMNS ( _pairs, "NS2", [NS] )
+VAR _total = SUMX ( FILTER ( _nsOnly, [NS2] > 0 ), [NS2] )
+VAR _banded =
+    ADDCOLUMNS (
+        _pairs,
+        "@band",
+            VAR _n = [NS]
+            VAR _before = SUMX ( FILTER ( _nsOnly, [NS2] > _n ), [NS2] )
+            RETURN
+                IF (
+                    _n <= 0,
+                    "D",
+                    SWITCH (
+                        TRUE (),
+                        _before < 0.80 * _total, "A",
+                        _before < 0.95 * _total, "B",
+                        "C"
+                    )
+                )
+    )
+VAR _hasBand = HASONEVALUE ( Band[Band] )
+VAR _picked =
+    FILTER ( _banded, IF ( _hasBand, [@band] = _bandKey, TRUE () ) )
+VAR _ids = SELECTCOLUMNS ( _picked, "ITEM_ID", [ITEM_ID] )
+RETURN
+    SWITCH (
+        _metric,
+        "Items", CALCULATE ( [Items With Sales], KEEPFILTERS ( TREATAS ( _ids, DIM_ITEM[ITEM_ID] ) ) ),
+        "Net Sales", CALCULATE ( [Net Sales], KEEPFILTERS ( TREATAS ( _ids, DIM_ITEM[ITEM_ID] ) ) ),
+        "Units", CALCULATE ( [Units], KEEPFILTERS ( TREATAS ( _ids, DIM_ITEM[ITEM_ID] ) ) ),
+        "Discounted Net Sales",
+            CALCULATE ( [Net Sales], FCT_SALES[DISCOUNT_AMT] > 0, KEEPFILTERS ( TREATAS ( _ids, DIM_ITEM[ITEM_ID] ) ) ),
+        "Lines", CALCULATE ( COUNTROWS ( FCT_SALES ), KEEPFILTERS ( TREATAS ( _ids, DIM_ITEM[ITEM_ID] ) ) ),
+        "Label",
+            VAR _cur = SELECTEDVALUE ( DIM_ITEM[ITEM_ID] )
+            RETURN
+                MAXX (
+                    FILTER ( _banded, [ITEM_ID] = _cur ),
+                    SWITCH ( [@band], "A", 1, "B", 2, "C", 3, 4 )
+                )
     )
 ```
 
-**Check:** with no dimension on the axis, sum of `Net Sales By Band` over A–C–D ≈ total Net Sales in period (D may be 0 sales). Changing **District** must reshuffle who is A vs C.
+**How it works (say this in a demo):**
 
----
+1. Build the list of items for the **page** (slicers + period).  
+2. Compute each item’s Net Sales; sort mentally high → low.  
+3. For each item, add up Net Sales of items **strictly higher**; compare to 80% / 95% of positive-sales total → A / B / C; ≤ 0 → D.  
+4. If `Band[Band]` is on the visual, keep only that band’s items; otherwise keep all.  
+5. Re-apply those item IDs on top of the **row’s** filters (`KEEPFILTERS`) and sum the chosen metric.
 
-## 8. Step D — Mix % and Discount Penetration
+> If Desktop complains about mixed types in `SWITCH`, split **Label** into its own measure; the other metrics are numeric.
+
+### 7.4 Period wrapper (uses selected quarter when no quarter is on the axis)
+
+```DAX
+Band Value =
+VAR _idx = [Sel Q Idx]
+VAR _hasQuarter =
+    ISFILTERED ( DIM_DAY[Year Quarter] ) || ISFILTERED ( DIM_DAY[Quarter Index] )
+RETURN
+    IF ( _hasQuarter, [Band Engine], CALCULATE ( [Band Engine], DIM_DAY[Quarter Index] = _idx ) )
+```
+**Rule:** quarter on the axis (Page 2 charts/tables) → use that quarter. No quarter on the visual (Page 1, Page 2 “Selected Quarter” table) → use the **Year/Quarter slicers**.
+
+### 7.5 Named metrics
+
+```DAX
+Items By Band = CALCULATE ( [Band Value], 'Band Metric'[Metric] = "Items" )
+Net Sales By Band = CALCULATE ( [Band Value], 'Band Metric'[Metric] = "Net Sales" )
+Units By Band = CALCULATE ( [Band Value], 'Band Metric'[Metric] = "Units" )
+Discounted Net Sales By Band = CALCULATE ( [Band Value], 'Band Metric'[Metric] = "Discounted Net Sales" )
+Detail Rows = CALCULATE ( [Band Value], 'Band Metric'[Metric] = "Lines" )
+Band Code (Item) = CALCULATE ( [Band Value], 'Band Metric'[Metric] = "Label" )
+```
+
+```DAX
+Items All Bands = CALCULATE ( [Items By Band], REMOVEFILTERS ( Band ) )
+```
+
+### 7.6 Mix and penetration (must sum to 100% within a category)
 
 ```DAX
 Sales Mix % =
-VAR _b = SELECTEDVALUE ( Band[Band] )
-VAR _bandSales =
-    CALCULATE (
-        [Net Sales],
-        FILTER ( ALLSELECTED ( DIM_ITEM[ITEM_ID] ), [Item Band] = _b )
-    )
-VAR _catSales = [Net Sales]   -- keeps current dimension member (e.g. one Department)
-RETURN
-    DIVIDE ( _bandSales, _catSales )
+DIVIDE (
+    [Net Sales By Band],
+    CALCULATE ( [Net Sales By Band], REMOVEFILTERS ( Band ) )
+)
 ```
-
-**Why `_catSales` is bare `[Net Sales]`:** in a matrix of Department × Band, filter context already has the Department. Do **not** remove Department filters when computing the denominator.
 
 ```DAX
 Units Mix % =
--- same structure using [Units]
+DIVIDE (
+    [Units By Band],
+    CALCULATE ( [Units By Band], REMOVEFILTERS ( Band ) )
+)
+```
+
+```DAX
+Discount Penetration By Band =
+DIVIDE ( [Discounted Net Sales By Band], [Net Sales By Band] )
 ```
 
 ```DAX
 Discount Penetration =
-DIVIDE (
-    CALCULATE ( [Net Sales], FILTER ( FCT_SALES, FCT_SALES[DISCOUNT_AMT] > 0 ) ),
-    [Net Sales]
-)
+DIVIDE ( CALCULATE ( [Net Sales], FCT_SALES[DISCOUNT_AMT] > 0 ), [Net Sales] )
+```
+Brief: **Discount Penetration = Net Sales on discounted lines ÷ Net Sales.** Put `Discount Penetration By Band` in the **stacked bar tooltips** (the wireframe title mentions it but the bar shows only mix).
+
+### 7.7 Count / % toggle and chart/table cells
+
+```DAX
+Is Percent Mode =
+SELECTEDVALUE ( 'Mode Toggle'[Mode], "Count" ) = "%"
 ```
 
-**Check:** for one Department, Sales Mix % across A–D ≈ 100%. Discount Penetration is independent of band unless you also filter to a band.
+```DAX
+Band Items Value =
+IF (
+    [Is Percent Mode],
+    DIVIDE ( [Items By Band], [Items All Bands] ),
+    [Items By Band]
+)
+```
+**Dynamic format:** Measure tools → Format → **Dynamic** →  
+`IF ( [Is Percent Mode], "0.0%", "#,0" )`
+
+**Table grid columns (one measure each):**
+
+```DAX
+Cell A = CALCULATE ( [Band Items Value], Band[Band] = "A" )
+Cell B = CALCULATE ( [Band Items Value], Band[Band] = "B" )
+Cell C = CALCULATE ( [Band Items Value], Band[Band] = "C" )
+Cell D = CALCULATE ( [Band Items Value], Band[Band] = "D" )
+```
+
+```DAX
+Cell Total =
+IF (
+    [Is Percent Mode],
+    IF ( [Items All Bands] > 0, 1 ),
+    [Items All Bands]
+)
+```
+Format Cell Total with the same dynamic format.
+
+```DAX
+Sales Mix % Band A = CALCULATE ( [Sales Mix %], Band[Band] = "A" )
+```
+Header text on the table: **Sales Mix %** (matches the wireframe).
+
+**Dynamic titles:**
+
+```DAX
+Dimension Name = SELECTEDVALUE ( 'Dimension'[Dimension], "Total" )
+Mode Name = IF ( [Is Percent Mode], "Percentage", "Count" )
+Page 1 Title = "Item Performance Distribution – " & [Mode Name]
+Clustered Title = "Clustered Column – " & [Dimension Name] & " vs Performance Band (" & [Mode Name] & ")"
+Table Title = "Table Grid – " & [Dimension Name] & " vs Performance Band (" & [Mode Name] & ")"
+```
+
+### 7.8 Test matrix (do this before any chart)
+
+**Do this once before the matrix.** `Band` has no column in common with `DIM_ITEM`, so Desktop refuses the visual with *InvalidUnconstrainedJoin* / “Not showing data… not clear how these fields are related.” Add a one-row bridge. Every `Link` value is `1`, so the relationship does **not** filter sales. `Band Engine` still decides which items are A, B, C, or D.
+
+1. **Modeling → New table** (R7). Paste and Enter:
+
+```DAX
+Band Link =
+DATATABLE ( "Link", INTEGER, { { 1 } } )
+```
+
+2. Data pane → click table **`Band`** → **Table tools → New column**. Paste and Enter:
+
+```DAX
+Link = 1
+```
+
+3. Data pane → click table **`FCT_SALES`** → **Table tools → New column**. Paste and Enter:
+
+```DAX
+Link = 1
+```
+
+4. Left rail → **Model view**. If Desktop drew its own line between `Band` and `FCT_SALES`, **right-click that line → Delete**.
+5. Drag **`Band[Link]`** onto **`Band Link[Link]`**. In the dialog: Cardinality **Many to one** (`*` on `Band`, `1` on `Band Link`), Cross-filter direction **Single** (`Band Link` filters `Band`), Make this relationship active **On** → **Save**.
+6. Drag **`FCT_SALES[Link]`** onto **`Band Link[Link]`**. Cardinality **Many to one** (`*` on `FCT_SALES`, `1` on `Band Link`), Cross-filter direction **Single** (`Band Link` filters `FCT_SALES`), active **On** → **Save**. **Single, not Both.** Both sends every band back through `Link = 1`, so Band A, B, C, D and the bold Total all show the same number.
+7. Right-click table **`Band Link`** → **Hide in report view**. Right-click column **`Band[Link]`** → **Hide**. Right-click column **`FCT_SALES[Link]`** → **Hide**.
+
+You should see two lines only: `Band` — `Band Link` — `FCT_SALES`. Then build the matrix below.
+
+On a scratch matrix on Page 1:
+
+| Place | Field |
+|-------|--------|
+| Rows | `DIM_ITEM[DEPARTMENT_NM]` |
+| Columns | `Band[Band Label]` |
+| Values | `Items By Band`, `Net Sales By Band`, `Sales Mix %` |
+
+**Click path to build the test matrix:**
+
+1. Click tab **Item Performance Distribution** → click **empty canvas**.
+2. Visualizations pane → click the **Matrix** icon (grid with headers). Drag its corner handles so it fills most of the canvas (size does not matter for the test).
+3. **Build visual** → drag fields:
+   - **Rows** ← `DIM_ITEM` → `DEPARTMENT_NM`
+   - **Columns** ← `Band` → `Band Label`
+   - **Values** ← `_Measures` → `Items By Band`, then `Net Sales By Band`, then `Sales Mix %`.
+4. Create **two test slicers**: click empty canvas → **Slicer** icon → drag `Slicer Period` → `Year` into **Field** → Format visual → **Slicer settings → Options → Style: List**. Repeat with `Slicer Period` → `Quarter`. (R16 — you will restyle them properly in §8.) If Year shows `2,026.00`, click `Slicer Period[Year]` in the Data pane → **Column tools** → **Data type: Whole number**, **Format: Whole number**, thousands separator **off**.
+5. **Click `2026`** in the Year slicer and **`Q4`** in the Quarter slicer. (Use **Ctrl+click** only if you want several — do not for this test.) The matrix is blank until both are selected. That is expected.
+6. Read the matrix: **before** the slicers are picked the cells are blank on purpose (`Sel Q Idx` is blank). After the picks you must see numbers.
+7. Add a **District** slicer (temporary): slicer icon → `DIM_LOCN` → `REGION_NM` (the brief's *District*) → used for the "District changes Band A" test below.
+
+Delete the test matrix when §7.8 passes (select it → **Delete**), but **keep the two slicers** — you will restyle them in §8.
+
+**Tick-and-tie:**
+
+| Check | Pass |
+|-------|------|
+| Sum of the four bands’ items in a row = items with sales in that department | Yes |
+| Sum of `Sales Mix %` across A–D in one row ≈ **100%** | Yes |
+| Grand-total Net Sales across bands ≈ `Net Sales` for that quarter | Yes |
+| Band A share overall ≈ 70–85% of sales | Roughly (rule uses “items **before** crossing 80%”) |
+| Change **District** slicer: Band A item count changes | Yes (dynamic band) |
+| Change Dimension rows to Region: band counts do **not** reset to 80% per region | Yes (page-level bands) |
+
+If bands look like “~80% inside every department”, ALLSELECTED is not removing the visual dimension — recheck the column lists in `Item NS Page` and `Band Engine`.
+
+**Troubleshooting the test matrix (what to click):**
+
+| Symptom | What to do |
+|---------|-----------|
+| Matrix is empty | Year **and** Quarter must each have exactly one value picked (click them). Then in the matrix Values well make sure the fields are measures from `_Measures` (calculator icon), not columns. |
+| Only `Total` row, no departments | Rows well holds the wrong field. Drag `DIM_ITEM[DEPARTMENT_NM]` in, not `Dimension`. |
+| Error icon, *InvalidUnconstrainedJoin* / “not clear how these fields are related” | The `Band Link` bridge above is missing or was deleted. Redo those 7 steps. Do not relate `Band` directly to `DIM_ITEM`. |
+| Error icon (⚠ top-left of visual) | Hover it. "Cannot find column/table" → a name/typo in a measure; open the measure (click it in Data pane) and fix. |
+| Slow (> 10 s) | See R29 (Performance analyzer). Filter first: pick one Department in a slicer. |
+| Band column headers sorted A,C,B,D | `Band Label` not sorted — redo R8 for `Band Label` by `Band Sort`. |
+| Year shows `2,026.00` (slicer or Table view) | `Slicer Period[Year]` → Column tools → Data type **Whole number**, Format **Whole number**, thousands separator **off**. Same for `Quarter No` and `Year Quarter Sort` if they show `.00`. |
+| Every band column repeats the same number, Total is the same number in bold | Model view → double-click each `Band Link` line → Cross-filter direction **Single** → Save. **Both** is what repeats the values. The bold **Total** column is normal; it adds the four bands. |
+| Only **Band A** appears, and its numbers match **Total** with Sales Mix % = 100% | Every item received the same sales total, so none ranked above the others. Replace `Band Engine` with the §7.3 formula again (it now calculates each item’s own Net Sales and ranks a separate `NS2` list). You should then see Band A, B, C, and D. Band A’s sales share should be roughly 70–85%, not 100%. |
+
+### 7.9 Page 2 measures
+
+```DAX
+Items Pct = DIVIDE ( [Items By Band], [Items All Bands] )
+```
+
+```DAX
+Last Q Idx = [Sel Q Idx]
+First Q Idx = [Sel Q Idx] - 3
+```
+
+```DAX
+First Q Label =
+VAR _i = [First Q Idx]
+RETURN CALCULATE ( SELECTEDVALUE ( DIM_DAY[Year Quarter] ), DIM_DAY[Quarter Index] = _i )
+```
+
+```DAX
+Band Code First Q =
+VAR _i = [First Q Idx]
+RETURN CALCULATE ( [Band Code (Item)], DIM_DAY[Quarter Index] = _i )
+```
+
+```DAX
+Band Code Last Q =
+VAR _i = [Last Q Idx]
+RETURN CALCULATE ( [Band Code (Item)], DIM_DAY[Quarter Index] = _i )
+```
+
+```DAX
+Band From =
+SWITCH ( [Band Code First Q], 1, "Band A", 2, "Band B", 3, "Band C", 4, "Band D" )
+
+Band To =
+SWITCH ( [Band Code Last Q], 1, "Band A", 2, "Band B", 3, "Band C", 4, "Band D" )
+```
+
+```DAX
+Band Moved =
+VAR _f = [Band Code First Q]
+VAR _l = [Band Code Last Q]
+RETURN IF ( NOT ISBLANK ( _f ) && NOT ISBLANK ( _l ) && _f <> _l, 1, 0 )
+```
+
+```DAX
+Band Move Direction =
+VAR _f = [Band Code First Q]
+VAR _l = [Band Code Last Q]
+RETURN IF ( _l < _f, 1, IF ( _l > _f, -1, 0 ) )
+```
+Use for green (up) / red (down) conditional formatting on **To**.
+
+```DAX
+Moved Title =
+"Items that moved band between " & [First Q Label] & " and " & [Selected Period Label]
+```
+
+```DAX
+Selected Quarter Title = "Selected Quarter – " & [Selected Period Label]
+```
 
 ---
 
-## 9. Step E — Dimension field parameter + Total
+## 8. Step D1 — Page 1 slicers (Row 1 and Row 2)
 
-1. **Modeling → New parameter → Fields.**  
-2. Add fields: `DEPARTMENT_NM`, `CATEGORY_NM`, `SUBCATEGORY_NM`, `SIZE_NM`, `COLOUR_NM`, `DIVISION_NM`, `REGION_NM`, `LOCN_TYPE`.  
-3. Rename the parameter **Dimension**.  
-4. Add a **Total** option:  
-   - Either include a constant column from a tiny table `Dimension Total = { "Total" }` and teach visuals to treat Total as “no category” (axis = Band only),  
-   - Or use a bookmark that hides the Dimension axis and shows “overall” visuals.  
+### 8.1 Canvas positions (1920×1080 — scaled from the 1024×576 wireframe)
 
-Field parameters are the brief’s preferred answer for the Dimension slicer.
+| Element | x | y | w | h |
+|---------|---|---|---|---|
+| Logo | 56 | 18 | 200 | 66 |
+| Title card (`Page 1 Title`) | 520 | 18 | 880 | 52 |
+| Subtitle text box | 520 | 70 | 880 | 36 |
+| Orange rule (line) | 40 | 112 | 1840 | 3 |
+| Year slicer | 56 | 130 | 290 | 38 |
+| Quarter slicer | 362 | 130 | 290 | 38 |
+| Department | 666 | 130 | 277 | 38 |
+| Subclass | 960 | 130 | 292 | 38 |
+| Region | 1269 | 130 | 285 | 38 |
+| Location Type | 1571 | 130 | 285 | 38 |
+| “Dimension” label | 50 | 200 | 130 | 32 |
+| Dimension buttons (9) | 185 | 196 | 1450 | 40 |
+| Count / % toggle | 1663 | 196 | 220 | 40 |
+| Reset filters | 1760 | 250 | 120 | 28 |
+| Clustered column | 41 | 285 | 915 | 380 |
+| Stacked bar | 982 | 285 | 897 | 380 |
+| Table grid | 41 | 690 | 1838 | 340 |
 
-Bind clustered column / stacked bar / table **Rows/Axis** to `Dimension` fields.
+**How to type the positions (every row of the table above):**
+1. Select the visual (click it once; handles appear).
+2. Visualizations pane → **Format visual** (paintbrush) → **General** sub-tab (the cog icon beside *Visual*).
+3. Expand **Properties** → **Size** → set **Width** and **Height**; **Position** → set **Horizontal** (= x) and **Vertical** (= y). Press **Tab** after each number.
+4. Next visual. (Tip: build slicers first, then charts; set sizes right after inserting each visual.)
 
-**Check:** Colour → bars by colour; Department → bars by department; Total → one stack or one row set for the whole filtered estate.
+Reuse the same grid on Page 2 where applicable. **Order of work on Page 1:** header (§9.1) → slicers Row 1 (§8.2) → Row 2 (§8.4–8.5) → charts (§9.2–9.4) → table.
+
+### 8.2 Row 1 — six dropdown slicers
+
+**Build the first slicer (Year) fully, then clone it five times.**
+
+*Year slicer — step by step:*
+1. Page tab **Item Performance Distribution** → **click empty canvas**. (Re-use the test Year slicer from §7.8: click it. Otherwise: **Slicer** icon in Visualizations.)
+2. Build visual → **Field** well: `Slicer Period` → `Year` (only one field in the well).
+3. **R12:** Width `290`, Height `38`, Horizontal `56`, Vertical `130`.
+4. Format visual → **Visual** tab → **Slicer settings → Options → Style = Dropdown**.
+5. **Slicer settings → Selection → Single select = On; Show "Select all" option = Off** (and *Require single selection* On if shown) — R16.
+6. **Slicer header**: toggle **On** → **Title text**: `Year` → **Font** Segoe UI Semibold, **Size** 11, **Font color** `#0F4C5C`. (This replaces the optional "Department: All" trick; see step 9 if you want the chip text.)
+7. **Values** card: **Font color** `#0F4C5C`, **Size** 11.
+8. **General → Effects**: **Background** On → colour `#FFF8EC`, transparency 0%. **Border** On → colour `#E5E5E5`, **radius** 4. (A 3-px *top* border in orange cannot be applied to a slicer on its own — instead add the thin orange rectangle in §9.5.)
+9. *Optional chip text:* **General → Title → Text → fx** → *Field value* → pick a measure you create like:
+   `Department Chip = "Department: " & IF ( ISFILTERED ( DIM_ITEM[DEPARTMENT_NM] ), SELECTEDVALUE ( DIM_ITEM[DEPARTMENT_NM], "Multiple" ), "All" )`
+   and hide the **Slicer header** so the title is the only label. (Skip this on Year/Quarter.)
+10. In the slicer click **2026** (default).
+
+*Clone it:*
+11. **Ctrl+C**, **Ctrl+V** five times (or **Home → Format painter**, R27, if you inserted fresh slicers).
+12. For each copy: select it → Build visual → **Field** → drag out the old field, drag in the new one (see table below) → R12 position → rename the Slicer header text.
+
+| Slicer | Field | Selection |
+|--------|--------|-----------|
+| Year | `Slicer Period[Year]` | **Single select**, default **2026**, “Select all” off |
+| Quarter | `Slicer Period[Quarter]` | **Single select**, default **Q4**, “Select all” off |
+| Department | `DIM_ITEM[DEPARTMENT_NM]` | Multi |
+| Subclass | `DIM_ITEM[SUBCATEGORY_NM]` | Multi |
+| Region | `DIM_LOCN[DIVISION_NM]` | Multi |
+| Location Type | `DIM_LOCN[LOCN_TYPE]` | Multi |
+
+Dark teal “selected” look for Year/Quarter: Format → Values → **Selected items** fill `#18687B`, text white (works best in **Tile** style; dropdown closed state is cream — either is acceptable if behaviour is right).
+
+**Per-slicer click summary (what changes from the Year slicer):**
+
+| Slicer | Build visual → Field | Header text | Single select | Position (x, y) |
+|--------|---------------------|-------------|---------------|-----------------|
+| Year | `Slicer Period[Year]` | Year | **On**, Select all Off | 56, 130 |
+| Quarter | `Slicer Period[Quarter]` | Quarter | **On**, Select all Off | 362, 130 |
+| Department | `DIM_ITEM[DEPARTMENT_NM]` | Department | Off (multi) | 666, 130 |
+| Subclass | `DIM_ITEM[SUBCATEGORY_NM]` | Subclass | Off | 960, 130 |
+| Region | `DIM_LOCN[DIVISION_NM]` | Region | Off | 1269, 130 |
+| Location Type | `DIM_LOCN[LOCN_TYPE]` | Location Type | Off | 1571, 130 |
+
+For the four multi-select slicers: **Slicer settings → Selection → Single select = Off**, and keep **Show "Select all" option = On** (so users can clear). Leave them with **nothing selected** = All.
+
+**Check:** pick Year 2026 + Quarter Q4; open the Department dropdown → all six departments tick-able; close; nothing greys out unexpectedly.
+
+**Delete** the temporary District slicer from §7.8 now (District goes in the optional panel, §8.3/§12.2).
+
+**Why Year + Quarter are single-select and strict:** Band, Sel Q Idx, and Last-4 maths all need exactly one quarter.
+
+### 8.3 Extra filters from the brief (Class, Size, Colour, District, Location)
+
+The wireframe row has room for six chips only. The brief still lists these as filters. Do **both**:
+
+1. **Filters pane** (page-level): add `DIM_ITEM[CATEGORY_NM]`, `SIZE_NM`, `COLOUR_NM`, `DIM_LOCN[REGION_NM]`, `LOCN_NM` — users can use the pane.  
+2. **“More filters” panel** (optional, §12.2): five dropdown slicers on a rectangle, shown/hidden with a bookmark.
+
+**Click path for the Filters pane (option 1):**
+1. Page 1 → **click empty canvas** → open the **Filters** pane (View → Filters if hidden).
+2. Under **Filters on this page**, drag in from the Data pane: `DIM_ITEM[CATEGORY_NM]`, `DIM_ITEM[SIZE_NM]`, `DIM_ITEM[COLOUR_NM]`, `DIM_LOCN[REGION_NM]`, `DIM_LOCN[LOCN_NM]`.
+3. Leave each as **Basic filtering** with *(All)* — users tick values here. Hover a filter card and click the **eye** icon to hide it from viewers if you prefer the slicer panel instead.
+4. **Why page level:** these then filter every visual on Page 1, exactly like a slicer, but cost no canvas space.
+
+### 8.4 Row 2 — Dimension buttons
+
+1. Page 1 has the Dimension slicer you added in §6.7 step 6. **Click it.** If it is missing, add it again: click empty canvas → **Slicer** icon → **Field** ← `Dimension` table → the column `Dimension` (not `Dimension Fields`).
+2. **R12:** Horizontal `185`, Vertical `196`, Width `1450`, Height `40`.
+3. Format visual → **Visual** → **Slicer settings → Options**: **Style = Tile**, **Orientation = Horizontal**. (Orientation sits next to Style in the same *Options* group; if not shown, switch Style to Tile first.)
+4. **Slicer settings → Selection**: **Single select = On**, **Show "Select all" = Off**.
+5. **Slicer header**: **Off** (the text box "Dimension" acts as the label).
+6. **Values** card → **Font color** `#0F4C5C`, **Size** 11. **Background** `#FFFFFF`. **Border** → colour `#18687B`.
+7. **Values → Selected items** (or *Selected state*): **Background** `#18687B`, **Font color** `#FFFFFF`. If not found: look under **Visual → Items** or **Tiles → Selected**.
+8. **Tile spacing:** *Items → Padding* 6 so 9 tiles fit one row; if they wrap onto two lines, widen the visual (max 1450) or reduce font to 10.
+9. Click **Department** tile → it becomes the default (selected, dark teal).
+10. **Insert → Text box** → type `Dimension` → colour `#5C666D`, bold, size 12 → R12: x `50`, y `200`, W `130`, H `32`.
+11. **Order of tiles:** if they do not follow Total → Location Type, the field parameter order column is wrong: Data pane → table `Dimension` → click `Dimension` column → **Column tools → Sort by column → Dimension Order**.
+
+### 8.5 Count / % toggle
+
+1. **Easiest:** click the Dimension slicer → **Ctrl+C → Ctrl+V**, drag the copy to the right. Build visual → **Field**: drag `Dimension` out, drag **`Mode Toggle` → `Mode`** in. (Or use **Format painter**, R27.)
+2. **R12:** Horizontal `1663`, Vertical `196`, Width `220`, Height `40`.
+3. Format visual → Slicer settings: **Style = Tile**, **Orientation = Horizontal**; **Selection → Single select On**, **Select all Off**.
+4. Click **Count** tile → default. (Tiles appear in the order Count, % because `Mode` is sorted by `Mode Sort`.)
+5. Same colours as Row 2 (active tile `#18687B` / white text).
+6. **Check:** click `%` → tile turns dark. Nothing else changes yet (no visual uses `Mode` until §9).
+
+### 8.6 Interactions
+
+**Format → Edit interactions:** for each slicer, set **None** on **other slicers** (same rule as Report 1) and **Filter** on the three chart/table visuals. Exception: Year ↔ Quarter may stay default (they share `Slicer Period`).
+
+**Sync slicers** (View → Sync slicers): sync Year, Quarter, Mode Toggle, Department, Region, Location Type, Subclass to Page 2 (visible on both).
+
+**Click path — Edit interactions** *(do this after §9 visuals exist, otherwise there is nothing to switch off)*:
+1. Select the **Year** slicer → ribbon **Format** tab → **Edit interactions**.
+2. On each **other slicer** click the **None** icon (⊘) in its top-right corner.
+3. On each of the three Page 1 data visuals (clustered column, stacked bar, table) make sure **Filter** (funnel) is selected.
+4. Click **Edit interactions** again to exit. Repeat for Quarter, Department, Subclass, Region, Location Type, Dimension and Mode.
+   - **Exception:** Year and Quarter do **not** need *None* between them; they do not filter each other (they belong to a disconnected table, but the row is harmless).
+   - **Dimension and Mode slicers** must stay on **Filter** for the three data visuals (they work through the field parameter and `Mode Toggle`), but still set them to **None** on the *other slicers*.
+
+**Click path — Sync slicers** *(do this after Page 2 slicers are created, §10.2)*:
+1. Page 1 → **View → Sync slicers** → the pane opens on the right.
+2. Click the **Year** slicer on the canvas. The pane shows two pages with tick boxes under **Sync** and **Visible**.
+3. Tick **Sync** for **Quarterly Distribution** and tick **Visible** (a Year slicer will appear on Page 2). Leave **Item Sales Detail** unticked.
+4. Repeat with **Quarter**, **Mode Toggle**, **Department**, **Subclass**, **Region**, **Location Type**.
+5. Test: change Year on Page 1, go to Page 2 — it follows.
 
 ---
 
-## 10. Step F — Page 1 layout (Item Performance Distribution)
+## 9. Step D2 — Page 1 visuals
 
-Build to the PPT; minimum viable set:
+### 9.1 Header card
 
-1. **Header** + Reset button + toggle buttons (placeholders until Step G).  
-2. **Slicer pane** (list in §2).  
-3. **Dimension** parameter slicer.  
-4. **Selected Quarter block**  
-   - Clustered column: Dimension × Band (Count or Net Sales / Mix depending on mode)  
-   - Stacked bar: Dimension × Band with Sales Mix % and Discount Penetration as needed  
-   - Table: Dimension × Band  
-5. **Last 4 Quarters block**  
-   - Same family of visuals filtered with `Is In Last 4 Quarters = 1` (or a quarter axis)
+**Click path:**
+1. Page 1 → **click empty canvas** → Visualizations pane → **Card** icon (the **new Card** icon, a rounded rectangle with a number; if you see an older "123" icon it works as well).
+2. Build visual → drag `_Measures` → `Page 1 Title` into the **Field** well (new Card) / **Fields** well (old card).
+3. R12: x `520`, y `18`, W `880`, H `52`.
+4. Format visual → **Visual** tab: **Callout value** (or *Data label*) → **Font** Segoe UI Semibold, **Size** `26`, **Color** `#0F4C5C`, **Horizontal alignment** Center. **Label / Category label** → **Off**. **Reference labels** (new card) → Off.
+5. **General → Effects**: **Background** Off (transparent), **Border** Off.
+6. **Insert → Text box** → type: `ABC banding of items by Net Sales, recalculated in the current filter context` → select the text → size `14`, colour `#5C666D`, centre-aligned (mini-toolbar). R12: x `520`, y `70`, W `880`, H `36`.
+7. **Insert → Shapes → Line** (horizontal) → R12: x `40`, y `112`, W `1840`, H `3` (or use a **Rectangle** 1840×3 for exact thickness). Format → **Style → Line color** `#F2A33A`, **Weight** 3 px.
+8. **Check:** header shows "Item Performance Distribution – Count" (and "… – Percentage" when you click `%`; this works only after §7.7 measures exist and the `%` tile of the Mode slicer is clicked).
 
-**Drill up/down:** put the Product hierarchy on a matrix where the brief asks for hierarchy navigation (more central on Page 2; optional on Page 1 tables).
+Card → `Page 1 Title`. No category label, font ~26 bold `#0F4C5C`, centred.  
+Text box under it: “ABC banding of items by Net Sales, recalculated in the current filter context”.
 
-Enable **drill through** targets later (Step I): right-click chart → Drill through → Item Sales Detail.
+### 9.2 Clustered column
+
+**Click path:**
+1. Page 1 → click empty canvas → Visualizations → **Clustered column chart** icon.
+2. Build visual wells:
+   - **X-axis**: drag the **`Dimension`** field (from the table `Dimension` — expand it, use the column `Dimension`, not `Dimension Fields`). The chip shows the parameter name.
+   - **Legend**: drag `Band` → `Band Label`.
+   - **Y-axis**: drag `_Measures` → `Band Items Value`.
+3. R12: x `41`, y `285`, W `915`, H `380`.
+4. **Check before styling:** with Dimension slicer = Department you should see 6 groups of 4 coloured columns. Click **Region**, **Total** — the groups change; Total shows 4 columns (A–D).
+5. **Title:** Format visual → General → Title → **On** → **fx** → *Field value* → `Clustered Title` (R13). Font colour `#0F4C5C`, **Bold**, size 14.
+6. **Legend:** Visual → **Legend** → **Position: Top right**; text size 10.
+7. **Band colours (do this once):** Visual → **Columns** → **Colors** → you see one colour swatch per legend entry: **Band A** `#18687B`, **Band B** `#4F98AB`, **Band C** `#FFA62B`, **Band D** `#5C666D`. Click each swatch → **Custom color** → type the hex → Done. (If you set the theme colours in §5.2 this is already right.)
+8. **X-axis:** Visual → **X axis** → **Title** Off (the field parameter label would repeat); font size 10. **Y-axis:** **Title** Off (the chart title already says Count/Percentage), show **gridlines** light grey `#E5E5E5`.
+9. **Data labels (optional):** Visual → **Data labels** → On; **Font size** 9; **Display units: None**.
+10. **Interaction:** none yet; interactions are set in §8.6.
+11. **Why not a Y-axis title?** The wireframe says "Items" / "% of Items", but one chart cannot switch an axis title with the mode through the UI. The dynamic **chart title** carries the unit instead.
+
+| Well | Field |
+|------|--------|
+| X-axis | **`Dimension`** (field parameter) |
+| Legend | `Band[Band Label]` |
+| Y-axis | `Band Items Value` |
+
+Format:
+
+- Title (fx) → measure `Clustered Title`.  
+- Y-axis title: show; set text via two options — simplest: **Items** if you leave it static, or use bookmark text; recommended: **hide** axis title and put units in the chart title (the dynamic title already says Count/Percentage).  
+- Legend top right; band colours §5.  
+- Data labels optional.
+
+### 9.3 Stacked bar (Sales Mix % + Discount Penetration)
+
+**Click path:**
+1. Click empty canvas → Visualizations → **Stacked bar chart** (horizontal bars, **not** "100% stacked bar").
+2. Build visual wells: **Y-axis** ← `Dimension`; **Legend** ← `Band[Band Label]`; **X-axis** ← `_Measures` → `Sales Mix %`; **Tooltips** ← `Discount Penetration By Band`, `Items By Band`, `Net Sales By Band` (drag each into the Tooltips well).
+3. R12: x `982`, y `285`, W `897`, H `380`.
+4. **Title:** Format → General → Title **On**, text `Stacked Bar – Sales Mix % and Discount Penetration` (static).
+5. **X axis:** Visual → **X axis** → **Range → Minimum 0, Maximum 1** (the measure is a fraction, 1 = 100%) → **Values → Display units: None**; **Title On**, text `Sales Mix %`.
+6. **Y axis:** **Title Off**; font 10. Turn **Y axis → Reverse order** On if you want Total/first category at the top.
+7. **Legend / colours:** same four colours as §9.2 (Visual → **Bars** → **Colors**). **Legend** Off if you want fewer repeated legends (the left chart shows it).
+8. **Data labels:** On, **Display units: None**, 0% format (inherits from the measure).
+9. **Check:** each bar's four segments end at exactly 100%. Hover a segment: tooltip shows **Discount Penetration By Band**.
+
+| Well | Field |
+|------|--------|
+| Y-axis | `Dimension` |
+| Legend | `Band[Band Label]` |
+| X-axis | `Sales Mix %` |
+| Tooltips | `Discount Penetration By Band`, `Items By Band`, `Net Sales By Band` |
+
+Chart type: **Stacked bar chart** (not 100%). X-axis 0–100%, title **Sales Mix %**. Title static: **Stacked Bar – Sales Mix % and Discount Penetration**.
+
+### 9.4 Table grid (flat)
+
+**Click path:**
+1. Click empty canvas → Visualizations → **Table** icon.
+2. Build visual → **Columns** well (called *Columns* in Table). Drag in this order:
+   1. `Dimension` (the field-parameter column)
+   2. `Cell A`
+   3. `Cell B`
+   4. `Cell C`
+   5. `Cell D`
+   6. `Cell Total`
+   7. `Sales Mix % Band A`
+3. **Rename headers (R14):** double-click each chip → `Dimension`, `Band A`, `Band B`, `Band C`, `Band D`, `Total`, `Sales Mix %`.
+4. R12: x `41`, y `690`, W `1838`, H `340`.
+5. **Title:** General → Title **On** → **fx** → `Table Title`; colour `#0F4C5C`, bold.
+6. **Header style:** Format visual → Visual → **Column headers** → **Background** `#0F4C5C`, **Font color** `#FFFFFF`, **Bold**, **Size** 12.
+7. **Rows:** Visual → **Grid** → **Row padding** 4; **Values** → **Alternate background color** On → `#FFF8EC`; text `#0F4C5C`, size 11.
+8. **Totals:** Visual → **Totals** → **On**; **Label**: `Total`; make it bold with fill `#E8F1F4`.
+9. **Column widths:** Visual → **Column headers** (or *Specific column*) → drag column edges in the visual; make *Dimension* wider.
+10. **Check:** the **Total** row at the bottom shows the page-level totals; in Count mode `Cell A + B + C + D = Cell Total` on each row.
+
+**Bottom note:** Insert → **Text box** → type `Drill up / down: Department → Class → Subclass → Item` → italic, grey `#5C666D` → place under the table (y ≈ 1040) or inside the header strip — see §9.6 for what the note refers to.
+
+Visual: **Table** (Power BI **Table**, not Matrix, for this first version).
+
+| Column order | Field | Header (rename) |
+|--------------|--------|-----------------|
+| 1 | `Dimension` | **Dimension** |
+| 2–5 | `Cell A` … `Cell D` | **Band A** … **Band D** |
+| 6 | `Cell Total` | **Total** |
+| 7 | `Sales Mix % Band A` | **Sales Mix %** |
+
+Format: header fill `#0F4C5C`, white bold text; alternating cream rows; **Totals ON** (label “Total”). Title fx → `Table Title`.
+
+### 9.5 Formatting touches from the wireframe
+
+**How to get a 3-px orange top border on each container (Power BI has no "top border only"):**
+1. **Insert → Shapes → Rectangle** → R12: width = the visual's width, height `3`, x = the visual's x, y = the visual's y − 3 (e.g. for the clustered column: W `915`, H `3`, x `41`, y `282`).
+2. Format → **Style** → **Fill** `#F2A33A`, **Border** Off.
+3. Select the rectangle → Format → **Bring forward** (or use Selection pane order) so it sits above the visual's top edge.
+4. Repeat for the stacked bar (x `982`, y `282`, W `897`) and the table (x `41`, y `687`, W `1838`).
+5. **Container look for each chart/table:** Format visual → **General → Effects** → **Background** On `#FFFFFF`; **Border** On `#E5E5E5`, width 1; **Shadow** Off.
+
+- Cards/containers: white fill, 1 px `#E5E5E5`, **top border 3 px `#F2A33A`**.  
+- Chart titles dark teal bold.  
+- Footnote text box under the table: `Drill up / down: Department → Class → Subclass → Item` (italic, grey).
+
+### 9.6 Drill up / down (Department → Class → Subclass → Item)
+
+**Click path — build the Matrix (hierarchy view) now; wire the bookmarks in §12.3:**
+1. With the flat table selected: **Ctrl+C**, then **Ctrl+V** — a copy appears on top. Drag it away.
+2. Select the copy → Visualizations → click the **Matrix** icon (R11). Power BI converts it; fields move to *Rows/Values*.
+3. Build visual → **Rows**: remove `Dimension`; drag **`DIM_ITEM` → `Product`** (the hierarchy, icon with 3 levels). The chip expands to Department → Category → Subcategory → Item name.
+4. **Values**: keep `Cell A`…`Cell D`, `Cell Total`, `Sales Mix % Band A` (renamed as in §9.4).
+5. R12: the **same** size and position as the flat table (x `41`, y `690`, W `1838`, H `340`).
+6. Format visual → **Visual** → **Row headers** → **+/− icons** On. Visual header (hover over the visual): you now see **Drill up** (↑), **Go to next level** (↓ forked arrow) and **Expand all** (⤓⤓). Use them to test.
+7. Format → **Visual** → **Subtotals** → **Row subtotals** Off if the subtotal line looks cluttered; **Grand total** On.
+8. Leave this matrix **stacked exactly on top** of the table; in §12.3 you hide one of them with the Selection pane. For now **hide the matrix**: View → **Selection** → click the eye next to the matrix.
+
+**Limit:** a field parameter cannot contain a **hierarchy**, so the Dimension buttons cannot also drill.  
+**What to build (two bookmarked states of the same slot):**
+
+1. **State “Dimension view”** — the table in §9.4.  
+2. **State “Item hierarchy view”** — duplicate the table as a **Matrix**:  
+   - Rows: `DIM_ITEM[Product]` (Department → Category → Subcategory → Item name).  
+   - Values: `Cell A` … `Cell Total`, `Sales Mix % Band A` (same measures).  
+   - Turn on **+/− expand**, **Drill up/down** icons in the visual header.  
+3. Two small buttons above the table: **Flat** | **Hierarchy** → bookmarks (§12.3).
+
+Bands stay **page-level** at every drill depth (the engine ignores which hierarchy level you are on).
 
 ---
 
-## 11. Step G — Toggles (bookmarks) and Reset
+## 10. Step E1 — Page 2 layout
 
-### Count ↔ Percentage
+### 10.1 Positions
 
-- **Count visuals** use `Items Per Band` (and counts in tables).  
-- **Percentage visuals** use `Sales Mix %` / `Units Mix %` (100% stacked where the PPT shows %).  
+| Element | x | y | w | h |
+|---------|---|---|---|---|
+| Header block (logo/title/subtitle/rule) | same as Page 1 | | | |
+| Quarter + Department + Region + Location Type slicers | 56…1500 | 130 | ~340 each | 38 |
+| Count / % toggle | 1660 | 130 | 220 | 38 |
+| 100% stacked column | 41 | 200 | 880 | 780 |
+| Selected Quarter table | 950 | 200 | 930 | 260 |
+| Last 4 Quarters table | 950 | 480 | 930 | 220 |
+| Moved items table | 950 | 710 | 930 | 280 |
+| Footer note | 950 | 1000 | 930 | 30 |
 
-Duplicate visuals stacked in the same rectangle; bookmarks **show** one set and **hide** the other. Buttons: “Count”, “%”.
+**Click path — build the Page 2 skeleton fast:**
+1. Go to Page 1 → select the header items together: click the logo, then **Ctrl+click** the title card, the subtitle text box and the orange line (or drag a selection box around them) → **Ctrl+C**.
+2. Click tab **Quarterly Distribution** → **Ctrl+V**. They land at the same positions.
+3. Select the **title card** → Build visual → swap the field to a new measure `Page 2 Title = "Quarterly Distribution Report"` (create it per R4) — or simply **replace the card with a Text box** reading `Quarterly Distribution Report`.
+4. Edit the subtitle text box → `Performance band migration across the last 4 quarters`.
+5. Set up the page with R3 (1920×1080, `#FAFAFA`) if not yet done.
 
-### Graphical ↔ Tabular
+### 10.2 Slicers
 
-Same idea: chart bookmark vs table bookmark. Combine with Count/% into four bookmarks if the PPT shows four states, or two independent pairs (2×2 buttons).
+**Click path:**
+1. Page 1 → select the **Year** slicer → **View → Sync slicers** → tick **Sync** and **Visible** for *Quarterly Distribution* (R18). A copy appears on Page 2.
+2. Repeat for **Quarter**, **Mode Toggle**, **Department**, **Region**, **Location Type**. (Subclass and the extra filters are optional on Page 2.)
+3. Go to Page 2, **select each copy** and R12 it to the positions: Year (x `56`, y `130`, W `160`, H `38`), Quarter (x `226`, y `130`, W `160`, H `38`), then Department (x `400`), Region (x `760`), Location Type (x `1120`) — each W `340`, y `130`; Mode toggle x `1660`, y `130`, W `220`.
+4. Page 2 → Selection pane (R22) → confirm the slicers are in front of other visuals.
 
-**Bookmark hygiene**
+Add the **synced** Year + Quarter slicers (narrower: Year x=56 w=160, Quarter x=226 w=160) so selection matches Page 1. The wireframe shows a single “Quarter: 2026 Q1” chip; two small chips are equivalent. If you prefer one chip, use `Slicer Period[Year Quarter]` — it will **not** stay in sync with Page 1.
 
-- Selection: off (unless you need it).  
-- Data: usually off for layout toggles (filters stay).  
-- Display: on.  
-- Update bookmark after moving visuals.
-
-### Reset Filters
-
-- Easiest: **Clear all slicers** button (same as Report 1).  
-- Or a bookmark that resets slicers to defaults (Quarter = 2026 Q4, Dimension = Total).  
-
-Wire Reset explicitly; do not rely on users finding the filter pane eraser.
-
----
-
-## 12. Step H — Page 2 Quarterly Distribution + band moved
-
-### 12.1 100% stacked column by quarter
-
-- Axis: `DIM_DAY[Year Quarter]` (filtered to last 4).  
-- Legend: `Band[Band]`.  
-- Values: `Sales Mix %` (for % mode) or `Items Per Band` (for count mode — use 100% stack only when the measure is a share; for counts use normal stacked or clustered per PPT).  
-
-**Why 100% stack for %:** band migration is a composition story (“share of A fell, C rose”), not a level story.
-
-### 12.2 Drill up/down
-
-Use hierarchy Department → Class → Subclass → Item on the categorical axis or matrix rows. **Band must recalculate** at each level’s filter context — that is automatic if `Item Band` uses `ALLSELECTED ( ITEM_ID )` inside the current filters (including hierarchy level).
-
-### 12.3 Band moved (first vs last of the four)
-
-Idea:
-
-1. `Band at Q_first` = calculate `Item Band` with the earliest of the four quarters.  
-2. `Band at Q_last` = calculate `Item Band` with the selected quarter.  
-3. `Band Moved = IF ( Q_first <> Q_last && not blank, 1, 0 )`.  
-
-Use conditional formatting or a slicer “Moved only” on item tables. Highlight in the PPT sense = CF icon or colour on the item matrix.
-
-**Check:** Piedmont/estate stories are optional; any item that truly changed class in the seeded history should light up. If none move, temporarily prove the measure by forcing two different quarters in a test card.
+Department, Region, Location Type: synced copies. Mode toggle: synced copy.
 
 ---
 
-## 13. Step I — Hidden drill-through page
+## 11. Step E2 — Page 2 visuals
 
-1. Create page **Item Sales Detail**.  
-2. Add a **table** with columns from the brief (use `FCT_SALES` + related dims; Performance Band = measure `Item Band` or a column in the visual via measure).  
-3. Card: `COUNTROWS ( FCT_SALES )` or a dedicated `Detail Row Count` in the drill context.  
-4. Text box / cards: `SELECTEDVALUE` of Quarter, Department, Band, etc., for “filters passed”.  
-5. Page → **Drill through** filters: add Band, Item fields, Location fields, Quarter as needed (**Keep all filters** on).  
-6. **Hide page**.  
-7. **Back** button → Action → Bookmark to Page 1 / Page 2, or Back.  
+### 11.1 100% Stacked Column
 
-On Page 1/2 visuals: allow drill through to this page.
+**Click path:**
+1. Page 2 → click empty canvas → Visualizations → **100% stacked column chart**.
+2. Build visual: **X-axis** ← `DIM_DAY` → `Year Quarter`; **Legend** ← `Band` → `Band Label`; **Y-axis** ← `_Measures` → `Band Items Value`.
+3. R12: x `41`, y `200`, W `880`, H `780`.
+4. **Filters pane** (select the visual first) → **Filters on this visual** → drag `_Measures` → `Is Last 4 Quarters` in → **Advanced filtering** → **is** `1` → **Apply filter** (R15).
+5. **Colours:** Visual → **Columns** → **Colors** → the four band hexes (§9.2 step 7).
+6. **Legend:** Position **Bottom**. **Y axis → Title On**, text `% of Items`. **X axis:** quarter labels sort chronologically because `Year Quarter` is sorted by `Year Quarter Sort`; if not, Data pane → `DIM_DAY[Year Quarter]` → Column tools → Sort by column → `Year Quarter Sort`.
+7. **Data labels:** On, size 10, colour white for A/B/D and dark for C where unreadable (Visual → Data labels → per series).
+8. **Title:** General → Title On: `Stacked Column – Performance Band by Quarter`.
+9. **Check:** the x-axis shows exactly four quarters ending at the selected one. Selected **2026 Q4** → 2026 Q1, Q2, Q3, Q4. Selected **2026 Q1** → 2025 Q2, Q3, Q4, 2026 Q1 (this is what the wireframe shows).
 
-**Extras worth adding:** `LOCN_ID`, `SALE_DT`, `NET_SALES_AMT` already covered; `TRANSACTION_ID`, line number if present on `FCT_SALES`.
+| Well | Field |
+|------|--------|
+| X-axis | `DIM_DAY[Year Quarter]` |
+| Legend | `Band[Band Label]` |
+| Y-axis | `Band Items Value` |
+
+**Filters on this visual:** `Is Last 4 Quarters` **is 1**.  
+Chart type: **100% stacked column**. Legend bottom. Axis title **% of Items**. Data labels: on (percent in % mode, counts in Count mode).  
+**Why `Band Items Value` for both modes:** a 100% column always normalises; the mode only changes the labels.
+
+### 11.2 Selected Quarter table
+
+**Click path:**
+1. Click empty canvas → **Table** icon.
+2. Build visual → **Columns**: `Band[Band Label]`, `Items By Band`, `Items Pct`, `Net Sales By Band`, `Sales Mix %`.
+3. **Rename headers (R14):** `Band`, `Items`, `% Items`, `Net Sales`, `Mix %`.
+4. **Number formats:** click the measure `Net Sales By Band` in the Data pane → Measure tools → **Format: Custom** → `0.00,,"M"`  (turns 3,020,000 into 3.02M). Percent measures: **Percentage, 1 decimal** (they are already set in §7.0).
+5. R12: x `950`, y `200`, W `930`, H `260`.
+6. **Title:** General → Title On → **fx** → `Selected Quarter Title`.
+7. **Do not** add the `Is Last 4 Quarters` filter here.
+8. **Style:** same as §9.4 (header `#0F4C5C`, white bold; alternating cream rows; **Totals On**).
+9. **Check:** the Items column adds up to the number of items-with-sales for the selected quarter.
+
+Rows: `Band[Band Label]`.  
+Values:
+
+| Column | Measure | Format |
+|--------|---------|--------|
+| Items | `Items By Band` | `#,0` |
+| % Items | `Items Pct` | `0.0%` |
+| Net Sales | `Net Sales By Band` | `0.00,,"M"` |
+| Mix % | `Sales Mix %` | `0.0%` |
+
+Title fx: `Selected Quarter Title`. **No** `Is Last 4` filter (no quarter on rows → uses slicers).
+
+### 11.3 Last 4 Quarters table
+
+**Click path:**
+1. Click empty canvas → **Table** icon.
+2. Build visual → **Columns**: `DIM_DAY[Year Quarter]`, `Cell A`, `Cell B`, `Cell C`, `Cell D`. Rename `Year Quarter` → `Quarter`, and `Cell A…D` → `Band A…D` (R14).
+3. R12: x `950`, y `480`, W `930`, H `220`.
+4. Filters pane (visual selected) → **Filters on this visual** → `Is Last 4 Quarters` **is 1** (R15).
+5. **Title:** General → Title On → text `Last 4 Quarters – Band Distribution`.
+6. **Totals:** Off (a total over four quarters is meaningless).
+7. **Check:** four rows, A–D % add to 100% in each row in % mode; counts in Count mode.
+
+Rows: `DIM_DAY[Year Quarter]` (sorted by quarter).  
+Values: `Cell A`, `Cell B`, `Cell C`, `Cell D`.  
+Filter: `Is Last 4 Quarters` **is 1**.  
+Title static: **Last 4 Quarters – Band Distribution**.
+
+### 11.4 Items that moved band
+
+**Click path:**
+1. Click empty canvas → **Table** icon.
+2. Build visual → **Columns**: `DIM_ITEM[ITEM_NM]`, `DIM_ITEM[SUBCATEGORY_NM]`, `Band From`, `Band To`. Rename: `Item`, `Subclass`, `From`, `To`.
+3. R12: x `950`, y `710`, W `930`, H `280`.
+4. Filters pane → **Filters on this visual** → drag `Band Moved` → **Advanced filtering** → **is** `1` → **Apply filter** (R15).
+5. **Title:** fx → `Moved Title`.
+6. **Conditional format "To" (R23):** Build visual → **Columns** well → dropdown arrow on `Band To` → **Conditional formatting → Font color** → *Format style:* **Rules**; *Based on field:* **Band Move Direction**; rules: **If value = 1** → green `#2E7D32`; **+ New rule: If value = −1** → red `#C62828` → OK.
+7. **Sorting:** click the column header `Item` in the visual to sort A–Z.
+8. **Check:** no row has From = To. If a row has, the visual filter on `Band Moved` was not applied (R15).
+
+Table columns:
+
+| Column | Field |
+|--------|--------|
+| Item | `DIM_ITEM[ITEM_NM]` |
+| Subclass | `DIM_ITEM[SUBCATEGORY_NM]` |
+| From | `Band From` |
+| To | `Band To` |
+
+Filters (this visual): **`Band Moved` is 1**. Title fx → `Moved Title`.
+
+Conditional format on **To**: **Rules** by `Band Move Direction` — **1 → green** font/background, **−1 → red**.  
+Optional: add `Band Moved` highlight on any item matrix elsewhere (brief: “highlight items that moved”).
+
+Add footer text: *Right-click any row to drill through to Item Sales Detail.*
+
+### 11.5 Page 2 interactions
+
+**Click path:** select the **Moved** table → Format tab → **Edit interactions** → on the **100% stacked column** click **None** → repeat on the other two tables if clicking a row blanks them → click **Edit interactions** again to exit. Then for each slicer: select → Edit interactions → keep **Filter** on all four visuals, **None** on other slicers.
+
+**Footer text box:** **Insert → Text box** → `Right-click any row to drill through to Item Sales Detail` → italic grey 11 pt → R12: x `950`, y `1000`, W `930`, H `30`.
+
+Slicers → Filter all visuals. Disable cross-filter from the **Moved** table into the chart if clicking a row blanks it (Edit interactions → None).
 
 ---
 
-## 14. Step J — Verification checklist
+## 12. Step F — Bookmarks and buttons
+
+### 12.1 Reset filters (both pages)
+
+**Detailed clicks (Page 1):**
+1. **Set the page to the "reset" state** by clicking in the slicers: Year → **2026**; Quarter → **Q4**; Department / Subclass / Region / Location Type → clear all selections (open the dropdown → untick everything, or click the slicer's **eraser** icon in its header); Dimension tile → **Department**; Mode tile → **Count**. If you have the "More filters" panel, clear its slicers too, and open **Filters pane** → hover each filter → **eraser** icon.
+2. **View → Bookmarks** (pane opens at right).
+3. Click **Add** → a bookmark named *Bookmark 1* appears. **Double-click** it → rename to `Reset – Page 1` → Enter.
+4. Click the **⋯** next to `Reset – Page 1`. Make sure:
+   - **Data** ✔ (this stores slicer selections),
+   - **Display** ✘ (unticked — otherwise it also remembers which visuals are visible),
+   - **Current page** ✔,
+   - Choose **All visuals** (not *Selected visuals*).
+5. **Insert → Buttons → Blank** → drag it to x `1760`, y `250`, W `120`, H `28` (R12). Format button → **Style → Text** On → text `Reset filters`, font 11 bold, colour `#0F4C5C`; **Fill** `#FFF8EC`; **Border** `#F2A33A`.
+6. Format button → **Action** On → **Type: Bookmark** → **Bookmark: Reset – Page 1**. (Optional **Tooltip** text: `Clear all filters`.)
+7. **Test:** change Year/Dept/Mode → **Ctrl+click** the button → everything returns.
+8. **Page 2:** go to the page → repeat steps 1–7 with the Page 2 slicers → bookmark `Reset – Page 2` → button at x `1760`, y `176` (below the toggle).
+9. **Gotcha:** if you change the default later, select the bookmark → ⋯ → **Update**.
+
+1. Set slicers to defaults: **2026 / Q4**, Department/Subclass/Region/Location Type **All**, Dimension **Department**, Mode **Count**.  
+2. View → Bookmarks → **Add** → name `Reset – Page 1`.  
+3. Bookmark options: **Data ON**, Display OFF, **Current page ON**, “All visuals” (not selected visuals).  
+4. Insert → Buttons → **Blank**; text **Reset filters** (right of toggle row). Action → **Bookmark** → `Reset – Page 1`.  
+5. Repeat on Page 2 with `Reset – Page 2`.
+
+**Why not the eraser icon only:** the brief asks for a **button** that clears user-applied filters.
+
+### 12.2 “More filters” panel (optional but recommended)
+
+**Detailed clicks:**
+1. Page 1 → **Insert → Shapes → Rectangle** → R12: x `1240`, y `176`, W `640`, H `340`. Format → **Style**: Fill `#FFF8EC`, Border `#F2A33A` 1 px.
+2. Add five slicers on top of it (R10/R16, **Style Dropdown**, multi-select): `DIM_ITEM[CATEGORY_NM]` (Class), `DIM_ITEM[SIZE_NM]` (Size), `DIM_ITEM[COLOUR_NM]` (Colour), `DIM_LOCN[REGION_NM]` (District), `DIM_LOCN[LOCN_NM]` (Location). Size each W `290`, H `38`; place in two columns inside the rectangle (x `1260` and `1580`, y `196`, `246`, `296`).
+3. **View → Selection** → **Ctrl+click** the rectangle row and the five slicer rows → **right-click → Group** → double-click the group → rename `Filter panel`.
+4. **Bookmark "Panel off":** hide the group (eye icon in Selection pane) → View → Bookmarks → **Add** → rename `Panel off` → ⋯ → **Data** ✘ (unticked, so slicer state is not reset), **Display** ✔, **Current page** ✔.
+5. Show the group again (eye on) → **Add** → rename `Panel on` → ⋯ → **Data** ✘, **Display** ✔, **Current page** ✔.
+6. **Insert → Buttons → Blank** → text `More filters` → x `1760`, y `290` (adjust) → **Action → Bookmark → Panel on**.
+7. Inside the panel add a **Blank** button `Close` → **Action → Bookmark → Panel off**.
+8. Select **Panel off** bookmark → ⋯ → **Update** after the buttons exist, so the saved state includes them.
+9. **Default state:** click **Panel off** before saving the file.
+
+1. Rectangle `#FFF8EC`, five slicers on top: Class, Size, Colour, District, Location (dropdowns).  
+2. Group them → name `Filter panel`.  
+3. Bookmark **Panel off**: panel hidden (selection pane eye), Display ON for the rest.  
+4. Bookmark **Panel on**: panel visible.  
+5. Button **More filters** → toggles between the two (two buttons or one button + toggle logic).  
+6. Sync those slicers to Page 2 if you want the same panel there.
+
+### 12.3 Flat ↔ Hierarchy table
+
+**Detailed clicks:**
+1. Page 1 → **View → Selection**. You should see two entries: your **Table** (flat) and your **Matrix** (hierarchy). **Double-click** each in the pane and rename: `Table – Flat`, `Matrix – Hierarchy`.
+2. Both visuals have the same size and position (§9.6).
+3. **Bookmark "Flat":** eye **on** for `Table – Flat`, eye **off** for `Matrix – Hierarchy` → Bookmarks → **Add** → rename `Flat` → ⋯ → **Data** ✘, **Display** ✔, **Current page** ✔.
+4. **Bookmark "Hierarchy":** eye **off** for `Table – Flat`, eye **on** for `Matrix – Hierarchy` → **Add** → rename `Hierarchy` → same ⋯ options.
+5. **Buttons:** Insert → Buttons → **Blank** twice → texts `Flat` and `Hierarchy` → R12: x `41`, y `667`, W `90`, H `22` and x `140`, y `667` (the gap between the charts, which end at y 665, and the table at y 690). **Action → Bookmark →** `Flat` / `Hierarchy`.
+6. **Optional state highlighting:** Format button → **Style** → in the top bar choose **Selected** state (the dropdown *Default / On hover / On press / Disabled / Selected*) → set **Fill** teal `#18687B`, text white. Set the *Selected* state to appear when the bookmark is active (it follows automatically when the button's action bookmark is the current one).
+7. Click **Flat** (so the default is the flat table) → **File → Save**.
+8. **Why Data ✘:** you want switching between flat and hierarchy to **keep** the user's slicer selections.
+
+1. Selection pane: place **Table** (flat) and **Matrix** (hierarchy) in the same rectangle; hide the matrix.  
+2. Bookmark **Flat**: table visible, matrix hidden.  
+3. Bookmark **Hierarchy**: matrix visible, table hidden.  
+4. Buttons **Flat** / **Hierarchy** on the table header strip.
+
+> The "More filters" panel is an **overlay**: it covers part of the Dimension row and charts while open. That is intentional — it is hidden by default and a bookmark shows it on top.
+
+### 12.4 Count vs % (already slicer-driven)
+
+The Mode slicer and `Is Percent Mode` replace duplicate “count” and “%” pages. Bookmarks are **not** required for Count/%; do **not** duplicate visuals for it.
+
+---
+
+## 13. Step G — Hidden drill-through page `Item Sales Detail`
+
+No wireframe; build to the brief.
+
+### 13.0 Click path — create the page shell
+
+1. Click tab **Item Sales Detail** → R3 (1920×1080, `#FAFAFA`).
+2. Create the measures first (R4): `Item Band (Detail)`, `Detail Line In Scope`, `Filter Summary` (§13.2 below).
+3. **Back button:** Insert → **Buttons → Back** → R12: x `40`, y `20`, W `90`, H `36`. Format button → **Style → Text** On `Back`; **Action → Type: Back** (set automatically).
+4. **Filter summary card:** Card icon → `Filter Summary` into Field → R12: x `150`, y `20`, W `1200`, H `60` → Format: **Callout value** size 12, left aligned, **Word wrap** On; label Off.
+5. **Records card:** Card icon → `Detail Rows` → R12: x `1500`, y `20`, W `380`, H `60`. Format: **Category label / Label** On, text `Records`.
+6. **Table:** Table icon → R12: x `40`, y `110`, W `1840`, H `920`. Drag columns as listed in §13.2, in order.
+7. **Visual filter:** Filters pane (table selected) → `Detail Line In Scope` **is 1** (R15).
+
+### 13.1 Layout (suggested)
+
+| Zone | Content |
+|------|---------|
+| Top-left | **Back** button (Insert → Buttons → **Back**) |
+| Top | Card/text: **`Filter Summary`** (passed filters) |
+| Top right | Card: **`Detail Rows`** (label “Records”) |
+| Body | Table (below) |
+
+### 13.2 Table columns (in order)
+
+**Click path:** select the table → Build visual → **Columns** well → drag fields in the order below (R10), then rename headers (R14) to the names in brackets (e.g. `SALE_DT` → *Transaction Date*; `TRANSACTION_ID` → *Txn ID*; `LINE_NUM` → *Txn Line No*; `REGION_NM` → *District*; `DIVISION_NM` → *Region*; `SOLD_QTY` → *Units*; `SALES_AMT` → *Gross*; `DISCOUNT_AMT` → *Discount*; `NET_SALES_AMT` → *Net Sales*). For the amount columns, in the well click the field's dropdown arrow → choose **Sum** (they are columns, so pick a summarisation). For `SALE_DT` choose **Don't summarize** and, from the dropdown, **SALE_DT** (not the date hierarchy). Header style: §9.4 step 6.
+
+`FCT_SALES[SALE_DT]` (Transaction Date), `TRANSACTION_ID` (Txn ID), `LINE_NUM` (Txn Line No), `DIM_LOCN[LOCN_NM]`, `DIM_LOCN[REGION_NM]` (District), `DIM_LOCN[DIVISION_NM]` (Region), `DIM_ITEM[ITEM_ID]`, `ITEM_DESC`, `SUBCATEGORY_NM`, `CATEGORY_NM`, `DEPARTMENT_NM`, `SIZE_NM`, `COLOUR_NM`, `FCT_SALES[SOLD_QTY]` (Units), `SALES_AMT` (Gross), `DISCOUNT_AMT` (Discount), `NET_SALES_AMT` (Net Sales), **`Item Band (Detail)`**.
+
+Extras worth adding: `LOCN_TYPE`, `UNIT_PRICE_AMT`, `TAX_AMT`.
+
+```DAX
+Item Band (Detail) =
+SWITCH ( [Band Code (Item)], 1, "Band A", 2, "Band B", 3, "Band C", 4, "Band D" )
+```
+
+```DAX
+Detail Line In Scope =
+VAR _inPeriod =
+    IF (
+        ISFILTERED ( DIM_DAY[Year Quarter] ),
+        1,
+        IF ( SELECTEDVALUE ( DIM_DAY[Quarter Index] ) = [Sel Q Idx], 1, 0 )
+    )
+VAR _bandOk =
+    IF (
+        ISFILTERED ( Band[Band] ),
+        IF ( [Band Code (Item)] = SWITCH ( SELECTEDVALUE ( Band[Band] ), "A", 1, "B", 2, "C", 3, 4 ), 1, 0 ),
+        1
+    )
+RETURN
+    IF ( _inPeriod = 1 && _bandOk = 1, 1 )
+```
+Apply as **visual filter**: `Detail Line In Scope` is **1** on the table only.
+
+```DAX
+Filter Summary =
+"Quarter: "
+    & [Selected Period Label]
+    & " | Band: "
+    & IF ( ISFILTERED ( Band[Band] ), SELECTEDVALUE ( Band[Band Label], "Multiple" ), "All" )
+    & " | Department: "
+    & IF ( ISFILTERED ( DIM_ITEM[DEPARTMENT_NM] ), CONCATENATEX ( VALUES ( DIM_ITEM[DEPARTMENT_NM] ), DIM_ITEM[DEPARTMENT_NM], ", " ), "All" )
+    & " | Class: "
+    & IF ( ISFILTERED ( DIM_ITEM[CATEGORY_NM] ), CONCATENATEX ( VALUES ( DIM_ITEM[CATEGORY_NM] ), DIM_ITEM[CATEGORY_NM], ", " ), "All" )
+    & " | Region: "
+    & IF ( ISFILTERED ( DIM_LOCN[DIVISION_NM] ), CONCATENATEX ( VALUES ( DIM_LOCN[DIVISION_NM] ), DIM_LOCN[DIVISION_NM], ", " ), "All" )
+```
+Extend with Subclass, District, Location Type, Size, Colour the same way.
+
+### 13.3 Drill-through setup
+
+**Detailed clicks:**
+1. Click tab **Item Sales Detail** → **click empty canvas** (not a visual).
+2. Open the **Filters** pane. At the bottom you see **Drill through** → **Add drill-through fields here**.
+3. From the Data pane, **drag one field at a time** into that box:
+   `Band[Band Label]`, `DIM_ITEM[ITEM_ID]`, `DIM_ITEM[DEPARTMENT_NM]`, `DIM_ITEM[CATEGORY_NM]`, `DIM_ITEM[SUBCATEGORY_NM]`, `DIM_ITEM[SIZE_NM]`, `DIM_ITEM[COLOUR_NM]`, `DIM_LOCN[DIVISION_NM]`, `DIM_LOCN[REGION_NM]`, `DIM_LOCN[LOCN_NM]`, `DIM_LOCN[LOCN_TYPE]`, `DIM_DAY[Year Quarter]`.
+4. Below the box: toggle **Keep all filters** → **On**. Leave **Cross-report** Off.
+5. **Back button:** exists from §13.0; Power BI may add one automatically when the first drill-through field is added — keep one only.
+6. **Hide page:** right-click tab **Item Sales Detail** → **Hide page** (R2).
+7. **Test (Page 1):** right-click a **column** in the clustered column chart (a Band A column for Department = Apparel) → **Drill through** → **Item Sales Detail**. The page opens with the right filters; the Filter summary card lists the band/department/quarter; **Records** count > 0. Use **Back**.
+8. **Test (Page 2):** right-click a row in the *Moved* table → Drill through → Item Sales Detail → you should see only that item's lines.
+9. **If "Drill through" is greyed out:** the visual's field does not match any drill-through field. Right-click a **data point** (bar/row), not the blank area; and make sure the visual contains at least one of the fields in the drill-through list (e.g. `Band Label` as the legend).
+10. **Test with Ctrl+click on the Back button** in Desktop (a plain click only selects it).
+
+1. On `Item Sales Detail`, **Format → Page information → Allow drill through**… In **Filters pane → Drill through**, add:  
+   `Band[Band Label]`, `DIM_ITEM[ITEM_ID]`, `DEPARTMENT_NM`, `CATEGORY_NM`, `SUBCATEGORY_NM`, `SIZE_NM`, `COLOUR_NM`, `DIM_LOCN[DIVISION_NM]`, `REGION_NM`, `LOCN_NM`, `LOCN_TYPE`, `DIM_DAY[Year Quarter]`.  
+2. **Keep all filters = ON.**  
+3. Hide page: right-click tab → **Hide page**.  
+4. **Test:** Page 1 → right-click a **Band A** bar → Drill through → Item Sales Detail. Back returns.
+
+**Performance:** `Item Band (Detail)` and `Detail Line In Scope` run the band engine per row. If the table is slow, (a) drill from a narrower selection (Department + Subclass), (b) temporarily remove the band column, or (c) use a static band lookup column (whole-estate band per quarter) — but then it will not follow every slicer. Prefer (a).
+
+---
+
+## 14. Step H — Verification and save
 
 | # | Test | Pass |
 |---|------|------|
-| 1 | Snowsight Net Sales still ~40,588,605.49 after Refresh | Model still on HIST |
-| 2 | No District filter: note Band A item count | Baseline |
-| 3 | One District only: Band A set changes | Dynamic band works |
-| 4 | Dimension = Department: Mix % sums ~100% per department | Sales Mix definition |
-| 5 | Dimension = Colour: charts regroup | Field parameter |
-| 6 | Total: overall band mix | Total mode |
-| 7 | Last 4: four quarter labels ending at selection | Period helper |
-| 8 | Count / % / Graph / Table buttons | Bookmarks |
-| 9 | Reset restores default slicers | Reset |
-| 10 | Drill through from a Band bar → detail rows + back | Drill through |
-| 11 | Hierarchy drill Department → Item: band still defined | Drill up/down |
-| 12 | Band Moved flags some items (or explain none in sample) | Migration |
+| 1 | Refresh; Net Sales total unchanged vs Snowsight (~40.59M for all periods when unfiltered via a scratch card) | OK |
+| 2 | Page 1, 2026 Q4, Dimension = Department: each row’s bands sum to the row Total (count) or 100% (%) | OK |
+| 3 | Stacked bar: each category’s segments sum to 100 | OK |
+| 4 | Table **Sales Mix %** equals the Band A segment length | OK |
+| 5 | Toggle Count ↔ %: titles/axes/table switch; **Sales Mix % column unchanged** | OK |
+| 6 | Dimension = Colour / Region / Total: charts regroup; Total = one category | OK |
+| 7 | Set District to one value: Band A **items change** | OK |
+| 8 | Reset button restores defaults | OK |
+| 9 | Page 2, 2026 Q4: x-axis shows **2026 Q1…Q4** (four quarters) | OK |
+| 10 | Page 2 Selected Quarter table items sum = Last-4 table’s last quarter band counts | OK |
+| 11 | Moved table: no row with From = To | OK |
+| 12 | Right-click row/bar → detail page; record count matches table; filter summary shows band/quarter; Back works | OK |
+| 13 | Save with Year **2026**, Quarter **Q4** | OK |
 
 ---
 
-## 15. Demo script (honest)
+### 14.1 How to perform the checks (what to click)
 
-1. Open Report 2 `.pbip` — “Same HIST Gold model as Report 1; new canvases for distribution.”  
-2. Page 1 — select **2026 Q4**, Dimension **Department** — show A/B/C/D mix; toggle **%** then **Count**.  
-3. Switch Dimension to **Colour** — same measures, new axis.  
-4. Filter one **District** — “Band membership moved because cumulative share is local.”  
-5. Page 2 — 100% stack over last 4 quarters — “composition shift.”  
-6. Drill through one band → detail table → Back.  
-7. Do **not** claim: warehouse `VW_ITEM_QUARTER_BAND`, stored band column, or published app.
+| # | Clicks |
+|---|--------|
+| 1 | Add a scratch **Card** on any page → Build visual → `_Measures` → `Net Sales`. Clear all slicers (Year/Quarter are single-select, so for an all-period total temporarily use a Card built from `FCT_SALES[NET_SALES_AMT]` with **Sum** — it ignores the disconnected slicers). Compare with the Snowsight total (`SELECT SUM(NET_SALES_AMT) FROM MEDALLION_HIST_DB.GOLD.FCT_SALES`). Delete the card. |
+| 2 | Page 1 → Year 2026, Quarter Q4, Dimension tile **Department**, Mode tile **Count**. Read the table: for any row add Band A…D by hand = the **Total** cell. Click Mode **%** → each row = 100.0%. |
+| 3 | Hover each stacked-bar segment; read the tooltip or turn on data labels; the segments of one bar sum to 100. |
+| 4 | Compare the table's **Sales Mix %** with the first (dark teal) segment length of the stacked bar for the same category. |
+| 5 | Click **Count → %**: titles change, table switches to percentages; **Sales Mix %** stays the same value. |
+| 6 | Click Dimension tiles **Colour**, **Region**, **Total**. The clustered column and table regroup; **Total** shows one group. |
+| 7 | Use the page **Filters pane** (§8.3) to filter `REGION_NM` (the brief's District) to a single value → compare **Band A** count with the unfiltered value. |
+| 8 | Change slicers → click **Reset filters** (Ctrl+click) → everything returns. |
+| 9 | Page 2 → Year 2026, Quarter Q4 → x-axis shows 2026 Q1…Q4. |
+| 10 | Page 2 → compare the **Items** total in *Selected Quarter* with the bar for the selected quarter in the 100% chart (Count mode, data labels on). |
+| 11 | Scan the *Moved* table: no row where From = To. |
+| 12 | Right-click a Band column → **Drill through → Item Sales Detail**; **Records** count equals the number of rows when you scroll to the bottom of the table; **Back**. |
+| 13 | Set slicers (Year 2026, Quarter Q4, Dimension Department, Mode Count, panel off, Flat view) → **File → Save** (Ctrl+S). Close and re-open the `.pbip` → defaults still there. |
+
+**If something is blank after reopen:** Home → **Refresh** (Import mode); then check the slicers are single-selected.
 
 ---
 
-## 16. What you should *not* do
+## 15. Demo script
+
+1. Same HIST Gold model as Report 1; new canvases.  
+2. Page 1: 2026 Q4, Dimension Department — explain A/B/C/D and Count vs %.  
+3. Switch to Colour, then Total.  
+4. Filter one District — “Band A membership changed.”  
+5. Page 2: four-quarter composition; moved-items table; drill through one band.  
+6. **Do not claim:** stored band column, warehouse band view, published app.
+
+---
+
+## 16. Traps
 
 | Trap | Why |
 |------|-----|
-| Band by `ITEM_KY` | SCD2 duplicates items |
-| Precompute band in Snowflake for the live report | Breaks “recalculate in filter context” |
-| `SAMEPERIODLASTYEAR` for quarters here | Not the point of this report; last-4 uses quarter index |
-| Put Report 2 inside Report 1 without renaming | Confuses markers / brief submission |
-| Build bookmarks before Mix % is correct | You will bookmark the wrong numbers |
-| `Is Selected Quarter` on a Band-only chart with no date on rows | Same blanking issue as Report 1 RT lines |
+| Rank inside each department row | Does not match wireframe (A ≈ 80% everywhere) |
+| Band by `ITEM_KY` | SCD2 splits items |
+| `Is Selected Quarter` on Page 1 charts | No quarter on axis → blank (Report 1 lesson) |
+| Hierarchy inside field parameter | Not supported — use §9.6 |
+| Relate `Slicer Period` or `Band` to facts | Breaks disconnected logic |
+| Include C → C rows in Moved table | Filter `Band Moved = 1` |
+| Build bookmarks before §7.8 passes | You will bookmark wrong numbers |
 
 ---
 
-## 17. Suggested file naming
+## 17. Naming and status docs
 
-| Piece | Suggestion |
-|-------|------------|
+| Piece | Name |
+|-------|------|
 | Folder | `report/Sammit_Poudyal_Item_Location_Distribution/` |
-| Page 1 | Item Performance Distribution |
-| Page 2 | Quarterly Distribution |
-| Hidden | Item Sales Detail |
+| Report 1 Challenge (LFL + Top N) | Stays in Report 1 — [`report_guide.md`](report_guide.md) §5 |
 
-After the file exists, update [`final_state.md`](final_state.md) §19.6 / §20.4 when bands, bookmarks, and drill through are actually on canvas.
+When Report 2 is on canvas, update [`final_state.md`](final_state.md) §19.6 and §20.4.
 
 ---
 
-## 18. How this relates to Report 1 Challenge
-
-Report 1 Challenge (LFL + Top N) stays in **Report 1** ([`report_guide.md`](report_guide.md) §5). Report 2 does **not** replace it. Finish or pause Challenge independently; this guide assumes you copied the model **after** Report 1 Pages 1–2 were stable.
-
----
-
-*End of Report 2 build guide. Work Steps A→J in order; use the PPT for placement, this file for reasoning and DAX/filter rules.*
+*Build A → H in order. Use screenshots for layout; use this file for tables, DAX, and reasons.*

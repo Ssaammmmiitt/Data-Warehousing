@@ -111,3 +111,11 @@ relationship 046a6dcb-fd93-484d-b20b-7f30ddaf0910
 	fromColumn: FCT_INVENTORY.SNAPSHOT_DT
 	toColumn: DIM_DAY.CALENDAR_DT
 
+relationship bedf2bcb-e3ae-8793-a012-bb46b3002067
+	fromColumn: Band.Link
+	toColumn: 'Band Link'.Link
+
+relationship c005e51b-735e-80b8-5031-afdb69fd90a3
+	fromColumn: FCT_SALES.Link
+	toColumn: 'Band Link'.Link
+

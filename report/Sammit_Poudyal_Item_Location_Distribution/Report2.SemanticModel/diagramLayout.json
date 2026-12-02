@@ -4,8 +4,8 @@
     {
       "ordinal": 0,
       "scrollPosition": {
-        "x": 263.47480057304125,
-        "y": 0
+        "x": 0,
+        "y": 1.4014617051757514
       },
       "nodes": [
         {
@@ -19,7 +19,7 @@
             "height": 296,
             "width": 234
           },
-          "zIndex": 1
+          "zIndex": 2
         },
         {
           "location": {
@@ -32,7 +32,7 @@
             "height": 300,
             "width": 234
           },
-          "zIndex": 2
+          "zIndex": 3
         },
         {
           "location": {
@@ -45,7 +45,7 @@
             "height": 287.73601880342164,
             "width": 234
           },
-          "zIndex": 3
+          "zIndex": 8
         },
         {
           "location": {
@@ -88,8 +88,8 @@
         },
         {
           "location": {
-            "x": 1200.2403643383536,
-            "y": 416.418515890332
+            "x": 1221.26228991599,
+            "y": 482.28721603359224
           },
           "nodeIndex": "_Measures",
           "nodeLineageTag": "f36aed77-1416-494d-af70-a74d406e3a03",
@@ -97,20 +97,98 @@
             "height": 544.05897542518585,
             "width": 186.35030202402459
           },
-          "zIndex": 8
+          "zIndex": 7
         },
         {
           "location": {
-            "x": 1206.3854642312051,
-            "y": 215.659190026175
+            "x": 1220.4000812829627,
+            "y": 289.93666040048987
           },
           "nodeIndex": "Slicer Quarter",
           "nodeLineageTag": "a794ff89-e773-4b04-93a8-028c318a4a2e",
           "size": {
-            "height": 145,
+            "height": 167.42338728281203,
             "width": 194.759072255079
           },
-          "zIndex": 7
+          "zIndex": 13
+        },
+        {
+          "location": {
+            "x": 1211.1291024188808,
+            "y": 0
+          },
+          "nodeIndex": "Slicer Period",
+          "nodeLineageTag": "75a9cfa2-edd2-4769-ab53-c401865e8151",
+          "size": {
+            "height": 267.27016184843609,
+            "width": 234
+          },
+          "zIndex": 9
+        },
+        {
+          "location": {
+            "x": 1490.5592348210041,
+            "y": 1.8440852603060307
+          },
+          "nodeIndex": "Band",
+          "nodeLineageTag": "430a4b2d-15e2-4f5d-874c-84ee7144f605",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 10
+        },
+        {
+          "location": {
+            "x": 1489.6970261879769,
+            "y": 266.72034753852307
+          },
+          "nodeIndex": "Band Metric",
+          "nodeLineageTag": "faca6409-c6b9-4604-b9db-5191e0c876ea",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 1
+        },
+        {
+          "location": {
+            "x": 1495.8421260808286,
+            "y": 496.56006718734631
+          },
+          "nodeIndex": "Mode Toggle",
+          "nodeLineageTag": "7adb760f-9675-4426-9cd4-07e49a7d7251",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 11
+        },
+        {
+          "location": {
+            "x": 1497.7828408581529,
+            "y": 737.78663148958776
+          },
+          "nodeIndex": "Dimension",
+          "nodeLineageTag": "53d7912b-f17d-4a90-91bb-2dfd72776840",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 12
+        },
+        {
+          "location": {
+            "x": 424.8024277656757,
+            "y": 860.23937968045379
+          },
+          "nodeIndex": "Band Link",
+          "nodeLineageTag": "97e74ea6-e170-4201-b5e6-df3408cde171",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
         }
       ],
       "name": "All tables",

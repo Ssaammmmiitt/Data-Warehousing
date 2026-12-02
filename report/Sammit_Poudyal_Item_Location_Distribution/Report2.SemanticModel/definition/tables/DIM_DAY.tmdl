@@ -223,6 +223,14 @@ table DIM_DAY
 
 		annotation SummarizationSetBy = User
 
+	column 'Quarter Index' = DIM_DAY[YEAR_NUM] * 4 + DIM_DAY[QUARTER_NUM]
+		lineageTag: 62ae13eb-d225-4dda-8723-e28ed83d6417
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
 	hierarchy Calendar
 		lineageTag: 6049ca3b-5594-4e3d-a05d-09cfe495d466
 

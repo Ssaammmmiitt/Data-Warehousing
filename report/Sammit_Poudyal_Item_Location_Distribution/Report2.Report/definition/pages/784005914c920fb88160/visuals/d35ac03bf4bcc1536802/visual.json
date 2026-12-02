@@ -343,23 +343,5 @@
     },
     "drillFilterOtherVisuals": true
   },
-  "parentGroupName": "a84c57edbb90bebec504",
-  "filterConfig": {
-    "filters": [
-      {
-        "name": "3eaff0bb5c327733b514",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "Slicer Quarter"
-              }
-            },
-            "Property": "Year Quarter"
-          }
-        },
-        "type": "Categorical"
-      }
-    ]
-  }
+  "parentGroupName": "a84c57edbb90bebec504"
 }

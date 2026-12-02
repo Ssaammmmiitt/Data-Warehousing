@@ -6,7 +6,8 @@
     "y": 8,
     "z": 10000,
     "height": 64,
-    "width": 192
+    "width": 192,
+    "tabOrder": 0
   },
   "visualGroup": {
     "displayName": "Group 1",

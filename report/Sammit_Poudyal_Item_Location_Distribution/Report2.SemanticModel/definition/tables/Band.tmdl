@@ -1,0 +1,55 @@
+table Band
+	lineageTag: 430a4b2d-15e2-4f5d-874c-84ee7144f605
+
+	column Band
+		lineageTag: d80b7e5e-2383-4308-9650-399b2556d022
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Band]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Band Label'
+		lineageTag: 2bc23230-3c40-49aa-8231-ac45d952eb0e
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Band Label]
+		sortByColumn: 'Band Sort'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Band Sort'
+		formatString: 0
+		lineageTag: c049b506-e7a0-4861-8e39-b1d3c6089a95
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Band Sort]
+
+		annotation SummarizationSetBy = User
+
+	column Link = 1
+		isHidden
+		formatString: 0
+		lineageTag: af0caa4e-e3f2-40a5-a0d7-8cdb61fdacd7
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Band = calculated
+		mode: import
+		source =
+				
+				DATATABLE (
+				    "Band", STRING,
+				    "Band Label", STRING,
+				    "Band Sort", INTEGER,
+				    {
+				        { "A", "Band A", 1 },
+				        { "B", "Band B", 2 },
+				        { "C", "Band C", 3 },
+				        { "D", "Band D", 4 }
+				    }
+				)
+
+	annotation PBI_Id = 2af3e8591b564335824028fab6ba6211
+

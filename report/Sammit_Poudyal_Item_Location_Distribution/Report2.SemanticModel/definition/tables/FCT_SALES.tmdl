@@ -194,6 +194,13 @@ table FCT_SALES
 
 		annotation SummarizationSetBy = Automatic
 
+	column Link = 1
+		formatString: 0
+		lineageTag: ba8d4310-fdab-47ee-ae77-7926de03c203
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
 	partition FCT_SALES = m
 		mode: import
 		source =

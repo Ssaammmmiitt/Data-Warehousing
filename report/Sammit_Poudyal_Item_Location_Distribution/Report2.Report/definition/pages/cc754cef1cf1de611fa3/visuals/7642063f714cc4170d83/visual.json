@@ -640,23 +640,5 @@
     },
     "drillFilterOtherVisuals": true
   },
-  "parentGroupName": "bd5d44711f530db1693f",
-  "filterConfig": {
-    "filters": [
-      {
-        "name": "0bac926b88d3007830af",
-        "field": {
-          "Measure": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "_Measures"
-              }
-            },
-            "Property": "Units Sel"
-          }
-        },
-        "type": "Advanced"
-      }
-    ]
-  }
+  "parentGroupName": "bd5d44711f530db1693f"
 }

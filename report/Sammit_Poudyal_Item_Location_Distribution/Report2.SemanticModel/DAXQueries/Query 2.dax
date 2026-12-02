@@ -1,0 +1,211 @@
+// =====================================================================
+// Report 2 — all §7 measures (paste in DAX query view, then
+// "Update model: Add all new measures")
+// =====================================================================
+DEFINE
+    // ---- 7.1 Period helpers -------------------------------------------
+    MEASURE _Measures[Sel Q Idx] =
+        VAR _y = SELECTEDVALUE ( 'Slicer Period'[Year] )
+        VAR _q = SELECTEDVALUE ( 'Slicer Period'[Quarter No] )
+        RETURN
+            IF ( NOT ISBLANK ( _y ) && NOT ISBLANK ( _q ), _y * 4 + _q )
+
+    MEASURE _Measures[Selected Period Label] =
+        SELECTEDVALUE ( 'Slicer Period'[Year Quarter], "—" )
+
+    MEASURE _Measures[Is Last 4 Quarters] =
+        VAR _sel = [Sel Q Idx]
+        VAR _this = SELECTEDVALUE ( DIM_DAY[Quarter Index] )
+        RETURN
+            IF ( NOT ISBLANK ( _sel ) && NOT ISBLANK ( _this ) && _this >= _sel - 3 && _this <= _sel, 1, 0 )
+
+    // ---- 7.2 Page-level helpers ---------------------------------------
+    MEASURE _Measures[Item NS Page] =
+        CALCULATE (
+            [Net Sales],
+            ALLSELECTED ( DIM_ITEM[DEPARTMENT_NM], DIM_ITEM[CATEGORY_NM], DIM_ITEM[SUBCATEGORY_NM], DIM_ITEM[SIZE_NM], DIM_ITEM[COLOUR_NM] ),
+            ALLSELECTED ( DIM_LOCN[DIVISION_NM], DIM_LOCN[REGION_NM], DIM_LOCN[LOCN_TYPE] ),
+            ALLSELECTED ( FCT_SALES )
+        )
+
+    MEASURE _Measures[Item Lines Page] =
+        CALCULATE (
+            COUNTROWS ( FCT_SALES ),
+            ALLSELECTED ( DIM_ITEM[DEPARTMENT_NM], DIM_ITEM[CATEGORY_NM], DIM_ITEM[SUBCATEGORY_NM], DIM_ITEM[SIZE_NM], DIM_ITEM[COLOUR_NM] ),
+            ALLSELECTED ( DIM_LOCN[DIVISION_NM], DIM_LOCN[REGION_NM], DIM_LOCN[LOCN_TYPE] ),
+            ALLSELECTED ( FCT_SALES )
+        )
+
+    MEASURE _Measures[Items With Sales] =
+        COUNTROWS (
+            FILTER ( VALUES ( DIM_ITEM[ITEM_ID] ), CALCULATE ( COUNTROWS ( FCT_SALES ) ) > 0 )
+        )
+
+    // ---- 7.3 Band Engine (core) ---------------------------------------
+    MEASURE _Measures[Band Engine] =
+        VAR _metric = SELECTEDVALUE ( 'Band Metric'[Metric] )
+        VAR _bandKey = SELECTEDVALUE ( Band[Band] )
+        VAR _items =
+            CALCULATETABLE (
+                VALUES ( DIM_ITEM[ITEM_ID] ),
+                ALLSELECTED ( DIM_ITEM[ITEM_ID] ),
+                ALLSELECTED ( DIM_ITEM[DEPARTMENT_NM], DIM_ITEM[CATEGORY_NM], DIM_ITEM[SUBCATEGORY_NM], DIM_ITEM[SIZE_NM], DIM_ITEM[COLOUR_NM] ),
+                ALLSELECTED ( DIM_LOCN[DIVISION_NM], DIM_LOCN[REGION_NM], DIM_LOCN[LOCN_TYPE] ),
+                ALLSELECTED ( FCT_SALES )
+            )
+        VAR _scope =
+            FILTER (
+                ADDCOLUMNS ( _items, "@ns", [Item NS Page], "@ln", [Item Lines Page] ),
+                [@ln] > 0
+            )
+        VAR _total = SUMX ( FILTER ( _scope, [@ns] > 0 ), [@ns] )
+        VAR _banded =
+            ADDCOLUMNS (
+                _scope,
+                "@band",
+                    VAR _n = [@ns]
+                    VAR _before = SUMX ( FILTER ( _scope, [@ns] > _n ), [@ns] )
+                    RETURN
+                        IF (
+                            _n <= 0,
+                            "D",
+                            SWITCH (
+                                TRUE (),
+                                _before < 0.80 * _total, "A",
+                                _before < 0.95 * _total, "B",
+                                "C"
+                            )
+                        )
+            )
+        VAR _hasBand = HASONEVALUE ( Band[Band] )
+        VAR _picked =
+            FILTER ( _banded, IF ( _hasBand, [@band] = _bandKey, TRUE () ) )
+        VAR _ids = SELECTCOLUMNS ( _picked, "ITEM_ID", DIM_ITEM[ITEM_ID] )
+        RETURN
+            SWITCH (
+                _metric,
+                "Items", CALCULATE ( [Items With Sales], KEEPFILTERS ( TREATAS ( _ids, DIM_ITEM[ITEM_ID] ) ) ),
+                "Net Sales", CALCULATE ( [Net Sales], KEEPFILTERS ( TREATAS ( _ids, DIM_ITEM[ITEM_ID] ) ) ),
+                "Units", CALCULATE ( [Units], KEEPFILTERS ( TREATAS ( _ids, DIM_ITEM[ITEM_ID] ) ) ),
+                "Discounted Net Sales",
+                    CALCULATE ( [Net Sales], FCT_SALES[DISCOUNT_AMT] > 0, KEEPFILTERS ( TREATAS ( _ids, DIM_ITEM[ITEM_ID] ) ) ),
+                "Lines", CALCULATE ( COUNTROWS ( FCT_SALES ), KEEPFILTERS ( TREATAS ( _ids, DIM_ITEM[ITEM_ID] ) ) ),
+                "Label",
+                    VAR _cur = SELECTEDVALUE ( DIM_ITEM[ITEM_ID] )
+                    RETURN
+                        MAXX (
+                            FILTER ( _banded, DIM_ITEM[ITEM_ID] = _cur ),
+                            SWITCH ( [@band], "A", 1, "B", 2, "C", 3, 4 )
+                        )
+            )
+
+    // ---- 7.4 Period wrapper -------------------------------------------
+    MEASURE _Measures[Band Value] =
+        VAR _idx = [Sel Q Idx]
+        VAR _hasQuarter =
+            ISFILTERED ( DIM_DAY[Year Quarter] ) || ISFILTERED ( DIM_DAY[Quarter Index] )
+        RETURN
+            IF ( _hasQuarter, [Band Engine], CALCULATE ( [Band Engine], DIM_DAY[Quarter Index] = _idx ) )
+
+    // ---- 7.5 Named metrics --------------------------------------------
+    MEASURE _Measures[Items By Band] = CALCULATE ( [Band Value], 'Band Metric'[Metric] = "Items" )
+    MEASURE _Measures[Net Sales By Band] = CALCULATE ( [Band Value], 'Band Metric'[Metric] = "Net Sales" )
+    MEASURE _Measures[Units By Band] = CALCULATE ( [Band Value], 'Band Metric'[Metric] = "Units" )
+    MEASURE _Measures[Discounted Net Sales By Band] = CALCULATE ( [Band Value], 'Band Metric'[Metric] = "Discounted Net Sales" )
+    MEASURE _Measures[Detail Rows] = CALCULATE ( [Band Value], 'Band Metric'[Metric] = "Lines" )
+    MEASURE _Measures[Band Code (Item)] = CALCULATE ( [Band Value], 'Band Metric'[Metric] = "Label" )
+    MEASURE _Measures[Items All Bands] = CALCULATE ( [Items By Band], REMOVEFILTERS ( Band ) )
+
+    // ---- 7.6 Mix and penetration --------------------------------------
+    MEASURE _Measures[Sales Mix %] =
+        DIVIDE (
+            [Net Sales By Band],
+            CALCULATE ( [Net Sales By Band], REMOVEFILTERS ( Band ) )
+        )
+
+    MEASURE _Measures[Units Mix %] =
+        DIVIDE (
+            [Units By Band],
+            CALCULATE ( [Units By Band], REMOVEFILTERS ( Band ) )
+        )
+
+    MEASURE _Measures[Discount Penetration By Band] =
+        DIVIDE ( [Discounted Net Sales By Band], [Net Sales By Band] )
+
+    MEASURE _Measures[Discount Penetration] =
+        DIVIDE ( CALCULATE ( [Net Sales], FCT_SALES[DISCOUNT_AMT] > 0 ), [Net Sales] )
+
+    // ---- 7.7 Count / % toggle, cells and titles -----------------------
+    MEASURE _Measures[Is Percent Mode] =
+        SELECTEDVALUE ( 'Mode Toggle'[Mode], "Count" ) = "%"
+
+    MEASURE _Measures[Band Items Value] =
+        IF (
+            [Is Percent Mode],
+            DIVIDE ( [Items By Band], [Items All Bands] ),
+            [Items By Band]
+        )
+
+    MEASURE _Measures[Cell A] = CALCULATE ( [Band Items Value], Band[Band] = "A" )
+    MEASURE _Measures[Cell B] = CALCULATE ( [Band Items Value], Band[Band] = "B" )
+    MEASURE _Measures[Cell C] = CALCULATE ( [Band Items Value], Band[Band] = "C" )
+    MEASURE _Measures[Cell D] = CALCULATE ( [Band Items Value], Band[Band] = "D" )
+
+    MEASURE _Measures[Cell Total] =
+        IF (
+            [Is Percent Mode],
+            IF ( [Items All Bands] > 0, 1 ),
+            [Items All Bands]
+        )
+
+    MEASURE _Measures[Sales Mix % Band A] = CALCULATE ( [Sales Mix %], Band[Band] = "A" )
+
+    MEASURE _Measures[Dimension Name] = SELECTEDVALUE ( 'Dimension'[Dimension], "Total" )
+    MEASURE _Measures[Mode Name] = IF ( [Is Percent Mode], "Percentage", "Count" )
+    MEASURE _Measures[Page 1 Title] = "Item Performance Distribution – " & [Mode Name]
+    MEASURE _Measures[Clustered Title] =
+        "Clustered Column – " & [Dimension Name] & " vs Performance Band (" & [Mode Name] & ")"
+    MEASURE _Measures[Table Title] =
+        "Table Grid – " & [Dimension Name] & " vs Performance Band (" & [Mode Name] & ")"
+
+    // ---- 7.9 Page 2 measures ------------------------------------------
+    MEASURE _Measures[Items Pct] = DIVIDE ( [Items By Band], [Items All Bands] )
+
+    MEASURE _Measures[Last Q Idx] = [Sel Q Idx]
+    MEASURE _Measures[First Q Idx] = [Sel Q Idx] - 3
+
+    MEASURE _Measures[First Q Label] =
+        VAR _i = [First Q Idx]
+        RETURN CALCULATE ( SELECTEDVALUE ( DIM_DAY[Year Quarter] ), DIM_DAY[Quarter Index] = _i )
+
+    MEASURE _Measures[Band Code First Q] =
+        VAR _i = [First Q Idx]
+        RETURN CALCULATE ( [Band Code (Item)], DIM_DAY[Quarter Index] = _i )
+
+    MEASURE _Measures[Band Code Last Q] =
+        VAR _i = [Last Q Idx]
+        RETURN CALCULATE ( [Band Code (Item)], DIM_DAY[Quarter Index] = _i )
+
+    MEASURE _Measures[Band From] =
+        SWITCH ( [Band Code First Q], 1, "Band A", 2, "Band B", 3, "Band C", 4, "Band D" )
+
+    MEASURE _Measures[Band To] =
+        SWITCH ( [Band Code Last Q], 1, "Band A", 2, "Band B", 3, "Band C", 4, "Band D" )
+
+    MEASURE _Measures[Band Moved] =
+        VAR _f = [Band Code First Q]
+        VAR _l = [Band Code Last Q]
+        RETURN IF ( NOT ISBLANK ( _f ) && NOT ISBLANK ( _l ) && _f <> _l, 1, 0 )
+
+    MEASURE _Measures[Band Move Direction] =
+        VAR _f = [Band Code First Q]
+        VAR _l = [Band Code Last Q]
+        RETURN IF ( _l < _f, 1, IF ( _l > _f, -1, 0 ) )
+
+    MEASURE _Measures[Moved Title] =
+        "Items that moved band between " & [First Q Label] & " and " & [Selected Period Label]
+
+    MEASURE _Measures[Selected Quarter Title] = "Selected Quarter – " & [Selected Period Label]
+
+EVALUATE
+ROW ( "Defined", 1 )

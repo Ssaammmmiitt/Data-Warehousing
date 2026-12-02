@@ -6,7 +6,8 @@
     "y": 0,
     "z": 12002,
     "height": 16,
-    "width": 191.99999999999997
+    "width": 191.99999999999997,
+    "tabOrder": 1000
   },
   "visual": {
     "visualType": "shape",

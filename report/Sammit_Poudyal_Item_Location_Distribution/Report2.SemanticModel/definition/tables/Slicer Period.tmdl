@@ -1,0 +1,72 @@
+table 'Slicer Period'
+	lineageTag: 75a9cfa2-edd2-4769-ab53-c401865e8151
+
+	column Year
+		formatString: 0
+		lineageTag: ad61e354-681c-4d10-a0c8-934557f6c98f
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Year]
+
+		annotation SummarizationSetBy = User
+
+	column Quarter
+		lineageTag: 7af84981-f343-4b5b-ae82-a7f419b136ae
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Quarter]
+		sortByColumn: 'Quarter No'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Quarter No'
+		formatString: 0
+		lineageTag: 9d905691-ec6c-4872-af19-f414a810aabf
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Quarter No]
+
+		annotation SummarizationSetBy = User
+
+	column 'Year Quarter'
+		lineageTag: 3b95b123-62ec-4380-9061-fc3ccc0d2e12
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Year Quarter]
+		sortByColumn: 'Year Quarter Sort'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Year Quarter Sort'
+		formatString: 0
+		lineageTag: 57ee2615-3be3-4a95-a003-d44ed272be42
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Year Quarter Sort]
+
+		annotation SummarizationSetBy = User
+
+	partition 'Slicer Period' = calculated
+		mode: import
+		source =
+				
+				SELECTCOLUMNS (
+				    FILTER (
+				        SUMMARIZE (
+				            DIM_DAY,
+				            DIM_DAY[YEAR_NUM],
+				            DIM_DAY[QUARTER_NUM],
+				            DIM_DAY[Year Quarter],
+				            DIM_DAY[Year Quarter Sort]
+				        ),
+				        DIM_DAY[Year Quarter Sort] <= 20264
+				    ),
+				    "Year", DIM_DAY[YEAR_NUM],
+				    "Quarter", "Q" & DIM_DAY[QUARTER_NUM],
+				    "Quarter No", DIM_DAY[QUARTER_NUM],
+				    "Year Quarter", DIM_DAY[Year Quarter],
+				    "Year Quarter Sort", DIM_DAY[Year Quarter Sort]
+				)
+
+	annotation PBI_Id = bc4c3cc4293b4c509424ae692e5b5d38
+

@@ -1,0 +1,29 @@
+table 'Mode Toggle'
+	lineageTag: 7adb760f-9675-4426-9cd4-07e49a7d7251
+
+	column Mode
+		lineageTag: 5af7e5c8-a689-429b-93d0-b0c01c2eea1a
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Mode]
+		sortByColumn: 'Mode Sort'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Mode Sort'
+		formatString: 0
+		lineageTag: 3b4ef869-b9bc-4c42-aba9-158ab57af6a3
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Mode Sort]
+
+		annotation SummarizationSetBy = User
+
+	partition 'Mode Toggle' = calculated
+		mode: import
+		source =
+				
+				DATATABLE ( "Mode", STRING, "Mode Sort", INTEGER, { { "Count", 1 }, { "%", 2 } } )
+
+	annotation PBI_Id = 3f9b7d707bb14b2c90c55bee5a13590f
+

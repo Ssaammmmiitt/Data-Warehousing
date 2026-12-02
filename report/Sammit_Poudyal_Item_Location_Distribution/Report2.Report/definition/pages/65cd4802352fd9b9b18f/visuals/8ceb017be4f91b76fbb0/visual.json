@@ -1,0 +1,104 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "8ceb017be4f91b76fbb0",
+  "position": {
+    "x": 576,
+    "y": 288,
+    "z": 1000,
+    "height": 351.99999999999994,
+    "width": 1024,
+    "tabOrder": 1000
+  },
+  "visual": {
+    "visualType": "pivotTable",
+    "query": {
+      "queryState": {
+        "Columns": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Band"
+                    }
+                  },
+                  "Property": "Band Label"
+                }
+              },
+              "queryRef": "Band.Band Label",
+              "nativeQueryRef": "Band Label",
+              "active": true
+            }
+          ]
+        },
+        "Rows": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "DIM_ITEM"
+                    }
+                  },
+                  "Property": "DEPARTMENT_NM"
+                }
+              },
+              "queryRef": "DIM_ITEM.DEPARTMENT_NM",
+              "nativeQueryRef": "DEPARTMENT_NM",
+              "active": true
+            }
+          ]
+        },
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Items By Band"
+                }
+              },
+              "queryRef": "_Measures.Items By Band",
+              "nativeQueryRef": "Items By Band"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Net Sales By Band"
+                }
+              },
+              "queryRef": "_Measures.Net Sales By Band",
+              "nativeQueryRef": "Net Sales By Band"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Sales Mix %"
+                }
+              },
+              "queryRef": "_Measures.Sales Mix %",
+              "nativeQueryRef": "Sales Mix %"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

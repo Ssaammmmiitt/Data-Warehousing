@@ -211,6 +211,12 @@ table DIM_ITEM
 
 		annotation SummarizationSetBy = Automatic
 
+	column Total = "Total"
+		lineageTag: be76f529-f1c4-45e0-91f1-c9ae7984a053
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
 	hierarchy Product
 		lineageTag: 35e2cfe8-d59c-4127-8480-26d3eb4c4201
 

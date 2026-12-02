@@ -1,46 +1,6 @@
 table FCT_INVENTORY
 	lineageTag: 3390ae55-71ac-45af-8e0c-c0701cc617d5
 
-	measure 'On Hand Qty' =
-			
-			CALCULATE (
-			    SUM ( FCT_INVENTORY[ON_HAND_QTY] ),
-			    LASTDATE ( DIM_DAY[CALENDAR_DT] )
-			)
-		lineageTag: 460cfa17-8337-41ae-b92f-1610c28bfa9c
-
-		annotation PBI_FormatHint = {"isGeneralNumber":true}
-
-	measure 'Reserved Qty' =
-			
-			CALCULATE (
-			    SUM ( FCT_INVENTORY[RESERVED_QTY] ),
-			    LASTDATE ( DIM_DAY[CALENDAR_DT] )
-			)
-		lineageTag: d1d22e88-00bc-410e-8a9b-22b5cf2a7f2f
-
-		annotation PBI_FormatHint = {"isGeneralNumber":true}
-
-	measure 'In Transit Qty' =
-			
-			CALCULATE (
-			    SUM ( FCT_INVENTORY[IN_TRANSIT_QTY] ),
-			    LASTDATE ( DIM_DAY[CALENDAR_DT] )
-			)
-		lineageTag: bd6bf16c-f777-45a1-a7fe-0ff16cfd554f
-
-		annotation PBI_FormatHint = {"isGeneralNumber":true}
-
-	measure 'Available Qty' =
-			
-			CALCULATE (
-			    SUM ( FCT_INVENTORY[AVAILABLE_QTY] ),
-			    LASTDATE ( DIM_DAY[CALENDAR_DT] )
-			)
-		lineageTag: f4e0dfef-d238-4826-8e89-d2d35517dc0c
-
-		annotation PBI_FormatHint = {"isGeneralNumber":true}
-
 	column INVENTORY_KY
 		dataType: double
 		isHidden

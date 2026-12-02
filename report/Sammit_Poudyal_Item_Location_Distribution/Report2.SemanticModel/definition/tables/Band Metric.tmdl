@@ -1,0 +1,24 @@
+table 'Band Metric'
+	isHidden
+	lineageTag: faca6409-c6b9-4604-b9db-5191e0c876ea
+
+	column Metric
+		isHidden
+		lineageTag: 05938fe7-63d7-4e7e-8a49-5f5539d88b40
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Metric]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Band Metric' = calculated
+		mode: import
+		source =
+				
+				DATATABLE (
+				    "Metric", STRING,
+				    { { "Items" }, { "Net Sales" }, { "Units" }, { "Discounted Net Sales" }, { "Lines" }, { "Label" } }
+				)
+
+	annotation PBI_Id = 26b716fbeafd4f689f35a8eba859fbc8
+

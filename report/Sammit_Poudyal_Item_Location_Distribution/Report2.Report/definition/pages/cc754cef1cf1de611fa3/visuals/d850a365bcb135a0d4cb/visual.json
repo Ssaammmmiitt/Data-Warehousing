@@ -1085,34 +1085,6 @@
           }
         },
         "type": "Advanced"
-      },
-      {
-        "name": "37325382bbb459bc9c63",
-        "field": {
-          "Measure": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "_Measures"
-              }
-            },
-            "Property": "ABV"
-          }
-        },
-        "type": "Advanced"
-      },
-      {
-        "name": "95eee86162ef79dcd07e",
-        "field": {
-          "Measure": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "_Measures"
-              }
-            },
-            "Property": "UPT"
-          }
-        },
-        "type": "Advanced"
       }
     ],
     "filterSortOrder": "Custom"

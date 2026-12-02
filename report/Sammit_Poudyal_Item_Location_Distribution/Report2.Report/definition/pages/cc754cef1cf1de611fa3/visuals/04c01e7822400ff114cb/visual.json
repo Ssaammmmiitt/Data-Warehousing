@@ -647,23 +647,5 @@
     },
     "drillFilterOtherVisuals": true
   },
-  "parentGroupName": "bd5d44711f530db1693f",
-  "filterConfig": {
-    "filters": [
-      {
-        "name": "a820c88f82c84bcdf418",
-        "field": {
-          "Measure": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "_Measures"
-              }
-            },
-            "Property": "Transactioncount Sel"
-          }
-        },
-        "type": "Advanced"
-      }
-    ]
-  }
+  "parentGroupName": "bd5d44711f530db1693f"
 }

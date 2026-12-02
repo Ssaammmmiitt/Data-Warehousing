@@ -1,0 +1,55 @@
+table Dimension
+	lineageTag: 53d7912b-f17d-4a90-91bb-2dfd72776840
+
+	column Dimension
+		lineageTag: f883b94b-18f3-419f-ad3b-0cc6768ec566
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'Dimension Order'
+
+		relatedColumnDetails
+			groupByColumn: 'Dimension Fields'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Dimension Fields'
+		isHidden
+		lineageTag: 992e4311-b992-4be3-b9ae-8aee28e77d5d
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'Dimension Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Dimension Order'
+		isHidden
+		formatString: 0
+		lineageTag: b5bfcd1c-7ebd-4247-b8b5-87ca8dfe53c6
+		summarizeBy: sum
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dimension = calculated
+		mode: import
+		source =
+				{
+				    ( "Total",         NAMEOF ( 'DIM_ITEM'[Total] ),           0 ),
+				    ( "Department",    NAMEOF ( 'DIM_ITEM'[DEPARTMENT_NM] ),   1 ),
+				    ( "Class",         NAMEOF ( 'DIM_ITEM'[CATEGORY_NM] ),     2 ),
+				    ( "Subclass",      NAMEOF ( 'DIM_ITEM'[SUBCATEGORY_NM] ),  3 ),
+				    ( "Size",          NAMEOF ( 'DIM_ITEM'[SIZE_NM] ),         4 ),
+				    ( "Colour",        NAMEOF ( 'DIM_ITEM'[COLOUR_NM] ),       5 ),
+				    ( "Region",        NAMEOF ( 'DIM_LOCN'[DIVISION_NM] ),     6 ),
+				    ( "District",      NAMEOF ( 'DIM_LOCN'[REGION_NM] ),       7 ),
+				    ( "Location Type", NAMEOF ( 'DIM_LOCN'[LOCN_TYPE] ),       8 )
+				}
+
+	annotation PBI_Id = d3244f2047764a53945c4e5ba328aff0
+

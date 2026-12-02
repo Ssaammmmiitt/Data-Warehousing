@@ -1,0 +1,7 @@
+EVALUATE
+SELECTCOLUMNS (
+    'Dimension',
+    "Label", 'Dimension'[Dimension],
+    "Sort No", 'Dimension'[Dimension Order]
+)
+ORDER BY [Sort No] ASC
