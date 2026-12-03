@@ -21,20 +21,26 @@ DEFINE
 
     // ---- 7.2 Page-level helpers ---------------------------------------
     MEASURE _Measures[Item NS Page] =
-        CALCULATE (
-            [Net Sales],
-            ALLSELECTED ( DIM_ITEM[DEPARTMENT_NM], DIM_ITEM[CATEGORY_NM], DIM_ITEM[SUBCATEGORY_NM], DIM_ITEM[SIZE_NM], DIM_ITEM[COLOUR_NM] ),
-            ALLSELECTED ( DIM_LOCN[DIVISION_NM], DIM_LOCN[REGION_NM], DIM_LOCN[LOCN_TYPE] ),
-            ALLSELECTED ( FCT_SALES )
-        )
+        VAR _item = SELECTEDVALUE ( DIM_ITEM[ITEM_ID] )
+        RETURN
+            CALCULATE (
+                [Net Sales],
+                ALLSELECTED ( DIM_ITEM[DEPARTMENT_NM], DIM_ITEM[CATEGORY_NM], DIM_ITEM[SUBCATEGORY_NM], DIM_ITEM[SIZE_NM], DIM_ITEM[COLOUR_NM] ),
+                ALLSELECTED ( DIM_LOCN[DIVISION_NM], DIM_LOCN[REGION_NM], DIM_LOCN[LOCN_TYPE] ),
+                REMOVEFILTERS ( FCT_SALES ),
+                FILTER ( ALL ( DIM_ITEM[ITEM_ID] ), ISBLANK ( _item ) || DIM_ITEM[ITEM_ID] = _item )
+            )
 
     MEASURE _Measures[Item Lines Page] =
-        CALCULATE (
-            COUNTROWS ( FCT_SALES ),
-            ALLSELECTED ( DIM_ITEM[DEPARTMENT_NM], DIM_ITEM[CATEGORY_NM], DIM_ITEM[SUBCATEGORY_NM], DIM_ITEM[SIZE_NM], DIM_ITEM[COLOUR_NM] ),
-            ALLSELECTED ( DIM_LOCN[DIVISION_NM], DIM_LOCN[REGION_NM], DIM_LOCN[LOCN_TYPE] ),
-            ALLSELECTED ( FCT_SALES )
-        )
+        VAR _item = SELECTEDVALUE ( DIM_ITEM[ITEM_ID] )
+        RETURN
+            CALCULATE (
+                COUNTROWS ( FCT_SALES ),
+                ALLSELECTED ( DIM_ITEM[DEPARTMENT_NM], DIM_ITEM[CATEGORY_NM], DIM_ITEM[SUBCATEGORY_NM], DIM_ITEM[SIZE_NM], DIM_ITEM[COLOUR_NM] ),
+                ALLSELECTED ( DIM_LOCN[DIVISION_NM], DIM_LOCN[REGION_NM], DIM_LOCN[LOCN_TYPE] ),
+                REMOVEFILTERS ( FCT_SALES ),
+                FILTER ( ALL ( DIM_ITEM[ITEM_ID] ), ISBLANK ( _item ) || DIM_ITEM[ITEM_ID] = _item )
+            )
 
     MEASURE _Measures[Items With Sales] =
         COUNTROWS (
@@ -45,6 +51,8 @@ DEFINE
     MEASURE _Measures[Band Engine] =
         VAR _metric = SELECTEDVALUE ( 'Band Metric'[Metric] )
         VAR _bandKey = SELECTEDVALUE ( Band[Band] )
+        -- Days of the period being banded (from Band Value / the slicers). REMOVEFILTERS ( FCT_SALES ) below also clears DIM_DAY, so these days are re-applied by TREATAS.
+        VAR _days = VALUES ( DIM_DAY[DAY_KY] )
         VAR _items =
             CALCULATETABLE (
                 VALUES ( DIM_ITEM[ITEM_ID] ),
@@ -55,16 +63,45 @@ DEFINE
             )
         VAR _scope =
             FILTER (
-                ADDCOLUMNS ( _items, "@ns", [Item NS Page], "@ln", [Item Lines Page] ),
+                ADDCOLUMNS (
+                    _items,
+                    "@id", DIM_ITEM[ITEM_ID],
+                    "@ns",
+                        VAR _id = DIM_ITEM[ITEM_ID]
+                        RETURN
+                            CALCULATE (
+                                [Net Sales],
+                                ALLSELECTED ( DIM_ITEM[DEPARTMENT_NM], DIM_ITEM[CATEGORY_NM], DIM_ITEM[SUBCATEGORY_NM], DIM_ITEM[SIZE_NM], DIM_ITEM[COLOUR_NM] ),
+                                ALLSELECTED ( DIM_LOCN[DIVISION_NM], DIM_LOCN[REGION_NM], DIM_LOCN[LOCN_TYPE] ),
+                                REMOVEFILTERS ( FCT_SALES ),
+                                TREATAS ( _days, FCT_SALES[DAY_KY] ),
+                                DIM_ITEM[ITEM_ID] = _id
+                            ),
+                    "@ln",
+                        VAR _id = DIM_ITEM[ITEM_ID]
+                        RETURN
+                            CALCULATE (
+                                COUNTROWS ( FCT_SALES ),
+                                ALLSELECTED ( DIM_ITEM[DEPARTMENT_NM], DIM_ITEM[CATEGORY_NM], DIM_ITEM[SUBCATEGORY_NM], DIM_ITEM[SIZE_NM], DIM_ITEM[COLOUR_NM] ),
+                                ALLSELECTED ( DIM_LOCN[DIVISION_NM], DIM_LOCN[REGION_NM], DIM_LOCN[LOCN_TYPE] ),
+                                REMOVEFILTERS ( FCT_SALES ),
+                                TREATAS ( _days, FCT_SALES[DAY_KY] ),
+                                DIM_ITEM[ITEM_ID] = _id
+                            )
+                ),
                 [@ln] > 0
             )
-        VAR _total = SUMX ( FILTER ( _scope, [@ns] > 0 ), [@ns] )
+        VAR _pairs =
+            SELECTCOLUMNS ( _scope, "ITEM_ID", [@id], "NS", [@ns] )
+        -- Separate copy, built before the row loop, so each item is compared with the others.
+        VAR _nsOnly = SELECTCOLUMNS ( _pairs, "NS2", [NS] )
+        VAR _total = SUMX ( FILTER ( _nsOnly, [NS2] > 0 ), [NS2] )
         VAR _banded =
             ADDCOLUMNS (
-                _scope,
+                _pairs,
                 "@band",
-                    VAR _n = [@ns]
-                    VAR _before = SUMX ( FILTER ( _scope, [@ns] > _n ), [@ns] )
+                    VAR _n = [NS]
+                    VAR _before = SUMX ( FILTER ( _nsOnly, [NS2] > _n ), [NS2] )
                     RETURN
                         IF (
                             _n <= 0,
@@ -80,7 +117,7 @@ DEFINE
         VAR _hasBand = HASONEVALUE ( Band[Band] )
         VAR _picked =
             FILTER ( _banded, IF ( _hasBand, [@band] = _bandKey, TRUE () ) )
-        VAR _ids = SELECTCOLUMNS ( _picked, "ITEM_ID", DIM_ITEM[ITEM_ID] )
+        VAR _ids = SELECTCOLUMNS ( _picked, "ITEM_ID", [ITEM_ID] )
         RETURN
             SWITCH (
                 _metric,
@@ -94,7 +131,7 @@ DEFINE
                     VAR _cur = SELECTEDVALUE ( DIM_ITEM[ITEM_ID] )
                     RETURN
                         MAXX (
-                            FILTER ( _banded, DIM_ITEM[ITEM_ID] = _cur ),
+                            FILTER ( _banded, [ITEM_ID] = _cur ),
                             SWITCH ( [@band], "A", 1, "B", 2, "C", 3, 4 )
                         )
             )
@@ -160,7 +197,15 @@ DEFINE
 
     MEASURE _Measures[Sales Mix % Band A] = CALCULATE ( [Sales Mix %], Band[Band] = "A" )
 
-    MEASURE _Measures[Dimension Name] = SELECTEDVALUE ( 'Dimension'[Dimension], "Total" )
+    MEASURE _Measures[Dimension Name] =
+        VAR _rows =
+            SUMMARIZE (
+                'Dimension',
+                'Dimension'[Dimension],
+                'Dimension'[Dimension Fields]
+            )
+        RETURN
+            IF ( COUNTROWS ( _rows ) = 1, MAXX ( _rows, 'Dimension'[Dimension] ), "Total" )
     MEASURE _Measures[Mode Name] = IF ( [Is Percent Mode], "Percentage", "Count" )
     MEASURE _Measures[Page 1 Title] = "Item Performance Distribution – " & [Mode Name]
     MEASURE _Measures[Clustered Title] =

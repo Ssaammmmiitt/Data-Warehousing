@@ -3,9 +3,9 @@
   "name": "49c66cf9f3e9d5122cba",
   "position": {
     "x": 41,
-    "y": 690,
+    "y": 695,
     "z": 23000,
-    "height": 340,
+    "height": 335,
     "width": 1838,
     "tabOrder": 20000
   },
@@ -435,13 +435,8 @@
             },
             "text": {
               "expr": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "_Measures"
-                    }
-                  },
-                  "Property": "Table Title"
+                "Literal": {
+                  "Value": "'Matrix - Hierarchy'"
                 }
               }
             },

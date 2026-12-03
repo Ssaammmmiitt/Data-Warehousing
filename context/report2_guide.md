@@ -149,7 +149,7 @@ Every build step later in this guide says things like "do **Recipe R4**". The re
 
 **R22 — Selection pane (show/hide, rename, group, reorder).** **View** → **Selection**. Each visual is a row. **Eye icon** hides/shows it on the canvas (design-time and for bookmarks). **Double-click** a name to rename it (rename to meaningful names: `Table – Flat`, `Matrix – Hierarchy`). **Ctrl+click** several rows → **right-click** → **Group**. **Drag** to change the z-order (top = in front).
 
-**R23 — Conditional formatting (colour by a rule).** Select the table/matrix → Build visual → in **Values** well click the **dropdown arrow on the field** → **Conditional formatting** → **Font color** (or *Background color*). In the dialog: **Format style: Rules** → **Based on field**: pick the numeric measure (e.g. `Band Move Direction`) → **Summarization** *First* if asked → add rules: *If value* **=** `1` *then* green; **+ New rule** *If value* **=** `-1` *then* red → OK.
+**R23 — Conditional formatting (colour from a measure).** Select the table/matrix → Build visual → in **Values** well click the **dropdown arrow on the field** → **Conditional formatting** → **Font color** (or **Background color**). In the dialog set **Format style: Field value** → **What field should we base this on?** pick a measure that returns a hex colour (e.g. `Move Font Color` for font, `Move Fill Color` for background) → OK. Text columns offer only *Field value*; the colour logic lives in the measure (§7.9). Repeat for the second target (font, then background).
 
 **R24 — Drill through (set up and use).**
 
@@ -681,6 +681,8 @@ DEFINE
     MEASURE _Measures[Band Engine] =
         VAR _metric = SELECTEDVALUE ( 'Band Metric'[Metric] )
         VAR _bandKey = SELECTEDVALUE ( Band[Band] )
+        -- Days of the period being banded (from Band Value / the slicers). REMOVEFILTERS ( FCT_SALES ) below also clears DIM_DAY, so these days are re-applied by TREATAS.
+        VAR _days = VALUES ( DIM_DAY[DAY_KY] )
         VAR _items =
             CALCULATETABLE (
                 VALUES ( DIM_ITEM[ITEM_ID] ),
@@ -702,6 +704,7 @@ DEFINE
                                 ALLSELECTED ( DIM_ITEM[DEPARTMENT_NM], DIM_ITEM[CATEGORY_NM], DIM_ITEM[SUBCATEGORY_NM], DIM_ITEM[SIZE_NM], DIM_ITEM[COLOUR_NM] ),
                                 ALLSELECTED ( DIM_LOCN[DIVISION_NM], DIM_LOCN[REGION_NM], DIM_LOCN[LOCN_TYPE] ),
                                 REMOVEFILTERS ( FCT_SALES ),
+                                TREATAS ( _days, FCT_SALES[DAY_KY] ),
                                 DIM_ITEM[ITEM_ID] = _id
                             ),
                     "@ln",
@@ -712,6 +715,7 @@ DEFINE
                                 ALLSELECTED ( DIM_ITEM[DEPARTMENT_NM], DIM_ITEM[CATEGORY_NM], DIM_ITEM[SUBCATEGORY_NM], DIM_ITEM[SIZE_NM], DIM_ITEM[COLOUR_NM] ),
                                 ALLSELECTED ( DIM_LOCN[DIVISION_NM], DIM_LOCN[REGION_NM], DIM_LOCN[LOCN_TYPE] ),
                                 REMOVEFILTERS ( FCT_SALES ),
+                                TREATAS ( _days, FCT_SALES[DAY_KY] ),
                                 DIM_ITEM[ITEM_ID] = _id
                             )
                 ),
@@ -873,6 +877,14 @@ DEFINE
         VAR _l = [Band Code Last Q]
         RETURN IF ( _l < _f, 1, IF ( _l > _f, -1, 0 ) )
 
+    MEASURE _Measures[Move Font Color] =
+        VAR _d = [Band Move Direction]
+        RETURN SWITCH ( _d, 1, "#2E7D32", -1, "#C62828", "#5C666D" )
+
+    MEASURE _Measures[Move Fill Color] =
+        VAR _d = [Band Move Direction]
+        RETURN SWITCH ( _d, 1, "#E3F2E5", -1, "#FBE4E4", "#FFFFFF" )
+
     MEASURE _Measures[Moved Title] =
         "Items that moved band between " & [First Q Label] & " and " & [Selected Period Label]
 
@@ -956,7 +968,7 @@ For **each** DAX block below that starts with a name and `=` (for example `Sel Q
 | Measure | Format |
 |---------|--------|
 | `Band Move Direction`, `Band Moved`, `Detail Line In Scope`, `Is Last 4 Quarters`, `Sel Q Idx` | Whole number |
-| `Band From`, `Band To`, `Clustered Title`, `Dimension Name`, `Filter Summary`, `First Q Label`, `Item Band (Detail)`, `Mode Name`, `Moved Title`, `Page 1 Title`, `Selected Period Label`, `Selected Quarter Title`, `Table Title` | Text (nothing to set) |
+| `Band From`, `Band To`, `Move Font Color`, `Move Fill Color`, `Clustered Title`, `Dimension Name`, `Filter Summary`, `First Q Label`, `Item Band (Detail)`, `Mode Name`, `Moved Title`, `Page 1 Title`, `Selected Period Label`, `Selected Quarter Title`, `Table Title` | Text (nothing to set) |
 | `Discounted Net Sales By Band`, `Item NS Page`, `Net Sales By Band` | Currency, 0 decimals (`Item NS Page` and `Net Sales By Band` may use custom `0.00,,"M"`) |
 | `Band Code (Item)`, `Band Code First Q`, `Band Code Last Q`, `Detail Rows`, `First Q Idx`, `Item Lines Page`, `Items All Bands`, `Items By Band`, `Items With Sales`, `Last Q Idx`, `Units By Band` | Whole number, thousands separator on |
 | `Discount Penetration`, `Discount Penetration By Band`, `Items Pct`, `Sales Mix %`, `Sales Mix % Band A`, `Units Mix %` | Percentage, **1 decimal** |
@@ -1036,6 +1048,8 @@ COUNTROWS (
 Band Engine =
 VAR _metric = SELECTEDVALUE ( 'Band Metric'[Metric] )
 VAR _bandKey = SELECTEDVALUE ( Band[Band] )
+-- Days of the period being banded (from Band Value / the slicers). REMOVEFILTERS ( FCT_SALES ) below also clears DIM_DAY, so these days are re-applied by TREATAS.
+VAR _days = VALUES ( DIM_DAY[DAY_KY] )
 VAR _items =
     CALCULATETABLE (
         VALUES ( DIM_ITEM[ITEM_ID] ),
@@ -1057,6 +1071,7 @@ VAR _scope =
                         ALLSELECTED ( DIM_ITEM[DEPARTMENT_NM], DIM_ITEM[CATEGORY_NM], DIM_ITEM[SUBCATEGORY_NM], DIM_ITEM[SIZE_NM], DIM_ITEM[COLOUR_NM] ),
                         ALLSELECTED ( DIM_LOCN[DIVISION_NM], DIM_LOCN[REGION_NM], DIM_LOCN[LOCN_TYPE] ),
                         REMOVEFILTERS ( FCT_SALES ),
+                        TREATAS ( _days, FCT_SALES[DAY_KY] ),
                         DIM_ITEM[ITEM_ID] = _id
                     ),
             "@ln",
@@ -1067,6 +1082,7 @@ VAR _scope =
                         ALLSELECTED ( DIM_ITEM[DEPARTMENT_NM], DIM_ITEM[CATEGORY_NM], DIM_ITEM[SUBCATEGORY_NM], DIM_ITEM[SIZE_NM], DIM_ITEM[COLOUR_NM] ),
                         ALLSELECTED ( DIM_LOCN[DIVISION_NM], DIM_LOCN[REGION_NM], DIM_LOCN[LOCN_TYPE] ),
                         REMOVEFILTERS ( FCT_SALES ),
+                        TREATAS ( _days, FCT_SALES[DAY_KY] ),
                         DIM_ITEM[ITEM_ID] = _id
                     )
         ),
@@ -1381,6 +1397,22 @@ RETURN IF ( _l < _f, 1, IF ( _l > _f, -1, 0 ) )
 ```
 
 Use for green (up) / red (down) conditional formatting on **To**.
+
+`To` is a text column, so the formatting dialog offers only **Field value** (no *Rules → Based on field*). Field value reads a colour code from a measure. Create two measures that return hex colours:
+
+```DAX
+Move Font Color =
+VAR _d = [Band Move Direction]
+RETURN SWITCH ( _d, 1, "#2E7D32", -1, "#C62828", "#5C666D" )
+```
+
+```DAX
+Move Fill Color =
+VAR _d = [Band Move Direction]
+RETURN SWITCH ( _d, 1, "#E3F2E5", -1, "#FBE4E4", "#FFFFFF" )
+```
+
+Green = moved up (e.g. C → B), red = moved down. Leave both as **Text** (nothing to format). Do not drop them on a visual.
 
 ```DAX
 Moved Title =
@@ -1836,7 +1868,10 @@ The chart is **100% stacked**, so the columns always fill to 100%. Count / % onl
 4. Rename: `ITEM_ID` → `Item ID` (optional), `ITEM_NM` → `Item`, `SUBCATEGORY_NM` → `Subclass`, `Band From` → `From`, `Band To` → `To`. Keep `Item ID` in the table; do not delete it.
 5. Filters pane → remove `Is Last 4 Quarters` from **this** visual. Drag `Band Moved` in → **Advanced filtering** → **is** `1` → **Apply filter** (R15).
 6. **Title:** **fx** → `Moved Title`.
-7. **Conditional format on To (R23):** Columns well → dropdown on `Band To` → **Conditional formatting → Font color** → **Rules**. Based on field: `Band Move Direction`. **If value = 1** → green `#2E7D32`. **+ New rule**, **If value = −1** → red `#C62828` → OK.
+7. **Conditional format on To (R23):** first create `Move Font Color` and `Move Fill Color` (§7.9; the §7.0A script also has them). Then, in the Columns well, click the dropdown on `Band To`:
+   1. **Conditional formatting → Font color** → **Format style: Field value** → **What field should we base this on?** `Move Font Color` → OK. (Green `#2E7D32` = moved up, red `#C62828` = moved down.)
+   2. Dropdown on `Band To` again → **Conditional formatting → Background color** → **Format style: Field value** → `Move Fill Color` → OK. (Light green `#E3F2E5` = up, light red `#FBE4E4` = down.)
+   3. Do the same on `Band From` only if you want it coloured; the guide colours **To** only.
 8. Click the **Item** header in the table to sort A–Z.
 9. **Check:** no row has From equal to To. If one does, `Band Moved` is not filtering this visual.
 
@@ -1848,7 +1883,11 @@ The chart is **100% stacked**, so the columns always fill to 100%. Count / % onl
 | From | `Band From` |
 | To | `Band To` |
 
-**Empty table is a valid result.** To prove the table works, change the `Band Moved` filter to **is 0** and Apply: many rows appear with From equal to To. Then set it back to **is 1**. With the current data no item changes band in any quarter (a DAX query counting moved items by quarter returned nothing), so the table stays empty. Record that as the §11.4 test result.
+**The table must not be empty.** The generated data has about 15–46 items changing band in every quarter (item cohorts grow, fade, launch, and discontinue). With **2026 / Q4** selected, about **37 items** moved between 2026 Q1 and 2026 Q4 (e.g. 100002 C→B, 100025 B→C, 100026 B→A, 100039 A→B). If the table is empty, `Band Engine` is still the old version: `REMOVEFILTERS ( FCT_SALES )` also clears `DIM_DAY`, so every quarter is ranked on the all-period totals and nothing moves. Re-paste `Band Engine` with the `_days` variable and the two `TREATAS ( _days, FCT_SALES[DAY_KY] )` lines (§7.3), then refresh the visual.
+
+To prove the filter works, change `Band Moved` to **is 0** and Apply: the other items appear with From equal to To. Then set it back to **is 1**.
+
+Expected moved counts (From quarter → selected quarter, 4-quarter window): 2025 Q1→Q4 32, 2025 Q2→2026 Q1 34, 2025 Q3→2026 Q2 35, 2025 Q4→2026 Q3 46, 2026 Q1→Q4 37. Your figures may differ by a few because the load gates reject some rows.
 
 If every row shows **blank** for From and To, the Item ID is missing from the table. If the table shows rows with From = To, the `Band Moved = 1` filter is not applied (step 5).
 
@@ -1915,20 +1954,67 @@ The copied slicers already filter the copied chart and table. After the two new 
 
 ### 12.3 Flat ↔ Hierarchy table
 
-**Detailed clicks:**
+**What you are building:** the flat table and the hierarchy matrix sit in the same place on Page 1. Two small buttons swap them. Each button runs a bookmark that hides one visual and shows the other.
 
-1. Page 1 → **View → Selection**. You should see two entries: your **Table** (flat) and your **Matrix** (hierarchy). **Double-click** each in the pane and rename: `Table – Flat`, `Matrix – Hierarchy`.
-2. Both visuals have the same size and position (§9.6).
-3. **Bookmark "Flat":** eye **on** for `Table – Flat`, eye **off** for `Matrix – Hierarchy` → Bookmarks → **Add** → rename `Flat` → ⋯ → **Data** ✘, **Display** ✔, **Current page** ✔.
-4. **Bookmark "Hierarchy":** eye **off** for `Table – Flat`, eye **on** for `Matrix – Hierarchy` → **Add** → rename `Hierarchy` → same ⋯ options.
-5. **Buttons:** Insert → Buttons → **Blank** twice → texts `Flat` and `Hierarchy` → R12: x `41`, y `667`, W `90`, H `22` and x `140`, y `667` (the gap between the charts, which end at y 665, and the table at y 690). **Action → Bookmark →** `Flat` / `Hierarchy`.
-6. **Optional state highlighting:** Format button → **Style** → in the top bar choose **Selected** state (the dropdown *Default / On hover / On press / Disabled / Selected*) → set **Fill** teal `#18687B`, text white. Set the *Selected* state to appear when the bookmark is active (it follows automatically when the button's action bookmark is the current one).
-7. Click **Flat** (so the default is the flat table) → **File → Save**.
-8. **Why Data ✘:** you want switching between flat and hierarchy to **keep** the user's slicer selections.
-9. Selection pane: place **Table** (flat) and **Matrix** (hierarchy) in the same rectangle; hide the matrix.
-10. Bookmark **Flat**: table visible, matrix hidden.
-11. Bookmark **Hierarchy**: matrix visible, table hidden.
-12. Buttons **Flat** / **Hierarchy** on the table header strip.
+**Before you start:** the flat table exists (§9.4) and the matrix exists (§9.6, copy of the table converted to a Matrix). Both are at x `41`, y `690`, W `1838`, H `340`. Page 1 slicers stay at their current selections. You do not reset anything here.
+
+**Part A — name the two visuals**
+
+1. Page 1 → ribbon **View** → tick **Selection** (a pane opens on the right, listing every object on the page).
+2. In the canvas click the **flat table** once. One row in the Selection pane lights up. **Double-click that row’s name** → type `Table – Flat` → Enter.
+3. The matrix sits exactly on top of the table, so you cannot click it on the canvas. In the Selection pane click the other row that holds the matrix icon (usually just above the table row because it is the newest) → double-click the name → `Matrix – Hierarchy` → Enter.
+4. **Check positions:** click `Table – Flat` in the pane → Format visual → **General** → **Properties** → x `41`, y `690`, W `1838`, H `340`. Click `Matrix – Hierarchy` and confirm the same four numbers. If they differ, type them in (R12).
+
+**Part B — bookmark “Flat” (flat table visible)**
+
+1. In the Selection pane click the **eye** icon next to `Matrix – Hierarchy` so it shows a *closed* eye (hidden). The eye next to `Table – Flat` must stay open (visible).
+2. Hold **Ctrl** and click both names (`Table – Flat` and `Matrix – Hierarchy`) so both rows are selected.
+3. Ribbon **View** → tick **Bookmarks** → click **Add**. A bookmark named *Bookmark N* appears. **Double-click** it → rename `Flat` → Enter.
+4. Hover over `Flat` → click **⋯** (More options). Set:
+   - **Data** → **untick** (so slicer selections are not saved or restored).
+   - **Display** → **tick** (this saves which visuals are hidden).
+   - **Current page** → **tick**.
+   - **Selected visuals** → **tick** (so the bookmark changes only the table and matrix, not other panels such as “More filters”). If you do not see this item, leave **All visuals**; it still works as long as the More filters panel is hidden when you make the bookmark.
+
+**Part C — bookmark “Hierarchy” (matrix visible)**
+
+1. In the Selection pane click the eye next to `Table – Flat` → **hidden**. Click the eye next to `Matrix – Hierarchy` → **visible**.
+2. Ctrl+click both names again to select them.
+3. Bookmarks pane → **Add** → rename `Hierarchy`.
+4. **⋯** on `Hierarchy` → same four settings as Part B (Data **off**, Display **on**, Current page **on**, Selected visuals **on**).
+
+**Part D — two buttons**
+
+1. Click empty canvas. Ribbon **Insert** → **Buttons** → **Blank**. Do it twice (two buttons appear; drag them apart).
+2. Select the first button → Format button pane:
+   - **Style → Text** On → text `Flat`; font 11, bold, colour `#0F4C5C`.
+   - **Style → Fill** On → `#FFF8EC`.
+   - **Style → Border** On → `#F2A33A`, width 1.
+   - **General → Properties:** x `41`, y `667`, W `90`, H `22`.
+   - **Action** On → **Type: Bookmark** → **Bookmark: Flat**.
+3. Select the second button → same formatting, text `Hierarchy`, x `140`, y `667`, W `90`, H `22`, **Action → Bookmark: Hierarchy**.
+4. The charts end at y 665 and the table starts at y 690, so the buttons fill that gap. If they overlap a chart, move the buttons by 2–3 px, not the charts.
+
+**Part E — highlight the active button (optional)**
+
+1. Select the `Flat` button → Format button pane → at the top of **Style** there is a state drop-down (*Default / On hover / On press / Disabled / Selected*) → choose **Selected**.
+2. Set **Fill** `#18687B`, **Text** colour `#FFFFFF`. Leave the other states as they are.
+3. Repeat on the `Hierarchy` button. The Selected look appears automatically while that button’s bookmark is the active one.
+
+**Part F — test, then lock the default**
+
+1. **Ctrl+click** `Hierarchy`. The matrix appears with Department rows; the table disappears. Hover the matrix header: use **Go to next level** (↓ forked arrow) → rows become Class. Use **Drill up** (↑) to return.
+2. Change the **Department** slicer to `Apparel`. The matrix follows. Switch to `Flat`. The table shows the same filter.
+3. **Ctrl+click** `Flat`. The table returns. Year, Quarter, Department and the rest stay as you set them (that is Data **off** doing its job).
+4. Leave the page on **Flat** (table visible, matrix hidden). **File → Save**.
+
+| Problem | Fix |
+|---------|-----|
+| Both visuals show at once | One of the eyes is open. Open the bookmark (click it), correct the eyes in the Selection pane, then **⋯ → Update** on that bookmark. |
+| Slicers jump back when you click a button | **Data** is ticked on that bookmark. Untick it, then **Update**. |
+| Button does nothing when clicked | In Desktop you must **Ctrl+click** a button. A plain click only selects it. |
+| Reset filters button now also swaps the table | Its bookmark has **Display** ticked. Untick Display on `Reset – Page 1` (§12.1) and **Update**. |
+| Matrix is empty | Rows well must hold `DIM_ITEM[Product]`; Values must hold `Cell A`–`Cell D`, `Cell Total`, `Sales Mix % Band A` (§9.6). |
 
 > The "More filters" panel is an **overlay**: it covers part of the Dimension row and charts while open. That is intentional — it is hidden by default and a bookmark shows it on top.
 
@@ -1942,24 +2028,72 @@ The Mode slicer and `Is Percent Mode` replace duplicate “count” and “%” 
 
 No wireframe; build to the brief.
 
-### 13.0 Click path — create the page shell
+### 13.0 Click path — duplicate Quarterly Distribution into `Item Sales Detail`
 
-1. Click tab **Item Sales Detail** → R3 (1920×1080, `#FAFAFA`).
-2. Create the measures first (R4): `Item Band (Detail)`, `Detail Line In Scope`, `Filter Summary` (§13.2 below).
-3. **Back button:** Insert → **Buttons → Back** → R12: x `40`, y `20`, W `90`, H `36`. Format button → **Style → Text** On `Back`; **Action → Type: Back** (set automatically).
-4. **Filter summary card:** Card icon → `Filter Summary` into Field → R12: x `150`, y `20`, W `1200`, H `60` → Format: **Callout value** size 12, left aligned, **Word wrap** On; label Off.
-5. **Records card:** Card icon → `Detail Rows` → R12: x `1500`, y `20`, W `380`, H `60`. Format: **Category label / Label** On, text `Records`.
-6. **Table:** Table icon → R12: x `40`, y `110`, W `1840`, H `920`. Drag columns as listed in §13.2, in order.
-7. **Visual filter:** Filters pane (table selected) → `Detail Line In Scope` **is 1** (R15).
+Do not build this page from an empty canvas. Duplicate **Quarterly Distribution**, delete what you do not need, and reuse the header, the table styling, and the page background. Create the three measures first (§13.2, R4).
+
+**Part A — make the copy**
+
+1. If you already created an empty tab called `Item Sales Detail` earlier: right-click it → **Delete page** → confirm. (If you built anything on it, rename it to `Item Sales Detail (old)` instead and delete it at the end.)
+2. Right-click the tab **Quarterly Distribution** → **Duplicate page**. A tab `Quarterly Distribution (2)` appears.
+3. **Double-click** that tab → type `Item Sales Detail` → Enter. Drag the tab to the far right so the page order is Page 1, Quarterly Distribution, Item Sales Detail.
+4. You are now on the copy. Page 1 and Page 2 are unchanged. Nothing is hidden yet; hide it at the end (§13.3).
+
+**Part B — stop the slicers syncing to this page, then delete them**
+
+The copy joined the Page 1 / Page 2 slicer groups. Remove it from them first, otherwise deleting a slicer here can look as if it changed the other pages.
+
+1. Ribbon **View** → **Sync slicers** (pane opens on the right).
+2. On the copy, click the **Year** slicer. In the pane you see three pages with **Sync** and **Visible** boxes. On the row `Item Sales Detail` **untick Sync and Visible**.
+3. Do the same for **Quarter**, **Department**, **Region**, **Location Type**, and **Count / %**.
+4. Close the Sync pane. On the copy select each of those six slicers → **Delete**.
+5. Drill-through with **Keep all filters** carries the source page’s Year / Quarter / Department … selections into this page. You do not need slicers here. *(If the Band column shows blank in the §13.3 test, the Year/Quarter selection did not arrive. Fix: on Page 1 click the Year slicer in the Sync pane and tick **Sync** (leave **Visible** unticked) for `Item Sales Detail`; do the same for Quarter.)*
+
+**Part C — delete what Page 2 had**
+
+On the copy, click each of these once → **Delete**: the **100% stacked column**, the **Selected Quarter table**, the **Last 4 Quarters table**, the footer text box (`Right-click any row to drill through…`), the **Reset filters** button, and any orange rectangle that sat on top of a visual you deleted.
+
+**Keep:** logo, orange line, title card, subtitle text box, the **Moved items table** (it becomes the detail table), and the page background.
+
+**Part D — header**
+
+1. Data pane → `_Measures` → **New measure** (R4):
+
+```DAX
+Page 3 Title = "Item Sales Detail"
+```
+
+2. Select the **title card** → Build visual → drag `Page 2 Title` out of the well → drag `Page 3 Title` in. Fonts and colours stay.
+3. Select the **subtitle** text box → click inside → Ctrl+A → type `Transaction lines behind the item, band, or quarter you drilled from`.
+
+**Part E — Back button, filter summary, records**
+
+1. **Back button:** ribbon **Insert** → **Buttons** → **Back**. R12: x `280`, y `34`, W `100`, H `36`. Format button → **Style → Text** On `Back`. **Action** is already *Back*. (The logo ends at x 256 and the title starts at x 520, so this slot is free.)
+2. **Filter summary card:** click the **title card** → **Ctrl+C**, **Ctrl+V**. Drag the copy away. Build visual → replace `Page 3 Title` with `Filter Summary`. R12: x `40`, y `132`, W `1500`, H `48`. Format → **Callout value** (or *Value*) size 12, left aligned, **Word wrap** On.
+3. **Records card:** **Ctrl+V** again. Replace the field with `Detail Rows`. R12: x `1560`, y `132`, W `320`, H `48`. Format → turn the **Category label** On and set its text to `Records`; value size 14 bold.
+
+**Part F — turn the Moved table into the detail table**
+
+1. Click the **Moved items table**. R12: x `40`, y `195`, W `1840`, H `835`.
+2. Build visual → **Columns** → remove **every** field (the conditional formatting on `Band To` goes with it).
+3. **Filters** pane → **Filters on this visual** → remove `Band Moved` (hover → **X**).
+4. **Title:** Format visual → **General → Title** → **fx** → clear the `Moved Title` binding → turn **Title Off**.
+5. **Totals:** Format visual → **Totals** → **Off**.
+6. Header style, cream rows, and borders are already copied from §9.4. Leave them.
+7. Drag in the columns in §13.2 order, rename the headers, and set **Sum** / **Don’t summarize** as written there.
+8. **Visual filter:** Filters pane (table selected) → drag `Detail Line In Scope` → **is** `1` → **Apply filter** (R15).
+9. **Edit interactions:** the copied page interactions came from Page 2. Ribbon **Format** → **Edit interactions** with the table selected; the cards should be **Filter**. Exit.
+10. **Check:** the page shows the title, subtitle, Back, filter summary, Records card, and the empty table (it fills after drill-through, §13.3). No slicers.
 
 ### 13.1 Layout (suggested)
 
-| Zone      | Content                                          |
-| --------- | ------------------------------------------------ |
-| Top-left  | **Back** button (Insert → Buttons → **Back**)    |
-| Top       | Card/text: `**Filter Summary**` (passed filters) |
-| Top right | Card: `**Detail Rows**` (label “Records”)        |
-| Body      | Table (below)                                    |
+| Zone | Content | x | y | W | H |
+|------|---------|---|---|---|---|
+| Header | Logo, title, subtitle, orange rule (copied from Page 2) | same | same | same | same |
+| Header, left of title | **Back** button | 280 | 34 | 100 | 36 |
+| Below rule, left | Card `Filter Summary` (passed filters) | 40 | 132 | 1500 | 48 |
+| Below rule, right | Card `Detail Rows` (label “Records”) | 1560 | 132 | 320 | 48 |
+| Body | Detail table | 40 | 195 | 1840 | 835 |
 
 ### 13.2 Table columns (in order)
 

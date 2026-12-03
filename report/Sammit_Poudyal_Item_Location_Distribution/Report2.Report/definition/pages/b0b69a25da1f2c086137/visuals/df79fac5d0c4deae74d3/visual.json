@@ -329,13 +329,8 @@
             },
             "text": {
               "expr": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "_Measures"
-                    }
-                  },
-                  "Property": "Table Title"
+                "Literal": {
+                  "Value": "'Table - Flat'"
                 }
               }
             },

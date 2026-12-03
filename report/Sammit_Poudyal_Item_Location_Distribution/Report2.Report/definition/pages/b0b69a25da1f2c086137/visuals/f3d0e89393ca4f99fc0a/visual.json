@@ -21,6 +21,8 @@
                   {
                     "value": "Dimension",
                     "textStyle": {
+                      "fontWeight": "bold",
+                      "fontSize": "12pt",
                       "color": "#5c666d"
                     }
                   }

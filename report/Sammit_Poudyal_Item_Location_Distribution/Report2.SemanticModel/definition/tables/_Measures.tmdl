@@ -43,24 +43,30 @@ table _Measures
 
 	measure 'Item NS Page' = ```
 			
-			        CALCULATE (
-			            [Net Sales],
-			            ALLSELECTED ( DIM_ITEM[DEPARTMENT_NM], DIM_ITEM[CATEGORY_NM], DIM_ITEM[SUBCATEGORY_NM], DIM_ITEM[SIZE_NM], DIM_ITEM[COLOUR_NM] ),
-			            ALLSELECTED ( DIM_LOCN[DIVISION_NM], DIM_LOCN[REGION_NM], DIM_LOCN[LOCN_TYPE] ),
-			            ALLSELECTED ( FCT_SALES )
-			        )
+			        VAR _item = SELECTEDVALUE ( DIM_ITEM[ITEM_ID] )
+			        RETURN
+			            CALCULATE (
+			                [Net Sales],
+			                ALLSELECTED ( DIM_ITEM[DEPARTMENT_NM], DIM_ITEM[CATEGORY_NM], DIM_ITEM[SUBCATEGORY_NM], DIM_ITEM[SIZE_NM], DIM_ITEM[COLOUR_NM] ),
+			                ALLSELECTED ( DIM_LOCN[DIVISION_NM], DIM_LOCN[REGION_NM], DIM_LOCN[LOCN_TYPE] ),
+			                REMOVEFILTERS ( FCT_SALES ),
+			                FILTER ( ALL ( DIM_ITEM[ITEM_ID] ), ISBLANK ( _item ) || DIM_ITEM[ITEM_ID] = _item )
+			            )
 			```
 		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
 		lineageTag: 74201c59-6556-49ab-a2f6-e1eca34a1b19
 
 	measure 'Item Lines Page' = ```
 			
-			        CALCULATE (
-			            COUNTROWS ( FCT_SALES ),
-			            ALLSELECTED ( DIM_ITEM[DEPARTMENT_NM], DIM_ITEM[CATEGORY_NM], DIM_ITEM[SUBCATEGORY_NM], DIM_ITEM[SIZE_NM], DIM_ITEM[COLOUR_NM] ),
-			            ALLSELECTED ( DIM_LOCN[DIVISION_NM], DIM_LOCN[REGION_NM], DIM_LOCN[LOCN_TYPE] ),
-			            ALLSELECTED ( FCT_SALES )
-			        )
+			        VAR _item = SELECTEDVALUE ( DIM_ITEM[ITEM_ID] )
+			        RETURN
+			            CALCULATE (
+			                COUNTROWS ( FCT_SALES ),
+			                ALLSELECTED ( DIM_ITEM[DEPARTMENT_NM], DIM_ITEM[CATEGORY_NM], DIM_ITEM[SUBCATEGORY_NM], DIM_ITEM[SIZE_NM], DIM_ITEM[COLOUR_NM] ),
+			                ALLSELECTED ( DIM_LOCN[DIVISION_NM], DIM_LOCN[REGION_NM], DIM_LOCN[LOCN_TYPE] ),
+			                REMOVEFILTERS ( FCT_SALES ),
+			                FILTER ( ALL ( DIM_ITEM[ITEM_ID] ), ISBLANK ( _item ) || DIM_ITEM[ITEM_ID] = _item )
+			            )
 			```
 		formatString: #,0
 		lineageTag: 0f55e0e8-d944-4962-8187-7284b645f6c8
@@ -74,90 +80,95 @@ table _Measures
 		formatString: #,0
 		lineageTag: a863ff26-7bfa-4724-a924-d21c233fd75f
 
-	measure 'Band Engine' =
+	measure 'Band Engine' = ```
 			
-			VAR _metric = SELECTEDVALUE ( 'Band Metric'[Metric] )
-			VAR _bandKey = SELECTEDVALUE ( Band[Band] )
-			VAR _items =
-			    CALCULATETABLE (
-			        VALUES ( DIM_ITEM[ITEM_ID] ),
-			        ALLSELECTED ( DIM_ITEM[ITEM_ID] ),
-			        ALLSELECTED ( DIM_ITEM[DEPARTMENT_NM], DIM_ITEM[CATEGORY_NM], DIM_ITEM[SUBCATEGORY_NM], DIM_ITEM[SIZE_NM], DIM_ITEM[COLOUR_NM] ),
-			        ALLSELECTED ( DIM_LOCN[DIVISION_NM], DIM_LOCN[REGION_NM], DIM_LOCN[LOCN_TYPE] ),
-			        ALLSELECTED ( FCT_SALES )
-			    )
-			VAR _scope =
-			    FILTER (
-			        ADDCOLUMNS (
-			            _items,
-			            "@id", DIM_ITEM[ITEM_ID],
-			            "@ns",
-			                VAR _id = DIM_ITEM[ITEM_ID]
-			                RETURN
-			                    CALCULATE (
-			                        [Net Sales],
-			                        ALLSELECTED ( DIM_ITEM[DEPARTMENT_NM], DIM_ITEM[CATEGORY_NM], DIM_ITEM[SUBCATEGORY_NM], DIM_ITEM[SIZE_NM], DIM_ITEM[COLOUR_NM] ),
-			                        ALLSELECTED ( DIM_LOCN[DIVISION_NM], DIM_LOCN[REGION_NM], DIM_LOCN[LOCN_TYPE] ),
-			                        REMOVEFILTERS ( FCT_SALES ),
-			                        DIM_ITEM[ITEM_ID] = _id
-			                    ),
-			            "@ln",
-			                VAR _id = DIM_ITEM[ITEM_ID]
-			                RETURN
-			                    CALCULATE (
-			                        COUNTROWS ( FCT_SALES ),
-			                        ALLSELECTED ( DIM_ITEM[DEPARTMENT_NM], DIM_ITEM[CATEGORY_NM], DIM_ITEM[SUBCATEGORY_NM], DIM_ITEM[SIZE_NM], DIM_ITEM[COLOUR_NM] ),
-			                        ALLSELECTED ( DIM_LOCN[DIVISION_NM], DIM_LOCN[REGION_NM], DIM_LOCN[LOCN_TYPE] ),
-			                        REMOVEFILTERS ( FCT_SALES ),
-			                        DIM_ITEM[ITEM_ID] = _id
-			                    )
-			        ),
-			        [@ln] > 0
-			    )
-			VAR _pairs =
-			    SELECTCOLUMNS ( _scope, "ITEM_ID", [@id], "NS", [@ns] )
-			-- Separate copy, built before the row loop, so each item is compared with the others.
-			VAR _nsOnly = SELECTCOLUMNS ( _pairs, "NS2", [NS] )
-			VAR _total = SUMX ( FILTER ( _nsOnly, [NS2] > 0 ), [NS2] )
-			VAR _banded =
-			    ADDCOLUMNS (
-			        _pairs,
-			        "@band",
-			            VAR _n = [NS]
-			            VAR _before = SUMX ( FILTER ( _nsOnly, [NS2] > _n ), [NS2] )
-			            RETURN
-			                IF (
-			                    _n <= 0,
-			                    "D",
-			                    SWITCH (
-			                        TRUE (),
-			                        _before < 0.80 * _total, "A",
-			                        _before < 0.95 * _total, "B",
-			                        "C"
-			                    )
-			                )
-			    )
-			VAR _hasBand = HASONEVALUE ( Band[Band] )
-			VAR _picked =
-			    FILTER ( _banded, IF ( _hasBand, [@band] = _bandKey, TRUE () ) )
-			VAR _ids = SELECTCOLUMNS ( _picked, "ITEM_ID", [ITEM_ID] )
-			RETURN
-			    SWITCH (
-			        _metric,
-			        "Items", CALCULATE ( [Items With Sales], KEEPFILTERS ( TREATAS ( _ids, DIM_ITEM[ITEM_ID] ) ) ),
-			        "Net Sales", CALCULATE ( [Net Sales], KEEPFILTERS ( TREATAS ( _ids, DIM_ITEM[ITEM_ID] ) ) ),
-			        "Units", CALCULATE ( [Units], KEEPFILTERS ( TREATAS ( _ids, DIM_ITEM[ITEM_ID] ) ) ),
-			        "Discounted Net Sales",
-			            CALCULATE ( [Net Sales], FCT_SALES[DISCOUNT_AMT] > 0, KEEPFILTERS ( TREATAS ( _ids, DIM_ITEM[ITEM_ID] ) ) ),
-			        "Lines", CALCULATE ( COUNTROWS ( FCT_SALES ), KEEPFILTERS ( TREATAS ( _ids, DIM_ITEM[ITEM_ID] ) ) ),
-			        "Label",
-			            VAR _cur = SELECTEDVALUE ( DIM_ITEM[ITEM_ID] )
-			            RETURN
-			                MAXX (
-			                    FILTER ( _banded, [ITEM_ID] = _cur ),
-			                    SWITCH ( [@band], "A", 1, "B", 2, "C", 3, 4 )
-			                )
-			    )
+			        VAR _metric = SELECTEDVALUE ( 'Band Metric'[Metric] )
+			        VAR _bandKey = SELECTEDVALUE ( Band[Band] )
+			        -- Days of the period being banded (from Band Value / the slicers). REMOVEFILTERS ( FCT_SALES ) below also clears DIM_DAY, so these days are re-applied by TREATAS.
+			        VAR _days = VALUES ( DIM_DAY[DAY_KY] )
+			        VAR _items =
+			            CALCULATETABLE (
+			                VALUES ( DIM_ITEM[ITEM_ID] ),
+			                ALLSELECTED ( DIM_ITEM[ITEM_ID] ),
+			                ALLSELECTED ( DIM_ITEM[DEPARTMENT_NM], DIM_ITEM[CATEGORY_NM], DIM_ITEM[SUBCATEGORY_NM], DIM_ITEM[SIZE_NM], DIM_ITEM[COLOUR_NM] ),
+			                ALLSELECTED ( DIM_LOCN[DIVISION_NM], DIM_LOCN[REGION_NM], DIM_LOCN[LOCN_TYPE] ),
+			                ALLSELECTED ( FCT_SALES )
+			            )
+			        VAR _scope =
+			            FILTER (
+			                ADDCOLUMNS (
+			                    _items,
+			                    "@id", DIM_ITEM[ITEM_ID],
+			                    "@ns",
+			                        VAR _id = DIM_ITEM[ITEM_ID]
+			                        RETURN
+			                            CALCULATE (
+			                                [Net Sales],
+			                                ALLSELECTED ( DIM_ITEM[DEPARTMENT_NM], DIM_ITEM[CATEGORY_NM], DIM_ITEM[SUBCATEGORY_NM], DIM_ITEM[SIZE_NM], DIM_ITEM[COLOUR_NM] ),
+			                                ALLSELECTED ( DIM_LOCN[DIVISION_NM], DIM_LOCN[REGION_NM], DIM_LOCN[LOCN_TYPE] ),
+			                                REMOVEFILTERS ( FCT_SALES ),
+			                                TREATAS ( _days, FCT_SALES[DAY_KY] ),
+			                                DIM_ITEM[ITEM_ID] = _id
+			                            ),
+			                    "@ln",
+			                        VAR _id = DIM_ITEM[ITEM_ID]
+			                        RETURN
+			                            CALCULATE (
+			                                COUNTROWS ( FCT_SALES ),
+			                                ALLSELECTED ( DIM_ITEM[DEPARTMENT_NM], DIM_ITEM[CATEGORY_NM], DIM_ITEM[SUBCATEGORY_NM], DIM_ITEM[SIZE_NM], DIM_ITEM[COLOUR_NM] ),
+			                                ALLSELECTED ( DIM_LOCN[DIVISION_NM], DIM_LOCN[REGION_NM], DIM_LOCN[LOCN_TYPE] ),
+			                                REMOVEFILTERS ( FCT_SALES ),
+			                                TREATAS ( _days, FCT_SALES[DAY_KY] ),
+			                                DIM_ITEM[ITEM_ID] = _id
+			                            )
+			                ),
+			                [@ln] > 0
+			            )
+			        VAR _pairs =
+			            SELECTCOLUMNS ( _scope, "ITEM_ID", [@id], "NS", [@ns] )
+			        -- Separate copy, built before the row loop, so each item is compared with the others.
+			        VAR _nsOnly = SELECTCOLUMNS ( _pairs, "NS2", [NS] )
+			        VAR _total = SUMX ( FILTER ( _nsOnly, [NS2] > 0 ), [NS2] )
+			        VAR _banded =
+			            ADDCOLUMNS (
+			                _pairs,
+			                "@band",
+			                    VAR _n = [NS]
+			                    VAR _before = SUMX ( FILTER ( _nsOnly, [NS2] > _n ), [NS2] )
+			                    RETURN
+			                        IF (
+			                            _n <= 0,
+			                            "D",
+			                            SWITCH (
+			                                TRUE (),
+			                                _before < 0.80 * _total, "A",
+			                                _before < 0.95 * _total, "B",
+			                                "C"
+			                            )
+			                        )
+			            )
+			        VAR _hasBand = HASONEVALUE ( Band[Band] )
+			        VAR _picked =
+			            FILTER ( _banded, IF ( _hasBand, [@band] = _bandKey, TRUE () ) )
+			        VAR _ids = SELECTCOLUMNS ( _picked, "ITEM_ID", [ITEM_ID] )
+			        RETURN
+			            SWITCH (
+			                _metric,
+			                "Items", CALCULATE ( [Items With Sales], KEEPFILTERS ( TREATAS ( _ids, DIM_ITEM[ITEM_ID] ) ) ),
+			                "Net Sales", CALCULATE ( [Net Sales], KEEPFILTERS ( TREATAS ( _ids, DIM_ITEM[ITEM_ID] ) ) ),
+			                "Units", CALCULATE ( [Units], KEEPFILTERS ( TREATAS ( _ids, DIM_ITEM[ITEM_ID] ) ) ),
+			                "Discounted Net Sales",
+			                    CALCULATE ( [Net Sales], FCT_SALES[DISCOUNT_AMT] > 0, KEEPFILTERS ( TREATAS ( _ids, DIM_ITEM[ITEM_ID] ) ) ),
+			                "Lines", CALCULATE ( COUNTROWS ( FCT_SALES ), KEEPFILTERS ( TREATAS ( _ids, DIM_ITEM[ITEM_ID] ) ) ),
+			                "Label",
+			                    VAR _cur = SELECTEDVALUE ( DIM_ITEM[ITEM_ID] )
+			                    RETURN
+			                        MAXX (
+			                            FILTER ( _banded, [ITEM_ID] = _cur ),
+			                            SWITCH ( [@band], "A", 1, "B", 2, "C", 3, 4 )
+			                        )
+			            )
+			```
 		lineageTag: da8d74fe-406e-461b-b6e2-ed08c941f38e
 
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
@@ -293,16 +304,17 @@ table _Measures
 		formatString: 0.00%;-0.00%;0.00%
 		lineageTag: 32e163d7-1bc8-414a-8360-d16f1bf9370b
 
-	measure 'Dimension Name' =
+	measure 'Dimension Name' = ```
 			
-			VAR _rows =
-			    SUMMARIZE (
-			        'Dimension',
-			        'Dimension'[Dimension],
-			        'Dimension'[Dimension Fields]
-			    )
-			RETURN
-			    IF ( COUNTROWS ( _rows ) = 1, MAXX ( _rows, 'Dimension'[Dimension] ), "Total" )
+			        VAR _rows =
+			            SUMMARIZE (
+			                'Dimension',
+			                'Dimension'[Dimension],
+			                'Dimension'[Dimension Fields]
+			            )
+			        RETURN
+			            IF ( COUNTROWS ( _rows ) = 1, MAXX ( _rows, 'Dimension'[Dimension] ), "Total" )
+			```
 		lineageTag: 7f94d2e0-3b85-401d-b241-c846a53c54ac
 
 	measure 'Mode Name' = IF ( [Is Percent Mode], "Percentage", "Count" )
@@ -399,6 +411,18 @@ table _Measures
 
 	measure 'Page 2 Title' = "Quarterly Distribution Report"
 		lineageTag: 4294580c-3384-486c-8753-144e3ebc6574
+
+	measure 'Move Font Color' =
+			
+			VAR _d = [Band Move Direction]
+			RETURN SWITCH ( _d, 1, "#2E7D32", -1, "#C62828", "#5C666D" )
+		lineageTag: a98a216f-8397-4562-aa55-e0c405650cb1
+
+	measure 'Move Fill Color' =
+			
+			VAR _d = [Band Move Direction]
+			RETURN SWITCH ( _d, 1, "#E3F2E5", -1, "#FBE4E4", "#FFFFFF" )
+		lineageTag: f5128d60-019a-4bb7-bae3-68b81e144d20
 
 	partition _Measures = m
 		mode: import

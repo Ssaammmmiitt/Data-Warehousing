@@ -3,7 +3,7 @@
   "name": "0fa15772700127ac2275",
   "position": {
     "x": 1663,
-    "y": 196,
+    "y": 192,
     "z": 16000,
     "height": 40,
     "width": 220,
@@ -113,7 +113,7 @@
                           [
                             {
                               "Literal": {
-                                "Value": "'%'"
+                                "Value": "'Count'"
                               }
                             }
                           ]
@@ -170,7 +170,7 @@
             "textSize": {
               "expr": {
                 "Literal": {
-                  "Value": "11D"
+                  "Value": "12D"
                 }
               }
             },
@@ -183,6 +183,13 @@
                       "Percent": 0
                     }
                   }
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
                 }
               }
             }

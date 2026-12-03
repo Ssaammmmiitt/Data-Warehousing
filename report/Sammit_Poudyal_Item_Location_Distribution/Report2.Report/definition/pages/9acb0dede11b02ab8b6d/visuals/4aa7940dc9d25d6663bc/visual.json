@@ -1,13 +1,13 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
-  "name": "0c06c159462e01961f19",
+  "name": "4aa7940dc9d25d6663bc",
   "position": {
-    "x": 64,
-    "y": 1040,
-    "z": 18000,
-    "height": 32,
-    "width": 1808,
-    "tabOrder": 14000
+    "x": 950,
+    "y": 1015,
+    "z": 21000,
+    "height": 30,
+    "width": 930,
+    "tabOrder": 17000
   },
   "visual": {
     "visualType": "textbox",
@@ -19,9 +19,11 @@
               {
                 "textRuns": [
                   {
-                    "value": "Drill up / down: Department → Class → Subclass → Item",
+                    "value": "Right-click any row to drill through to Item Sales Detail",
                     "textStyle": {
-                      "fontStyle": "italic"
+                      "fontStyle": "italic",
+                      "fontSize": "11pt",
+                      "color": "#5c666d"
                     }
                   }
                 ]
