@@ -3,11 +3,11 @@
   "name": "3b01c01999502df6d179",
   "position": {
     "x": 32,
-    "y": 110.96217567989999,
-    "z": 14000,
+    "y": 112.00000000000001,
+    "z": 13000,
     "height": 64,
     "width": 192,
-    "tabOrder": 11000
+    "tabOrder": 10000
   },
   "visual": {
     "visualType": "slicer",
@@ -55,6 +55,31 @@
               "expr": {
                 "Literal": {
                   "Value": "false"
+                }
+              }
+            },
+            "textSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "11D"
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#0F4C5C'"
+                    }
+                  }
                 }
               }
             }
@@ -107,7 +132,7 @@
                           [
                             {
                               "Literal": {
-                                "Value": "2024D"
+                                "Value": "2025D"
                               }
                             }
                           ]
@@ -135,9 +160,8 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "ThemeDataColor": {
-                      "ColorId": 0,
-                      "Percent": 0
+                    "Literal": {
+                      "Value": "'#FFF8EC'"
                     }
                   }
                 }
@@ -243,6 +267,11 @@
           }
         }
       ]
+    },
+    "syncGroup": {
+      "groupName": "Year",
+      "fieldChanges": true,
+      "filterChanges": true
     },
     "drillFilterOtherVisuals": true
   }

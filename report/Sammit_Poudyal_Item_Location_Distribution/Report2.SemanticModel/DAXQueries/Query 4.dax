@@ -1,0 +1,19 @@
+EVALUATE
+CALCULATETABLE (
+    TOPN (
+        50,
+        FILTER (
+            SUMMARIZECOLUMNS (
+                DIM_ITEM[ITEM_ID],
+                DIM_ITEM[ITEM_NM],
+                "First Q", [Band Code First Q],
+                "Last Q", [Band Code Last Q],
+                "Moved", [Band Moved]
+            ),
+            [Moved] = 1
+        ),
+        DIM_ITEM[ITEM_ID]
+    ),
+    'Slicer Period'[Year] = 2023,
+    'Slicer Period'[Quarter No] = 4
+)

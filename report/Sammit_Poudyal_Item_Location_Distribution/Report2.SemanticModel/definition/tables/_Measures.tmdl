@@ -182,6 +182,8 @@ table _Measures
 		formatString: \$#,0.000;(\$#,0.000);\$#,0.000
 		lineageTag: 08067835-9d13-4cb3-a565-4bd99af77e8b
 
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
 	measure 'Units By Band' = CALCULATE ( [Band Value], 'Band Metric'[Metric] = "Units" )
 		formatString: #,0
 		lineageTag: 7ab79649-7297-40ea-aebc-2a40d3428ec1
@@ -291,7 +293,16 @@ table _Measures
 		formatString: 0.00%;-0.00%;0.00%
 		lineageTag: 32e163d7-1bc8-414a-8360-d16f1bf9370b
 
-	measure 'Dimension Name' = SELECTEDVALUE ( 'Dimension'[Dimension], "Total" )
+	measure 'Dimension Name' =
+			
+			VAR _rows =
+			    SUMMARIZE (
+			        'Dimension',
+			        'Dimension'[Dimension],
+			        'Dimension'[Dimension Fields]
+			    )
+			RETURN
+			    IF ( COUNTROWS ( _rows ) = 1, MAXX ( _rows, 'Dimension'[Dimension] ), "Total" )
 		lineageTag: 7f94d2e0-3b85-401d-b241-c846a53c54ac
 
 	measure 'Mode Name' = IF ( [Is Percent Mode], "Percentage", "Count" )
@@ -385,6 +396,9 @@ table _Measures
 
 	measure 'Selected Quarter Title' = "Selected Quarter – " & [Selected Period Label]
 		lineageTag: 36cff2b7-ee5f-41f8-b75d-c6689b276859
+
+	measure 'Page 2 Title' = "Quarterly Distribution Report"
+		lineageTag: 4294580c-3384-486c-8753-144e3ebc6574
 
 	partition _Measures = m
 		mode: import

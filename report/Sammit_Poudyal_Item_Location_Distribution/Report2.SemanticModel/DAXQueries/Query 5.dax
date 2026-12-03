@@ -1,0 +1,8 @@
+EVALUATE
+SUMMARIZECOLUMNS (
+    'Slicer Period'[Year],
+    'Slicer Period'[Quarter No],
+    "Moved Items",
+        COUNTROWS ( FILTER ( VALUES ( DIM_ITEM[ITEM_ID] ), [Band Moved] = 1 ) )
+)
+ORDER BY 'Slicer Period'[Year], 'Slicer Period'[Quarter No]

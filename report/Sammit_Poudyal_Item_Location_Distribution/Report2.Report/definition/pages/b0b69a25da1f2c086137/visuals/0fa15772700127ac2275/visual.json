@@ -4,10 +4,10 @@
   "position": {
     "x": 1663,
     "y": 196,
-    "z": 16001,
+    "z": 16000,
     "height": 40,
     "width": 220,
-    "tabOrder": 13001
+    "tabOrder": 13000
   },
   "visual": {
     "visualType": "slicer",
@@ -113,7 +113,7 @@
                           [
                             {
                               "Literal": {
-                                "Value": "'Count'"
+                                "Value": "'%'"
                               }
                             }
                           ]
@@ -231,24 +231,11 @@
         }
       ]
     },
+    "syncGroup": {
+      "groupName": "Mode",
+      "fieldChanges": true,
+      "filterChanges": true
+    },
     "drillFilterOtherVisuals": true
-  },
-  "filterConfig": {
-    "filters": [
-      {
-        "name": "4db03a1622aee9387832",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "Mode Toggle"
-              }
-            },
-            "Property": "Mode"
-          }
-        },
-        "type": "Categorical"
-      }
-    ]
   }
 }

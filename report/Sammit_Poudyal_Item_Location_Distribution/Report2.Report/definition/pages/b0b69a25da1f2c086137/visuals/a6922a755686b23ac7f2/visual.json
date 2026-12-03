@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
   "name": "a6922a755686b23ac7f2",
   "position": {
-    "x": 185,
-    "y": 196,
-    "z": 15000,
+    "x": 192,
+    "y": 192,
+    "z": 14000,
     "height": 40,
     "width": 1450,
-    "tabOrder": 12000
+    "tabOrder": 11000
   },
   "visual": {
     "visualType": "slicer",
@@ -88,7 +88,7 @@
                           [
                             {
                               "Literal": {
-                                "Value": "'''DIM_ITEM''[COLOUR_NM]'"
+                                "Value": "'''DIM_ITEM''[DEPARTMENT_NM]'"
                               }
                             }
                           ]
@@ -116,7 +116,7 @@
                                 "0": [
                                   {
                                     "Literal": {
-                                      "Value": "'''DIM_ITEM''[COLOUR_NM]'"
+                                      "Value": "'''DIM_ITEM''[DEPARTMENT_NM]'"
                                     }
                                   }
                                 ]
@@ -140,7 +140,7 @@
                         },
                         "valueMap": [
                           {
-                            "0": "Colour"
+                            "0": "Department"
                           }
                         ]
                       }
@@ -282,23 +282,5 @@
       ]
     },
     "drillFilterOtherVisuals": true
-  },
-  "filterConfig": {
-    "filters": [
-      {
-        "name": "7c2709f86847e8031769",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "Dimension"
-              }
-            },
-            "Property": "Dimension"
-          }
-        },
-        "type": "Categorical"
-      }
-    ]
   }
 }
