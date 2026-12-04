@@ -87,7 +87,6 @@ Desktop.ini
 # --- Local scratch / private notes ---
 _tmp*
 **/_tmp*
-**/final_state.md
 context/powerbi.md
 context/agent_context_2.md
 *.bak
