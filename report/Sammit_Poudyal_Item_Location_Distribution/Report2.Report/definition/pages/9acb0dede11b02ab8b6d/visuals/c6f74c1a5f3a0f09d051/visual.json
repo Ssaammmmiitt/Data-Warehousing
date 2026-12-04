@@ -336,12 +336,8 @@
         }
       ]
     },
-    "syncGroup": {
-      "groupName": "Year Quarter",
-      "fieldChanges": true,
-      "filterChanges": true
-    },
     "drillFilterOtherVisuals": true
   },
-  "parentGroupName": "6ff3c2aa56c31a7dfdb4"
+  "parentGroupName": "6ff3c2aa56c31a7dfdb4",
+  "isHidden": true
 }

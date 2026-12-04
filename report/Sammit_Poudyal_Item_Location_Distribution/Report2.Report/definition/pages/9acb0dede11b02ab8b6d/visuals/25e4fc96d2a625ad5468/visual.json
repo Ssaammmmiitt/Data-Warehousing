@@ -295,12 +295,8 @@
         }
       ]
     },
-    "syncGroup": {
-      "groupName": "LOCN_TYPE",
-      "fieldChanges": true,
-      "filterChanges": true
-    },
     "drillFilterOtherVisuals": true
   },
-  "parentGroupName": "e33ef6bb97a1ca00165f"
+  "parentGroupName": "e33ef6bb97a1ca00165f",
+  "isHidden": true
 }

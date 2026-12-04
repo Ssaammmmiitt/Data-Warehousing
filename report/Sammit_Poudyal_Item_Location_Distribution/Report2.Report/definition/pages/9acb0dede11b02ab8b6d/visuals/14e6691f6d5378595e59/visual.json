@@ -4,10 +4,10 @@
   "position": {
     "x": 528,
     "y": 4,
-    "z": 15000,
+    "z": 10000,
     "height": 52,
     "width": 880,
-    "tabOrder": 11000
+    "tabOrder": 6000
   },
   "visual": {
     "visualType": "cardVisual",
@@ -23,71 +23,27 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Page 2 Title"
+                  "Property": "Page 3 Title"
                 }
               },
-              "queryRef": "_Measures.Page 2 Title",
-              "nativeQueryRef": "Page 2 Title"
+              "queryRef": "_Measures.Page 3 Title",
+              "nativeQueryRef": "Page 3 Title"
             }
           ]
         }
       }
     },
     "objects": {
-      "value": [
-        {
-          "properties": {
-            "fontSize": {
-              "expr": {
-                "Literal": {
-                  "Value": "26D"
-                }
-              }
-            },
-            "bold": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "horizontalAlignment": {
-              "expr": {
-                "Literal": {
-                  "Value": "'center'"
-                }
-              }
-            },
-            "fontColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#0F4C5C'"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "selector": {
-            "metadata": "_Measures.Page 2 Title"
-          }
-        }
-      ],
-      "label": [
+      "fillCustom": [
         {
           "properties": {
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
+                  "Value": "true"
                 }
               }
             }
-          },
-          "selector": {
-            "metadata": "_Measures.Page 2 Title"
           }
         }
       ],
@@ -114,7 +70,64 @@
             }
           },
           "selector": {
-            "metadata": "_Measures.Page 2 Title"
+            "id": "default"
+          }
+        }
+      ],
+      "label": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          },
+          "selector": {
+            "id": "default"
+          }
+        }
+      ],
+      "value": [
+        {
+          "properties": {
+            "horizontalAlignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'center'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "26D"
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#0F4C5C'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "id": "default"
           }
         }
       ]

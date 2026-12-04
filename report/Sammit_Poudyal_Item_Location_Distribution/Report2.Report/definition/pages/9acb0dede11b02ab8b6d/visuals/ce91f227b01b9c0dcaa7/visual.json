@@ -4,10 +4,10 @@
   "position": {
     "x": 1648,
     "y": 122.3207252266333,
-    "z": 13000,
+    "z": 9000,
     "height": 40,
     "width": 220,
-    "tabOrder": 9000
+    "tabOrder": 5000
   },
   "visual": {
     "visualType": "slicer",
@@ -113,7 +113,7 @@
                           [
                             {
                               "Literal": {
-                                "Value": "'Count'"
+                                "Value": "'%'"
                               }
                             }
                           ]
@@ -231,11 +231,7 @@
         }
       ]
     },
-    "syncGroup": {
-      "groupName": "Mode",
-      "fieldChanges": true,
-      "filterChanges": true
-    },
     "drillFilterOtherVisuals": true
-  }
+  },
+  "isHidden": true
 }

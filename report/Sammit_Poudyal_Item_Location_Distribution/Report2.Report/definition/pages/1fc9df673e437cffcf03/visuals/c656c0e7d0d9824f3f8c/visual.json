@@ -1,12 +1,12 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
-  "name": "68c54f999761fef30f42",
+  "name": "c656c0e7d0d9824f3f8c",
   "position": {
     "x": 1760,
-    "y": 165,
+    "y": 160,
     "z": 22000,
-    "height": 28,
-    "width": 120,
+    "height": 32,
+    "width": 128,
     "tabOrder": 18000
   },
   "visual": {
@@ -45,7 +45,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Reset Filters'"
+                  "Value": "'Reset filters'"
                 }
               }
             },
@@ -152,6 +152,13 @@
         },
         {
           "properties": {
+            "weight": {
+              "expr": {
+                "Literal": {
+                  "Value": "3D"
+                }
+              }
+            },
             "lineColor": {
               "solid": {
                 "color": {
@@ -160,13 +167,6 @@
                       "Value": "'#F2A33A'"
                     }
                   }
-                }
-              }
-            },
-            "weight": {
-              "expr": {
-                "Literal": {
-                  "Value": "2D"
                 }
               }
             }
@@ -198,14 +198,7 @@
             "bookmark": {
               "expr": {
                 "Literal": {
-                  "Value": "'7f6d6a13cdc97a544c61'"
-                }
-              }
-            },
-            "tooltip": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Clear all filters'"
+                  "Value": "'367b669b3bd01ec785a2'"
                 }
               }
             }

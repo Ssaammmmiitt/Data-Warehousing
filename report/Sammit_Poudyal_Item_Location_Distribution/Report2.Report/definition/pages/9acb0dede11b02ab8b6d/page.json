@@ -81,13 +81,464 @@
         },
         "type": "Categorical",
         "howCreated": "User"
+      },
+      {
+        "name": "2db20f036b87825aeefd",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Band"
+              }
+            },
+            "Property": "Band Label"
+          }
+        },
+        "type": "Categorical",
+        "howCreated": "Drillthrough"
+      },
+      {
+        "name": "938598d1412c4aea1c8a",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "DIM_ITEM"
+              }
+            },
+            "Property": "ITEM_ID"
+          }
+        },
+        "type": "Categorical",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "d",
+              "Entity": "DIM_ITEM",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "In": {
+                  "Expressions": [
+                    {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Source": "d"
+                          }
+                        },
+                        "Property": "ITEM_ID"
+                      }
+                    }
+                  ],
+                  "Values": [
+                    [
+                      {
+                        "Literal": {
+                          "Value": "'100029'"
+                        }
+                      }
+                    ]
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "howCreated": "Drillthrough"
+      },
+      {
+        "name": "134d5b8bd7788de1f56b",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "DIM_ITEM"
+              }
+            },
+            "Property": "DEPARTMENT_NM"
+          }
+        },
+        "type": "Categorical",
+        "howCreated": "Drillthrough"
+      },
+      {
+        "name": "7d4cbf2a57d8ff23c36f",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "DIM_ITEM"
+              }
+            },
+            "Property": "CATEGORY_NM"
+          }
+        },
+        "type": "Categorical",
+        "howCreated": "Drillthrough"
+      },
+      {
+        "name": "149bebeaa9780e389737",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "DIM_ITEM"
+              }
+            },
+            "Property": "SUBCATEGORY_NM"
+          }
+        },
+        "type": "Categorical",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "d",
+              "Entity": "DIM_ITEM",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "In": {
+                  "Expressions": [
+                    {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Source": "d"
+                          }
+                        },
+                        "Property": "SUBCATEGORY_NM"
+                      }
+                    }
+                  ],
+                  "Values": [
+                    [
+                      {
+                        "Literal": {
+                          "Value": "'Eggs'"
+                        }
+                      }
+                    ]
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "howCreated": "Drillthrough"
+      },
+      {
+        "name": "3b152bcbe453023ebfe2",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "DIM_ITEM"
+              }
+            },
+            "Property": "SIZE_NM"
+          }
+        },
+        "type": "Categorical",
+        "howCreated": "Drillthrough"
+      },
+      {
+        "name": "1f3dc112ff9703dfa58d",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "DIM_ITEM"
+              }
+            },
+            "Property": "COLOUR_NM"
+          }
+        },
+        "type": "Categorical",
+        "howCreated": "Drillthrough"
+      },
+      {
+        "name": "95effe1e4296b3cb9540",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "DIM_LOCN"
+              }
+            },
+            "Property": "DIVISION_NM"
+          }
+        },
+        "type": "Categorical",
+        "howCreated": "Drillthrough"
+      },
+      {
+        "name": "b6c3eb4c0b1c1742acec",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "DIM_LOCN"
+              }
+            },
+            "Property": "REGION_NM"
+          }
+        },
+        "type": "Categorical",
+        "howCreated": "Drillthrough"
+      },
+      {
+        "name": "52dd3295768016fefffb",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "DIM_LOCN"
+              }
+            },
+            "Property": "LOCN_NM"
+          }
+        },
+        "type": "Categorical",
+        "howCreated": "Drillthrough"
+      },
+      {
+        "name": "81607280a13635c6d0f0",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "DIM_LOCN"
+              }
+            },
+            "Property": "LOCN_TYPE"
+          }
+        },
+        "type": "Categorical",
+        "howCreated": "Drillthrough"
+      },
+      {
+        "name": "075ef2bfd12df09465e6",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "DIM_DAY"
+              }
+            },
+            "Property": "Year Quarter"
+          }
+        },
+        "type": "Categorical",
+        "howCreated": "Drillthrough"
       }
     ]
   },
   "pageBinding": {
     "name": "9ec428bbd7262b134f3d",
-    "type": "Default",
-    "parameters": []
+    "type": "Drillthrough",
+    "parameters": [
+      {
+        "name": "04c90638d54be87fdc9e",
+        "boundFilter": "2db20f036b87825aeefd",
+        "asAggregation": false,
+        "qnaSingleSelectRequired": false,
+        "fieldExpr": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Band"
+              }
+            },
+            "Property": "Band Label"
+          }
+        }
+      },
+      {
+        "name": "d159f511b1633fd3bf8c",
+        "boundFilter": "938598d1412c4aea1c8a",
+        "asAggregation": false,
+        "qnaSingleSelectRequired": false,
+        "fieldExpr": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "DIM_ITEM"
+              }
+            },
+            "Property": "ITEM_ID"
+          }
+        }
+      },
+      {
+        "name": "8c5aa1173f12bed1b002",
+        "boundFilter": "134d5b8bd7788de1f56b",
+        "asAggregation": false,
+        "qnaSingleSelectRequired": false,
+        "fieldExpr": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "DIM_ITEM"
+              }
+            },
+            "Property": "DEPARTMENT_NM"
+          }
+        }
+      },
+      {
+        "name": "7a36a714b74ac8896e33",
+        "boundFilter": "7d4cbf2a57d8ff23c36f",
+        "asAggregation": false,
+        "qnaSingleSelectRequired": false,
+        "fieldExpr": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "DIM_ITEM"
+              }
+            },
+            "Property": "CATEGORY_NM"
+          }
+        }
+      },
+      {
+        "name": "207a64f4d0d56f776585",
+        "boundFilter": "149bebeaa9780e389737",
+        "asAggregation": false,
+        "qnaSingleSelectRequired": false,
+        "fieldExpr": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "DIM_ITEM"
+              }
+            },
+            "Property": "SUBCATEGORY_NM"
+          }
+        }
+      },
+      {
+        "name": "edc03c58f4662da8cb81",
+        "boundFilter": "3b152bcbe453023ebfe2",
+        "asAggregation": false,
+        "qnaSingleSelectRequired": false,
+        "fieldExpr": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "DIM_ITEM"
+              }
+            },
+            "Property": "SIZE_NM"
+          }
+        }
+      },
+      {
+        "name": "6d79438cca6bb3bc191f",
+        "boundFilter": "1f3dc112ff9703dfa58d",
+        "asAggregation": false,
+        "qnaSingleSelectRequired": false,
+        "fieldExpr": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "DIM_ITEM"
+              }
+            },
+            "Property": "COLOUR_NM"
+          }
+        }
+      },
+      {
+        "name": "d1bf600d59d9ee49b53a",
+        "boundFilter": "95effe1e4296b3cb9540",
+        "asAggregation": false,
+        "qnaSingleSelectRequired": false,
+        "fieldExpr": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "DIM_LOCN"
+              }
+            },
+            "Property": "DIVISION_NM"
+          }
+        }
+      },
+      {
+        "name": "ec65271c28d10f8aa46f",
+        "boundFilter": "b6c3eb4c0b1c1742acec",
+        "asAggregation": false,
+        "qnaSingleSelectRequired": false,
+        "fieldExpr": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "DIM_LOCN"
+              }
+            },
+            "Property": "REGION_NM"
+          }
+        }
+      },
+      {
+        "name": "51d2964fb2b5bb2d7faf",
+        "boundFilter": "52dd3295768016fefffb",
+        "asAggregation": false,
+        "qnaSingleSelectRequired": false,
+        "fieldExpr": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "DIM_LOCN"
+              }
+            },
+            "Property": "LOCN_NM"
+          }
+        }
+      },
+      {
+        "name": "fb4f9a7aa6d8c072eb43",
+        "boundFilter": "81607280a13635c6d0f0",
+        "asAggregation": false,
+        "qnaSingleSelectRequired": false,
+        "fieldExpr": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "DIM_LOCN"
+              }
+            },
+            "Property": "LOCN_TYPE"
+          }
+        }
+      },
+      {
+        "name": "28a78e194a29840e4877",
+        "boundFilter": "075ef2bfd12df09465e6",
+        "asAggregation": false,
+        "qnaSingleSelectRequired": false,
+        "fieldExpr": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "DIM_DAY"
+              }
+            },
+            "Property": "Year Quarter"
+          }
+        }
+      }
+    ]
   },
   "objects": {
     "background": [
@@ -132,6 +583,7 @@
       }
     ]
   },
+  "visibility": "HiddenInViewMode",
   "visualInteractions": [
     {
       "source": "32740111c1c11fd0e89a",
@@ -224,11 +676,6 @@
       "type": "NoFilter"
     },
     {
-      "source": "80cc26aa6b0f699a028a",
-      "target": "f825f8d04eb31c56f652",
-      "type": "DataFilter"
-    },
-    {
       "source": "c6f74c1a5f3a0f09d051",
       "target": "80cc26aa6b0f699a028a",
       "type": "DataFilter"
@@ -252,141 +699,6 @@
       "source": "80cc26aa6b0f699a028a",
       "target": "ce91f227b01b9c0dcaa7",
       "type": "NoFilter"
-    },
-    {
-      "source": "80cc26aa6b0f699a028a",
-      "target": "08d2ffd8985aeac86d1c",
-      "type": "DataFilter"
-    },
-    {
-      "source": "80cc26aa6b0f699a028a",
-      "target": "0ce5998c86e7859b39f3",
-      "type": "DataFilter"
-    },
-    {
-      "source": "80cc26aa6b0f699a028a",
-      "target": "fd163b563d56da2cdcba",
-      "type": "DataFilter"
-    },
-    {
-      "source": "80cc26aa6b0f699a028a",
-      "target": "aeb41721b10b3ee9466b",
-      "type": "DataFilter"
-    },
-    {
-      "source": "c6f74c1a5f3a0f09d051",
-      "target": "aeb41721b10b3ee9466b",
-      "type": "DataFilter"
-    },
-    {
-      "source": "c6f74c1a5f3a0f09d051",
-      "target": "fd163b563d56da2cdcba",
-      "type": "DataFilter"
-    },
-    {
-      "source": "c6f74c1a5f3a0f09d051",
-      "target": "0ce5998c86e7859b39f3",
-      "type": "DataFilter"
-    },
-    {
-      "source": "c6f74c1a5f3a0f09d051",
-      "target": "08d2ffd8985aeac86d1c",
-      "type": "DataFilter"
-    },
-    {
-      "source": "32740111c1c11fd0e89a",
-      "target": "08d2ffd8985aeac86d1c",
-      "type": "DataFilter"
-    },
-    {
-      "source": "32740111c1c11fd0e89a",
-      "target": "0ce5998c86e7859b39f3",
-      "type": "DataFilter"
-    },
-    {
-      "source": "32740111c1c11fd0e89a",
-      "target": "fd163b563d56da2cdcba",
-      "type": "DataFilter"
-    },
-    {
-      "source": "32740111c1c11fd0e89a",
-      "target": "aeb41721b10b3ee9466b",
-      "type": "DataFilter"
-    },
-    {
-      "source": "5278e37fa063eb5ef762",
-      "target": "08d2ffd8985aeac86d1c",
-      "type": "DataFilter"
-    },
-    {
-      "source": "5278e37fa063eb5ef762",
-      "target": "0ce5998c86e7859b39f3",
-      "type": "DataFilter"
-    },
-    {
-      "source": "5278e37fa063eb5ef762",
-      "target": "fd163b563d56da2cdcba",
-      "type": "DataFilter"
-    },
-    {
-      "source": "5278e37fa063eb5ef762",
-      "target": "aeb41721b10b3ee9466b",
-      "type": "DataFilter"
-    },
-    {
-      "source": "25e4fc96d2a625ad5468",
-      "target": "0ce5998c86e7859b39f3",
-      "type": "DataFilter"
-    },
-    {
-      "source": "25e4fc96d2a625ad5468",
-      "target": "fd163b563d56da2cdcba",
-      "type": "DataFilter"
-    },
-    {
-      "source": "25e4fc96d2a625ad5468",
-      "target": "aeb41721b10b3ee9466b",
-      "type": "DataFilter"
-    },
-    {
-      "source": "25e4fc96d2a625ad5468",
-      "target": "08d2ffd8985aeac86d1c",
-      "type": "DataFilter"
-    },
-    {
-      "source": "ce91f227b01b9c0dcaa7",
-      "target": "0ce5998c86e7859b39f3",
-      "type": "DataFilter"
-    },
-    {
-      "source": "ce91f227b01b9c0dcaa7",
-      "target": "fd163b563d56da2cdcba",
-      "type": "DataFilter"
-    },
-    {
-      "source": "ce91f227b01b9c0dcaa7",
-      "target": "aeb41721b10b3ee9466b",
-      "type": "DataFilter"
-    },
-    {
-      "source": "ce91f227b01b9c0dcaa7",
-      "target": "08d2ffd8985aeac86d1c",
-      "type": "DataFilter"
-    },
-    {
-      "source": "aeb41721b10b3ee9466b",
-      "target": "08d2ffd8985aeac86d1c",
-      "type": "NoFilter"
-    },
-    {
-      "source": "aeb41721b10b3ee9466b",
-      "target": "0ce5998c86e7859b39f3",
-      "type": "DataFilter"
-    },
-    {
-      "source": "aeb41721b10b3ee9466b",
-      "target": "fd163b563d56da2cdcba",
-      "type": "DataFilter"
     }
   ]
 }

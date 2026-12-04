@@ -412,5 +412,37 @@
       ]
     },
     "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "75a5d70a311e25d563f4",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Band"
+              }
+            },
+            "Property": "Band Label"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "01c90566533591225861",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Measures"
+              }
+            },
+            "Property": "Band Items Value"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
   }
 }

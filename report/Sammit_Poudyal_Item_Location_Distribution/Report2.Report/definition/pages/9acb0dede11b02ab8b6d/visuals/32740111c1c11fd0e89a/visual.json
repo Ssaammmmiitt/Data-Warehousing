@@ -295,12 +295,8 @@
         }
       ]
     },
-    "syncGroup": {
-      "groupName": "DEPARTMENT_NM",
-      "fieldChanges": true,
-      "filterChanges": true
-    },
     "drillFilterOtherVisuals": true
   },
-  "parentGroupName": "33da85f334912978e8aa"
+  "parentGroupName": "33da85f334912978e8aa",
+  "isHidden": true
 }

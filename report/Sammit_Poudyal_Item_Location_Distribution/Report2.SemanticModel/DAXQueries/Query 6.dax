@@ -1,0 +1,46 @@
+DEFINE
+    MEASURE _Measures[Item Band (Detail)] =
+        SWITCH ( [Band Code (Item)], 1, "Band A", 2, "Band B", 3, "Band C", 4, "Band D" )
+
+    MEASURE _Measures[Detail Line In Scope] =
+        VAR _sel = [Sel Q Idx]
+        VAR _inPeriod =
+            IF (
+                ISFILTERED ( DIM_DAY[Year Quarter] ) || ISFILTERED ( DIM_DAY[Quarter Index] ) || ISBLANK ( _sel ),
+                1,
+                IF ( CALCULATE ( COUNTROWS ( FCT_SALES ), DIM_DAY[Quarter Index] = _sel ) > 0, 1, 0 )
+            )
+        VAR _bandOk =
+            IF (
+                HASONEVALUE ( Band[Band] ),
+                IF ( [Band Code (Item)] = SWITCH ( SELECTEDVALUE ( Band[Band] ), "A", 1, "B", 2, "C", 3, 4 ), 1, 0 ),
+                1
+            )
+        RETURN
+            IF ( _inPeriod = 1 && _bandOk = 1, 1 )
+
+    MEASURE _Measures[Filter Summary] =
+        "Quarter: " & [Selected Period Label]
+            & " | Band: "
+            & IF ( HASONEVALUE ( Band[Band] ), SELECTEDVALUE ( Band[Band Label], "Multiple" ), "All" )
+            & " | Department: "
+            & IF ( ISFILTERED ( DIM_ITEM[DEPARTMENT_NM] ), CONCATENATEX ( VALUES ( DIM_ITEM[DEPARTMENT_NM] ), DIM_ITEM[DEPARTMENT_NM], ", " ), "All" )
+            & " | Class: "
+            & IF ( ISFILTERED ( DIM_ITEM[CATEGORY_NM] ), CONCATENATEX ( VALUES ( DIM_ITEM[CATEGORY_NM] ), DIM_ITEM[CATEGORY_NM], ", " ), "All" )
+            & " | Subclass: "
+            & IF ( ISFILTERED ( DIM_ITEM[SUBCATEGORY_NM] ), CONCATENATEX ( VALUES ( DIM_ITEM[SUBCATEGORY_NM] ), DIM_ITEM[SUBCATEGORY_NM], ", " ), "All" )
+            & " | Size: "
+            & IF ( ISFILTERED ( DIM_ITEM[SIZE_NM] ), CONCATENATEX ( VALUES ( DIM_ITEM[SIZE_NM] ), DIM_ITEM[SIZE_NM], ", " ), "All" )
+            & " | Colour: "
+            & IF ( ISFILTERED ( DIM_ITEM[COLOUR_NM] ), CONCATENATEX ( VALUES ( DIM_ITEM[COLOUR_NM] ), DIM_ITEM[COLOUR_NM], ", " ), "All" )
+            & " | Region: "
+            & IF ( ISFILTERED ( DIM_LOCN[DIVISION_NM] ), CONCATENATEX ( VALUES ( DIM_LOCN[DIVISION_NM] ), DIM_LOCN[DIVISION_NM], ", " ), "All" )
+            & " | District: "
+            & IF ( ISFILTERED ( DIM_LOCN[REGION_NM] ), CONCATENATEX ( VALUES ( DIM_LOCN[REGION_NM] ), DIM_LOCN[REGION_NM], ", " ), "All" )
+            & " | Location: "
+            & IF ( ISFILTERED ( DIM_LOCN[LOCN_NM] ), CONCATENATEX ( VALUES ( DIM_LOCN[LOCN_NM] ), DIM_LOCN[LOCN_NM], ", " ), "All" )
+            & " | Location Type: "
+            & IF ( ISFILTERED ( DIM_LOCN[LOCN_TYPE] ), CONCATENATEX ( VALUES ( DIM_LOCN[LOCN_TYPE] ), DIM_LOCN[LOCN_TYPE], ", " ), "All" )
+
+EVALUATE
+ROW ( "Defined", 1 )

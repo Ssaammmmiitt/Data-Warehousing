@@ -1,0 +1,66 @@
+DEFINE
+    MEASURE _Measures[Item Band (Detail)] =
+        IF (
+            ISEMPTY ( FCT_SALES ),
+            BLANK (),
+            VAR _sel = [Sel Q Idx]
+            VAR _hasPeriod =
+                ISFILTERED ( DIM_DAY[Year Quarter] ) || ISFILTERED ( DIM_DAY[Quarter Index] ) || NOT ISBLANK ( _sel )
+            RETURN
+                IF (
+                    NOT _hasPeriod,
+                    BLANK (),
+                    IF (
+                        HASONEVALUE ( Band[Band] ),
+                        SELECTEDVALUE ( Band[Band Label] ),
+                        VAR _code =
+                            CALCULATE (
+                                [Band Code (Item)],
+                                REMOVEFILTERS ( FCT_SALES[SALE_DT], FCT_SALES[TRANSACTION_ID], FCT_SALES[LINE_NUM] ),
+                                ALLSELECTED ( DIM_ITEM[ITEM_DESC] ),
+                                ALLSELECTED ( DIM_LOCN[LOCN_NM] )
+                            )
+                        RETURN
+                            SWITCH ( _code, 1, "Band A", 2, "Band B", 3, "Band C", 4, "Band D" )
+                    )
+                )
+        )
+
+    MEASURE _Measures[Detail Line In Scope] =
+        IF (
+            ISEMPTY ( FCT_SALES ),
+            BLANK (),
+            VAR _sel = [Sel Q Idx]
+            VAR _hasPeriod =
+                ISFILTERED ( DIM_DAY[Year Quarter] ) || ISFILTERED ( DIM_DAY[Quarter Index] ) || NOT ISBLANK ( _sel )
+            VAR _inPeriod =
+                IF (
+                    NOT _hasPeriod,
+                    0,
+                    IF (
+                        ISFILTERED ( DIM_DAY[Year Quarter] ) || ISFILTERED ( DIM_DAY[Quarter Index] ),
+                        1,
+                        IF ( CALCULATE ( COUNTROWS ( FCT_SALES ), DIM_DAY[Quarter Index] = _sel ) > 0, 1, 0 )
+                    )
+                )
+            RETURN
+                IF (
+                    _inPeriod = 1,
+                    IF (
+                        HASONEVALUE ( Band[Band] ),
+                        VAR _code =
+                            CALCULATE (
+                                [Band Code (Item)],
+                                REMOVEFILTERS ( FCT_SALES[SALE_DT], FCT_SALES[TRANSACTION_ID], FCT_SALES[LINE_NUM] ),
+                                ALLSELECTED ( DIM_ITEM[ITEM_DESC] ),
+                                ALLSELECTED ( DIM_LOCN[LOCN_NM] )
+                            )
+                        RETURN
+                            IF ( _code = SWITCH ( SELECTEDVALUE ( Band[Band] ), "A", 1, "B", 2, "C", 3, 4 ), 1 ),
+                        1
+                    )
+                )
+        )
+
+EVALUATE
+ROW ( "Defined", 1 )

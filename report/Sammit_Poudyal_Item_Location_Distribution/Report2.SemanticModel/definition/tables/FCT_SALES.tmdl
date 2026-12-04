@@ -25,10 +25,10 @@ table FCT_SALES
 	column LINE_NUM
 		dataType: double
 		lineageTag: 94c4fc14-59eb-4ad0-a155-1a6b6ead7547
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: LINE_NUM
 
-		annotation SummarizationSetBy = Automatic
+		annotation SummarizationSetBy = User
 
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
 

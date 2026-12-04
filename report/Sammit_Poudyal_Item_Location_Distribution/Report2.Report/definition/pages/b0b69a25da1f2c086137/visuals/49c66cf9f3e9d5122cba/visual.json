@@ -3,10 +3,10 @@
   "name": "49c66cf9f3e9d5122cba",
   "position": {
     "x": 41,
-    "y": 695,
+    "y": 690,
     "z": 23000,
-    "height": 335,
-    "width": 1838,
+    "height": 336,
+    "width": 1824,
     "tabOrder": 20000
   },
   "visual": {
@@ -17,83 +17,83 @@
           "projections": [
             {
               "field": {
-                "HierarchyLevel": {
+                "Column": {
                   "Expression": {
-                    "Hierarchy": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "DIM_ITEM"
-                        }
-                      },
-                      "Hierarchy": "Product"
+                    "SourceRef": {
+                      "Entity": "DIM_ITEM"
                     }
                   },
-                  "Level": "DEPARTMENT_NM"
+                  "Property": "DEPARTMENT_NM"
                 }
               },
-              "queryRef": "DIM_ITEM.Product.DEPARTMENT_NM",
-              "nativeQueryRef": "Product DEPARTMENT_NM",
-              "active": true
+              "queryRef": "DIM_ITEM.DEPARTMENT_NM",
+              "nativeQueryRef": "Department",
+              "active": true,
+              "displayName": "Department"
             },
             {
               "field": {
-                "HierarchyLevel": {
+                "Column": {
                   "Expression": {
-                    "Hierarchy": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "DIM_ITEM"
-                        }
-                      },
-                      "Hierarchy": "Product"
+                    "SourceRef": {
+                      "Entity": "DIM_ITEM"
                     }
                   },
-                  "Level": "CATEGORY_NM"
+                  "Property": "CATEGORY_NM"
                 }
               },
-              "queryRef": "DIM_ITEM.Product.CATEGORY_NM",
-              "nativeQueryRef": "Product CATEGORY_NM",
-              "active": false
+              "queryRef": "DIM_ITEM.CATEGORY_NM",
+              "nativeQueryRef": "Class",
+              "active": false,
+              "displayName": "Class"
             },
             {
               "field": {
-                "HierarchyLevel": {
+                "Column": {
                   "Expression": {
-                    "Hierarchy": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "DIM_ITEM"
-                        }
-                      },
-                      "Hierarchy": "Product"
+                    "SourceRef": {
+                      "Entity": "DIM_ITEM"
                     }
                   },
-                  "Level": "SUBCATEGORY_NM"
+                  "Property": "SUBCATEGORY_NM"
                 }
               },
-              "queryRef": "DIM_ITEM.Product.SUBCATEGORY_NM",
-              "nativeQueryRef": "Product SUBCATEGORY_NM",
-              "active": false
+              "queryRef": "DIM_ITEM.SUBCATEGORY_NM",
+              "nativeQueryRef": "Subclass",
+              "active": false,
+              "displayName": "Subclass"
             },
             {
               "field": {
-                "HierarchyLevel": {
+                "Column": {
                   "Expression": {
-                    "Hierarchy": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "DIM_ITEM"
-                        }
-                      },
-                      "Hierarchy": "Product"
+                    "SourceRef": {
+                      "Entity": "DIM_ITEM"
                     }
                   },
-                  "Level": "ITEM_NM"
+                  "Property": "ITEM_NM"
                 }
               },
-              "queryRef": "DIM_ITEM.Product.ITEM_NM",
-              "nativeQueryRef": "Product ITEM_NM",
+              "queryRef": "DIM_ITEM.ITEM_NM",
+              "nativeQueryRef": "ITEM_NM",
               "active": false
+            }
+          ],
+          "fieldParameters": [
+            {
+              "parameterExpr": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Dimension"
+                    }
+                  },
+                  "Property": "Dimension"
+                }
+              },
+              "index": 0,
+              "length": 1,
+              "sortDirection": "Descending"
             }
           ]
         },
@@ -191,58 +191,25 @@
             }
           ]
         }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "DIM_ITEM"
+                  }
+                },
+                "Property": "DEPARTMENT_NM"
+              }
+            },
+            "direction": "Descending"
+          }
+        ]
       }
     },
-    "expansionStates": [
-      {
-        "roles": [
-          "Rows"
-        ],
-        "levels": [
-          {
-            "queryRefs": [
-              "DIM_ITEM.Product.DEPARTMENT_NM"
-            ],
-            "isCollapsed": true,
-            "identityKeys": [
-              {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "DIM_ITEM"
-                    }
-                  },
-                  "Property": "DEPARTMENT_NM"
-                }
-              }
-            ],
-            "isPinned": true
-          },
-          {
-            "queryRefs": [
-              "DIM_ITEM.Product.CATEGORY_NM"
-            ],
-            "isCollapsed": true,
-            "isPinned": true
-          },
-          {
-            "queryRefs": [
-              "DIM_ITEM.Product.SUBCATEGORY_NM"
-            ],
-            "isCollapsed": true,
-            "isPinned": true
-          },
-          {
-            "queryRefs": [
-              "DIM_ITEM.Product.ITEM_NM"
-            ],
-            "isCollapsed": true,
-            "isPinned": true
-          }
-        ],
-        "root": {}
-      }
-    ],
     "objects": {
       "columnHeaders": [
         {
@@ -414,6 +381,19 @@
             "columnSubtotals": {
               "expr": {
                 "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "columnTotal": [
+        {
+          "properties": {
+            "applyToHeaders": {
+              "expr": {
+                "Literal": {
                   "Value": "false"
                 }
               }
@@ -435,8 +415,13 @@
             },
             "text": {
               "expr": {
-                "Literal": {
-                  "Value": "'Matrix - Hierarchy'"
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Table Title"
                 }
               }
             },
@@ -461,8 +446,6 @@
           }
         }
       ]
-    },
-    "drillFilterOtherVisuals": true
-  },
-  "isHidden": true
+    }
+  }
 }

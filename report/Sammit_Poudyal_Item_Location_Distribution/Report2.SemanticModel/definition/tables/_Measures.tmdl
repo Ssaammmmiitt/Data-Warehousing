@@ -204,7 +204,7 @@ table _Measures
 		lineageTag: f0f4de06-398f-4467-97e2-89e78ab64abb
 
 	measure 'Detail Rows' = CALCULATE ( [Band Value], 'Band Metric'[Metric] = "Lines" )
-		formatString: #,0
+		formatString: #,0.000
 		lineageTag: 4bf5fdde-e252-4d34-baf8-1e702f44d91b
 
 	measure 'Band Code (Item)' = CALCULATE ( [Band Value], 'Band Metric'[Metric] = "Label" )
@@ -423,6 +423,105 @@ table _Measures
 			VAR _d = [Band Move Direction]
 			RETURN SWITCH ( _d, 1, "#E3F2E5", -1, "#FBE4E4", "#FFFFFF" )
 		lineageTag: f5128d60-019a-4bb7-bae3-68b81e144d20
+
+	measure 'Page 3 Title' = "Item Sales Detail"
+		lineageTag: afc85772-6fa1-46bf-8cea-d595eede58d7
+
+	measure 'Item Band (Detail)' = ```
+			
+			        IF (
+			            ISEMPTY ( FCT_SALES ),
+			            BLANK (),
+			            VAR _sel = [Sel Q Idx]
+			            VAR _hasPeriod =
+			                ISFILTERED ( DIM_DAY[Year Quarter] ) || ISFILTERED ( DIM_DAY[Quarter Index] ) || NOT ISBLANK ( _sel )
+			            RETURN
+			                IF (
+			                    NOT _hasPeriod,
+			                    BLANK (),
+			                    IF (
+			                        HASONEVALUE ( Band[Band] ),
+			                        SELECTEDVALUE ( Band[Band Label] ),
+			                        VAR _code =
+			                            CALCULATE (
+			                                [Band Code (Item)],
+			                                REMOVEFILTERS ( FCT_SALES[SALE_DT], FCT_SALES[TRANSACTION_ID], FCT_SALES[LINE_NUM] ),
+			                                ALLSELECTED ( DIM_ITEM[ITEM_DESC] ),
+			                                ALLSELECTED ( DIM_LOCN[LOCN_NM] )
+			                            )
+			                        RETURN
+			                            SWITCH ( _code, 1, "Band A", 2, "Band B", 3, "Band C", 4, "Band D" )
+			                    )
+			                )
+			        )
+			```
+		lineageTag: 19d1713b-ed5d-48e9-9f19-b6ff77b8aaa7
+
+	measure 'Detail Line In Scope' = ```
+			
+			        IF (
+			            ISEMPTY ( FCT_SALES ),
+			            BLANK (),
+			            VAR _sel = [Sel Q Idx]
+			            VAR _hasPeriod =
+			                ISFILTERED ( DIM_DAY[Year Quarter] ) || ISFILTERED ( DIM_DAY[Quarter Index] ) || NOT ISBLANK ( _sel )
+			            VAR _inPeriod =
+			                IF (
+			                    NOT _hasPeriod,
+			                    0,
+			                    IF (
+			                        ISFILTERED ( DIM_DAY[Year Quarter] ) || ISFILTERED ( DIM_DAY[Quarter Index] ),
+			                        1,
+			                        IF ( CALCULATE ( COUNTROWS ( FCT_SALES ), DIM_DAY[Quarter Index] = _sel ) > 0, 1, 0 )
+			                    )
+			                )
+			            RETURN
+			                IF (
+			                    _inPeriod = 1,
+			                    IF (
+			                        HASONEVALUE ( Band[Band] ),
+			                        VAR _code =
+			                            CALCULATE (
+			                                [Band Code (Item)],
+			                                REMOVEFILTERS ( FCT_SALES[SALE_DT], FCT_SALES[TRANSACTION_ID], FCT_SALES[LINE_NUM] ),
+			                                ALLSELECTED ( DIM_ITEM[ITEM_DESC] ),
+			                                ALLSELECTED ( DIM_LOCN[LOCN_NM] )
+			                            )
+			                        RETURN
+			                            IF ( _code = SWITCH ( SELECTEDVALUE ( Band[Band] ), "A", 1, "B", 2, "C", 3, 4 ), 1 ),
+			                        1
+			                    )
+			                )
+			        )
+			```
+		formatString: 0
+		lineageTag: ba686304-e3be-4fed-956f-f66a36dee256
+
+	measure 'Filter Summary' = ```
+			
+			        "Quarter: " & [Selected Period Label]
+			            & " | Band: "
+			            & IF ( HASONEVALUE ( Band[Band] ), SELECTEDVALUE ( Band[Band Label], "Multiple" ), "All" )
+			            & " | Department: "
+			            & IF ( ISFILTERED ( DIM_ITEM[DEPARTMENT_NM] ), CONCATENATEX ( VALUES ( DIM_ITEM[DEPARTMENT_NM] ), DIM_ITEM[DEPARTMENT_NM], ", " ), "All" )
+			            & " | Class: "
+			            & IF ( ISFILTERED ( DIM_ITEM[CATEGORY_NM] ), CONCATENATEX ( VALUES ( DIM_ITEM[CATEGORY_NM] ), DIM_ITEM[CATEGORY_NM], ", " ), "All" )
+			            & " | Subclass: "
+			            & IF ( ISFILTERED ( DIM_ITEM[SUBCATEGORY_NM] ), CONCATENATEX ( VALUES ( DIM_ITEM[SUBCATEGORY_NM] ), DIM_ITEM[SUBCATEGORY_NM], ", " ), "All" )
+			            & " | Size: "
+			            & IF ( ISFILTERED ( DIM_ITEM[SIZE_NM] ), CONCATENATEX ( VALUES ( DIM_ITEM[SIZE_NM] ), DIM_ITEM[SIZE_NM], ", " ), "All" )
+			            & " | Colour: "
+			            & IF ( ISFILTERED ( DIM_ITEM[COLOUR_NM] ), CONCATENATEX ( VALUES ( DIM_ITEM[COLOUR_NM] ), DIM_ITEM[COLOUR_NM], ", " ), "All" )
+			            & " | Region: "
+			            & IF ( ISFILTERED ( DIM_LOCN[DIVISION_NM] ), CONCATENATEX ( VALUES ( DIM_LOCN[DIVISION_NM] ), DIM_LOCN[DIVISION_NM], ", " ), "All" )
+			            & " | District: "
+			            & IF ( ISFILTERED ( DIM_LOCN[REGION_NM] ), CONCATENATEX ( VALUES ( DIM_LOCN[REGION_NM] ), DIM_LOCN[REGION_NM], ", " ), "All" )
+			            & " | Location: "
+			            & IF ( ISFILTERED ( DIM_LOCN[LOCN_NM] ), CONCATENATEX ( VALUES ( DIM_LOCN[LOCN_NM] ), DIM_LOCN[LOCN_NM], ", " ), "All" )
+			            & " | Location Type: "
+			            & IF ( ISFILTERED ( DIM_LOCN[LOCN_TYPE] ), CONCATENATEX ( VALUES ( DIM_LOCN[LOCN_TYPE] ), DIM_LOCN[LOCN_TYPE], ", " ), "All" )
+			```
+		lineageTag: 9c42749f-abd9-44ea-add8-d8c014042ef9
 
 	partition _Measures = m
 		mode: import
