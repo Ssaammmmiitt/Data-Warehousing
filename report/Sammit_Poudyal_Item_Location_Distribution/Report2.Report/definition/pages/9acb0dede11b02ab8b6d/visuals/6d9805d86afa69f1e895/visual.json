@@ -1083,34 +1083,6 @@
           }
         },
         "type": "Advanced"
-      },
-      {
-        "name": "0e0fb3661f53cc6769e4",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "FCT_SALES"
-              }
-            },
-            "Property": "SALE_DT"
-          }
-        },
-        "type": "Categorical"
-      },
-      {
-        "name": "1762a22994e6c024e75d",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "FCT_SALES"
-              }
-            },
-            "Property": "LINE_NUM"
-          }
-        },
-        "type": "Advanced"
       }
     ],
     "filterSortOrder": "Custom"

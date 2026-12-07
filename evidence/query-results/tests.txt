@@ -1,4 +1,4 @@
-tests/run_all.py · 2026-11-20 10:29:45Z
+tests/run_all.py · 2026-12-07 04:39:04Z
 
 PASS  dag_imports_without_errors: 1 DAGs parsed, 0 import errors
 PASS  dag_has_no_cycles: depth-first walk found no back edges
@@ -6,7 +6,7 @@ PASS  every_task_has_retries: all tasks retries >= 1
 PASS  sensor_and_mapped_ingest: wait_for_files and bronze.ingest_one mapped; sensor mode=reschedule timeout=600
 PASS  backfill_settings: max_active_runs=1, catchup=False, timetable=CronTriggerTimetable
 PASS  referenced_sql_files_exist: 44 referenced SQL files all exist
-PASS  every_sql_file_is_used: 90 SQL files, all used
+FAIL  every_sql_file_is_used: unused SQL files: ['bulk/00_clone_and_empty.sql', 'bulk/10_bronze_copy.sql', 'bulk/20_silver.sql', 'bulk/25_dim_day.sql', 'bulk/30_gold_dims_scd2.sql', 'bulk/40_gold_facts.sql', 'bulk/50_recon_and_high_water.sql', 'bulk/V00_verify_clone.sql', 'bulk/V10_verify_bronze.sql', 'bulk/V20_verify_silver.sql', 'bulk/V30_verify_dims_facts.sql']
 PASS  one_load_file_per_table: every table DDL has a matching load/<layer>/<table>.sql
 PASS  batch_scripts_registry_matches_dag: 39 tasks registered, RUN_SEQ consistent with the graph
 PASS  no_hardcoding_in_submission_dags: 0 hits in ['retail_medallion_daily.py', 'runner.py']
@@ -16,4 +16,4 @@ PASS  five_consecutive_days_cover_every_defect: any 5 consecutive days contain b
 PASS  planted_defects_land_on_their_day: defects per day OK (11-10:b0, 11-11:b1, 11-12:b2, 11-13:b3, 11-14:b4); SCD2 move 11-13; SCD1 change 11-14
 PASS  files_meet_g2_contracts: 20 files match SOURCE_CONTRACTS
 
-15 passed, 0 failed
+14 passed, 1 failed

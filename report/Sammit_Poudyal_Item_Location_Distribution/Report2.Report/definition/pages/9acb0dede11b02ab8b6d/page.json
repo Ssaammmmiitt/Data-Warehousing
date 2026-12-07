@@ -95,6 +95,45 @@
           }
         },
         "type": "Categorical",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "b",
+              "Entity": "Band",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "In": {
+                  "Expressions": [
+                    {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Source": "b"
+                          }
+                        },
+                        "Property": "Band Label"
+                      }
+                    }
+                  ],
+                  "Values": [
+                    [
+                      {
+                        "Literal": {
+                          "Value": "'Band B'"
+                        }
+                      }
+                    ]
+                  ]
+                }
+              }
+            }
+          ]
+        },
         "howCreated": "Drillthrough"
       },
       {
@@ -110,45 +149,6 @@
           }
         },
         "type": "Categorical",
-        "filter": {
-          "Version": 2,
-          "From": [
-            {
-              "Name": "d",
-              "Entity": "DIM_ITEM",
-              "Type": 0
-            }
-          ],
-          "Where": [
-            {
-              "Condition": {
-                "In": {
-                  "Expressions": [
-                    {
-                      "Column": {
-                        "Expression": {
-                          "SourceRef": {
-                            "Source": "d"
-                          }
-                        },
-                        "Property": "ITEM_ID"
-                      }
-                    }
-                  ],
-                  "Values": [
-                    [
-                      {
-                        "Literal": {
-                          "Value": "'100029'"
-                        }
-                      }
-                    ]
-                  ]
-                }
-              }
-            }
-          ]
-        },
         "howCreated": "Drillthrough"
       },
       {
@@ -179,21 +179,6 @@
           }
         },
         "type": "Categorical",
-        "howCreated": "Drillthrough"
-      },
-      {
-        "name": "149bebeaa9780e389737",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "DIM_ITEM"
-              }
-            },
-            "Property": "SUBCATEGORY_NM"
-          }
-        },
-        "type": "Categorical",
         "filter": {
           "Version": 2,
           "From": [
@@ -215,7 +200,7 @@
                             "Source": "d"
                           }
                         },
-                        "Property": "SUBCATEGORY_NM"
+                        "Property": "CATEGORY_NM"
                       }
                     }
                   ],
@@ -223,7 +208,7 @@
                     [
                       {
                         "Literal": {
-                          "Value": "'Eggs'"
+                          "Value": "'Produce'"
                         }
                       }
                     ]
@@ -233,6 +218,21 @@
             }
           ]
         },
+        "howCreated": "Drillthrough"
+      },
+      {
+        "name": "149bebeaa9780e389737",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "DIM_ITEM"
+              }
+            },
+            "Property": "SUBCATEGORY_NM"
+          }
+        },
+        "type": "Categorical",
         "howCreated": "Drillthrough"
       },
       {
@@ -349,8 +349,6 @@
       {
         "name": "04c90638d54be87fdc9e",
         "boundFilter": "2db20f036b87825aeefd",
-        "asAggregation": false,
-        "qnaSingleSelectRequired": false,
         "fieldExpr": {
           "Column": {
             "Expression": {
@@ -365,8 +363,6 @@
       {
         "name": "d159f511b1633fd3bf8c",
         "boundFilter": "938598d1412c4aea1c8a",
-        "asAggregation": false,
-        "qnaSingleSelectRequired": false,
         "fieldExpr": {
           "Column": {
             "Expression": {
@@ -381,8 +377,6 @@
       {
         "name": "8c5aa1173f12bed1b002",
         "boundFilter": "134d5b8bd7788de1f56b",
-        "asAggregation": false,
-        "qnaSingleSelectRequired": false,
         "fieldExpr": {
           "Column": {
             "Expression": {
@@ -397,8 +391,6 @@
       {
         "name": "7a36a714b74ac8896e33",
         "boundFilter": "7d4cbf2a57d8ff23c36f",
-        "asAggregation": false,
-        "qnaSingleSelectRequired": false,
         "fieldExpr": {
           "Column": {
             "Expression": {
@@ -413,8 +405,6 @@
       {
         "name": "207a64f4d0d56f776585",
         "boundFilter": "149bebeaa9780e389737",
-        "asAggregation": false,
-        "qnaSingleSelectRequired": false,
         "fieldExpr": {
           "Column": {
             "Expression": {
@@ -429,8 +419,6 @@
       {
         "name": "edc03c58f4662da8cb81",
         "boundFilter": "3b152bcbe453023ebfe2",
-        "asAggregation": false,
-        "qnaSingleSelectRequired": false,
         "fieldExpr": {
           "Column": {
             "Expression": {
@@ -445,8 +433,6 @@
       {
         "name": "6d79438cca6bb3bc191f",
         "boundFilter": "1f3dc112ff9703dfa58d",
-        "asAggregation": false,
-        "qnaSingleSelectRequired": false,
         "fieldExpr": {
           "Column": {
             "Expression": {
@@ -461,8 +447,6 @@
       {
         "name": "d1bf600d59d9ee49b53a",
         "boundFilter": "95effe1e4296b3cb9540",
-        "asAggregation": false,
-        "qnaSingleSelectRequired": false,
         "fieldExpr": {
           "Column": {
             "Expression": {
@@ -477,8 +461,6 @@
       {
         "name": "ec65271c28d10f8aa46f",
         "boundFilter": "b6c3eb4c0b1c1742acec",
-        "asAggregation": false,
-        "qnaSingleSelectRequired": false,
         "fieldExpr": {
           "Column": {
             "Expression": {
@@ -493,8 +475,6 @@
       {
         "name": "51d2964fb2b5bb2d7faf",
         "boundFilter": "52dd3295768016fefffb",
-        "asAggregation": false,
-        "qnaSingleSelectRequired": false,
         "fieldExpr": {
           "Column": {
             "Expression": {
@@ -509,8 +489,6 @@
       {
         "name": "fb4f9a7aa6d8c072eb43",
         "boundFilter": "81607280a13635c6d0f0",
-        "asAggregation": false,
-        "qnaSingleSelectRequired": false,
         "fieldExpr": {
           "Column": {
             "Expression": {
@@ -525,8 +503,6 @@
       {
         "name": "28a78e194a29840e4877",
         "boundFilter": "075ef2bfd12df09465e6",
-        "asAggregation": false,
-        "qnaSingleSelectRequired": false,
         "fieldExpr": {
           "Column": {
             "Expression": {

@@ -21746,39 +21746,6 @@ cultureInfo en-US
 			    }
 			  },
 			  "Relationships": {
-			    "fct_inventory_effective_end_dt_date_hierarchy_has_fct_inventory_effective_end_dt_quarter": {
-			      "Binding": {
-			        "ConceptualEntity": "FCT_INVENTORY"
-			      },
-			      "State": "Generated",
-			      "Roles": {
-			        "fct_inventory.effective_end_dt.date_hierarchy": {
-			          "Target": {
-			            "Entity": "fct_inventory.effective_end_dt.date_hierarchy"
-			          }
-			        },
-			        "fct_inventory.effective_end_dt.quarter": {
-			          "Target": {
-			            "Entity": "fct_inventory.effective_end_dt.quarter"
-			          }
-			        }
-			      },
-			      "Phrasings": [
-			        {
-			          "Attribute": {
-			            "Subject": {
-			              "Role": "fct_inventory.effective_end_dt.date_hierarchy"
-			            },
-			            "Object": {
-			              "Role": "fct_inventory.effective_end_dt.quarter"
-			            }
-			          },
-			          "State": "Generated",
-			          "Weight": 0.99,
-			          "ID": "effective_end_dt_date_hierarchies_have_effective_end_dt_quarters"
-			        }
-			      ]
-			    },
 			    "fct_inventory_effective_end_dt_date_hierarchy_has_fct_inventory_effective_end_dt_year": {
 			      "Binding": {
 			        "ConceptualEntity": "FCT_INVENTORY"
@@ -24308,6 +24275,39 @@ cultureInfo en-US
 			          "State": "Generated",
 			          "Weight": 0.99,
 			          "ID": "slicer_periods_have_moved_title"
+			        }
+			      ]
+			    },
+			    "fct_sale_has_entity__measure_moved_title": {
+			      "Binding": {
+			        "ConceptualEntity": "FCT_SALES"
+			      },
+			      "State": "Generated",
+			      "Roles": {
+			        "fct_sale": {
+			          "Target": {
+			            "Entity": "fct_sale"
+			          }
+			        },
+			        "entity__measure.moved_title": {
+			          "Target": {
+			            "Entity": "entity__measure.moved_title"
+			          }
+			        }
+			      },
+			      "Phrasings": [
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "fct_sale"
+			            },
+			            "Object": {
+			              "Role": "entity__measure.moved_title"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "fct_sales_have_moved_title"
 			        }
 			      ]
 			    },
@@ -29052,6 +29052,39 @@ cultureInfo en-US
 			          "State": "Generated",
 			          "Weight": 0.9,
 			          "ID": "dim_customers_are_seen_on_last_seen_dts"
+			        }
+			      ]
+			    },
+			    "fct_inventory_effective_end_dt_date_hierarchy_has_fct_inventory_effective_end_dt_quarter": {
+			      "Binding": {
+			        "ConceptualEntity": "FCT_INVENTORY"
+			      },
+			      "State": "Generated",
+			      "Roles": {
+			        "fct_inventory.effective_end_dt.date_hierarchy": {
+			          "Target": {
+			            "Entity": "fct_inventory.effective_end_dt.date_hierarchy"
+			          }
+			        },
+			        "fct_inventory.effective_end_dt.quarter": {
+			          "Target": {
+			            "Entity": "fct_inventory.effective_end_dt.quarter"
+			          }
+			        }
+			      },
+			      "Phrasings": [
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "fct_inventory.effective_end_dt.date_hierarchy"
+			            },
+			            "Object": {
+			              "Role": "fct_inventory.effective_end_dt.quarter"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "effective_end_dt_date_hierarchies_have_effective_end_dt_quarters"
 			        }
 			      ]
 			    },

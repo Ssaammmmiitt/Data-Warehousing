@@ -95,7 +95,7 @@
             "filters": {
               "byExpr": [
                 {
-                  "name": "72d5e63fc95844d85c52",
+                  "name": "7b06920456603375f01b",
                   "type": "Categorical",
                   "expression": {
                     "Column": {
@@ -163,7 +163,7 @@
             "filters": {
               "byExpr": [
                 {
-                  "name": "34d0d8e10653b434e0c7",
+                  "name": "fd03faf694dccb557c86",
                   "type": "Categorical",
                   "expression": {
                     "Column": {
@@ -278,7 +278,7 @@
             "filters": {
               "byExpr": [
                 {
-                  "name": "dc4814a253071c33b530",
+                  "name": "7e66596bf18bb6c95dd1",
                   "type": "Categorical",
                   "expression": {
                     "Column": {
@@ -405,7 +405,7 @@
             "filters": {
               "byExpr": [
                 {
-                  "name": "98a27368cf700d0de8e0",
+                  "name": "47d4dce56092d6eb45f5",
                   "type": "Categorical",
                   "expression": {
                     "Column": {
@@ -479,7 +479,7 @@
             "filters": {
               "byExpr": [
                 {
-                  "name": "996d85233aef99b7e7fd",
+                  "name": "d4220dfde8111a15c6d2",
                   "type": "Advanced",
                   "expression": {
                     "Column": {
@@ -600,7 +600,7 @@
             "filters": {
               "byExpr": [
                 {
-                  "name": "2dcac6a1bad1f6316e16",
+                  "name": "83bd2d05405826608d56",
                   "type": "Categorical",
                   "expression": {
                     "Column": {
@@ -664,7 +664,373 @@
               }
             }
           },
+          "49906d3bdbdc56d9dac9": {
+            "filters": {
+              "byExpr": [
+                {
+                  "name": "4e8161d01bfb69f460b5",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Band"
+                        }
+                      },
+                      "Property": "Band Label"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "b29729e3fa94deddefd2",
+                  "type": "Advanced",
+                  "expression": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "_Measures"
+                        }
+                      },
+                      "Property": "Band Items Value"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "13b7302592b6515e730f",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "DIM_ITEM"
+                        }
+                      },
+                      "Property": "DEPARTMENT_NM"
+                    }
+                  },
+                  "howCreated": 0
+                }
+              ]
+            },
+            "singleVisual": {
+              "visualType": "clusteredColumnChart",
+              "objects": {},
+              "activeProjections": {
+                "Category": [
+                  {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "DIM_ITEM"
+                        }
+                      },
+                      "Property": "DEPARTMENT_NM"
+                    }
+                  }
+                ]
+              },
+              "projections": {
+                "Category": [
+                  {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "DIM_ITEM"
+                        }
+                      },
+                      "Property": "DEPARTMENT_NM"
+                    }
+                  }
+                ],
+                "Series": [
+                  {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Band"
+                        }
+                      },
+                      "Property": "Band Label"
+                    }
+                  }
+                ],
+                "Y": [
+                  {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "_Measures"
+                        }
+                      },
+                      "Property": "Band Items Value"
+                    }
+                  }
+                ]
+              },
+              "parameters": {
+                "Category": [
+                  {
+                    "expr": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "Dimension"
+                          }
+                        },
+                        "Property": "Dimension"
+                      }
+                    },
+                    "index": 0,
+                    "length": 1
+                  }
+                ]
+              },
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "49c66cf9f3e9d5122cba": {
+            "filters": {
+              "byExpr": [
+                {
+                  "name": "aaec2e151840f777189d",
+                  "type": "Advanced",
+                  "expression": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "_Measures"
+                        }
+                      },
+                      "Property": "Cell A"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "15cbf452990301dd50ee",
+                  "type": "Advanced",
+                  "expression": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "_Measures"
+                        }
+                      },
+                      "Property": "Cell B"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "020a17da28f725ebb103",
+                  "type": "Advanced",
+                  "expression": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "_Measures"
+                        }
+                      },
+                      "Property": "Cell C"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "ec92edbd1d8be19b2553",
+                  "type": "Advanced",
+                  "expression": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "_Measures"
+                        }
+                      },
+                      "Property": "Cell D"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "08ec1f640c68f999f1e4",
+                  "type": "Advanced",
+                  "expression": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "_Measures"
+                        }
+                      },
+                      "Property": "Cell Total"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "733aae025f694b50c3f9",
+                  "type": "Advanced",
+                  "expression": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "_Measures"
+                        }
+                      },
+                      "Property": "Sales Mix % Band A"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "dc0ade2d73a8695fbe1a",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "DIM_ITEM"
+                        }
+                      },
+                      "Property": "DEPARTMENT_NM"
+                    }
+                  },
+                  "howCreated": 0
+                }
+              ]
+            },
+            "singleVisual": {
+              "visualType": "tableEx",
+              "objects": {},
+              "projections": {
+                "Values": [
+                  {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "DIM_ITEM"
+                        }
+                      },
+                      "Property": "DEPARTMENT_NM"
+                    }
+                  },
+                  {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "_Measures"
+                        }
+                      },
+                      "Property": "Cell A"
+                    }
+                  },
+                  {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "_Measures"
+                        }
+                      },
+                      "Property": "Cell B"
+                    }
+                  },
+                  {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "_Measures"
+                        }
+                      },
+                      "Property": "Cell C"
+                    }
+                  },
+                  {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "_Measures"
+                        }
+                      },
+                      "Property": "Cell D"
+                    }
+                  },
+                  {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "_Measures"
+                        }
+                      },
+                      "Property": "Cell Total"
+                    }
+                  },
+                  {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "_Measures"
+                        }
+                      },
+                      "Property": "Sales Mix % Band A"
+                    }
+                  }
+                ]
+              },
+              "parameters": {
+                "Values": [
+                  {
+                    "expr": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "Dimension"
+                          }
+                        },
+                        "Property": "Dimension"
+                      }
+                    },
+                    "index": 0,
+                    "length": 1
+                  }
+                ]
+              }
+            }
+          },
+          "6d98cc877b767927d54e": {
+            "filters": {
+              "byExpr": [
+                {
+                  "name": "f544a81c43173159d042",
+                  "type": "Advanced",
+                  "expression": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "_Measures"
+                        }
+                      },
+                      "Property": "Page 1 Title"
+                    }
+                  },
+                  "howCreated": 0
+                }
+              ]
+            },
+            "singleVisual": {
+              "visualType": "cardVisual",
+              "objects": {}
+            }
+          },
           "75bb052c87c3ca528a4a": {
+            "singleVisual": {
+              "visualType": "shape",
+              "objects": {}
+            }
+          },
+          "88683fa26512a207ceca": {
             "singleVisual": {
               "visualType": "shape",
               "objects": {}
@@ -680,7 +1046,7 @@
             "filters": {
               "byExpr": [
                 {
-                  "name": "6a31db56927fc09c2a9f",
+                  "name": "0c111fca7a4578ba616d",
                   "type": "Categorical",
                   "expression": {
                     "Column": {
@@ -818,11 +1184,219 @@
               ]
             }
           },
+          "ac596b05d17901434487": {
+            "singleVisual": {
+              "visualType": "actionButton",
+              "objects": {}
+            }
+          },
+          "b2007790917f094cbcc4": {
+            "filters": {
+              "byExpr": [
+                {
+                  "name": "47fae626c8e4f2e15ced",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Band"
+                        }
+                      },
+                      "Property": "Band Label"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "de1df8543c4aaf0db12f",
+                  "type": "Advanced",
+                  "expression": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "_Measures"
+                        }
+                      },
+                      "Property": "Discount Penetration By Band"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "e19e8d53722aedca9852",
+                  "type": "Advanced",
+                  "expression": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "_Measures"
+                        }
+                      },
+                      "Property": "Items By Band"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "32b9e4a61ff232a10af6",
+                  "type": "Advanced",
+                  "expression": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "_Measures"
+                        }
+                      },
+                      "Property": "Net Sales By Band"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "00ac2da47cb0c95e9ad3",
+                  "type": "Advanced",
+                  "expression": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "_Measures"
+                        }
+                      },
+                      "Property": "Sales Mix %"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "73a73206ba121d77ceaf",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "DIM_ITEM"
+                        }
+                      },
+                      "Property": "DEPARTMENT_NM"
+                    }
+                  },
+                  "howCreated": 0
+                }
+              ]
+            },
+            "singleVisual": {
+              "visualType": "barChart",
+              "objects": {},
+              "activeProjections": {
+                "Category": [
+                  {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "DIM_ITEM"
+                        }
+                      },
+                      "Property": "DEPARTMENT_NM"
+                    }
+                  }
+                ]
+              },
+              "projections": {
+                "Category": [
+                  {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "DIM_ITEM"
+                        }
+                      },
+                      "Property": "DEPARTMENT_NM"
+                    }
+                  }
+                ],
+                "Series": [
+                  {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Band"
+                        }
+                      },
+                      "Property": "Band Label"
+                    }
+                  }
+                ],
+                "Tooltips": [
+                  {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "_Measures"
+                        }
+                      },
+                      "Property": "Discount Penetration By Band"
+                    }
+                  },
+                  {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "_Measures"
+                        }
+                      },
+                      "Property": "Items By Band"
+                    }
+                  },
+                  {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "_Measures"
+                        }
+                      },
+                      "Property": "Net Sales By Band"
+                    }
+                  }
+                ],
+                "Y": [
+                  {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "_Measures"
+                        }
+                      },
+                      "Property": "Sales Mix %"
+                    }
+                  }
+                ]
+              },
+              "parameters": {
+                "Category": [
+                  {
+                    "expr": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "Dimension"
+                          }
+                        },
+                        "Property": "Dimension"
+                      }
+                    },
+                    "index": 0,
+                    "length": 1
+                  }
+                ]
+              }
+            }
+          },
           "b4af79b518ad5585ae2a": {
             "filters": {
               "byExpr": [
                 {
-                  "name": "aae580df5c101f145665",
+                  "name": "681a45c50d699f53902a",
                   "type": "Categorical",
                   "expression": {
                     "Column": {
@@ -904,375 +1478,32 @@
               "objects": {}
             }
           },
-          "88683fa26512a207ceca": {
-            "singleVisual": {
-              "visualType": "shape",
-              "objects": {}
-            }
-          },
-          "6d98cc877b767927d54e": {
-            "filters": {
-              "byExpr": [
-                {
-                  "name": "8aaab7856315b36eef7d",
-                  "type": "Advanced",
-                  "expression": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "_Measures"
-                        }
-                      },
-                      "Property": "Page 1 Title"
-                    }
-                  },
-                  "howCreated": 0
-                }
-              ]
-            },
-            "singleVisual": {
-              "visualType": "cardVisual",
-              "objects": {}
-            }
-          },
-          "49906d3bdbdc56d9dac9": {
-            "filters": {
-              "byExpr": [
-                {
-                  "name": "076f30635ce4cdb68243",
-                  "type": "Categorical",
-                  "expression": {
-                    "Column": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "Band"
-                        }
-                      },
-                      "Property": "Band Label"
-                    }
-                  },
-                  "howCreated": 0
-                },
-                {
-                  "name": "6b262b1b185054197961",
-                  "type": "Advanced",
-                  "expression": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "_Measures"
-                        }
-                      },
-                      "Property": "Band Items Value"
-                    }
-                  },
-                  "howCreated": 0
-                },
-                {
-                  "name": "c2276621f9fb31c35d43",
-                  "type": "Categorical",
-                  "expression": {
-                    "Column": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "DIM_ITEM"
-                        }
-                      },
-                      "Property": "DEPARTMENT_NM"
-                    }
-                  },
-                  "howCreated": 0
-                }
-              ]
-            },
-            "singleVisual": {
-              "visualType": "clusteredColumnChart",
-              "objects": {},
-              "activeProjections": {
-                "Category": [
-                  {
-                    "Column": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "DIM_ITEM"
-                        }
-                      },
-                      "Property": "DEPARTMENT_NM"
-                    }
-                  }
-                ]
-              },
-              "projections": {
-                "Category": [
-                  {
-                    "Column": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "DIM_ITEM"
-                        }
-                      },
-                      "Property": "DEPARTMENT_NM"
-                    }
-                  }
-                ],
-                "Series": [
-                  {
-                    "Column": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "Band"
-                        }
-                      },
-                      "Property": "Band Label"
-                    }
-                  }
-                ],
-                "Y": [
-                  {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "_Measures"
-                        }
-                      },
-                      "Property": "Band Items Value"
-                    }
-                  }
-                ]
-              },
-              "parameters": {
-                "Category": [
-                  {
-                    "expr": {
-                      "Column": {
-                        "Expression": {
-                          "SourceRef": {
-                            "Entity": "Dimension"
-                          }
-                        },
-                        "Property": "Dimension"
-                      }
-                    },
-                    "index": 0,
-                    "length": 1
-                  }
-                ]
-              }
-            }
-          },
-          "b2007790917f094cbcc4": {
-            "filters": {
-              "byExpr": [
-                {
-                  "name": "a117108da21b76201112",
-                  "type": "Advanced",
-                  "expression": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "_Measures"
-                        }
-                      },
-                      "Property": "Sales Mix %"
-                    }
-                  },
-                  "howCreated": 0
-                },
-                {
-                  "name": "7f9bab8b5695708ecdb1",
-                  "type": "Categorical",
-                  "expression": {
-                    "Column": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "Band"
-                        }
-                      },
-                      "Property": "Band Label"
-                    }
-                  },
-                  "howCreated": 0
-                },
-                {
-                  "name": "ba55064eb8f6ce3132e8",
-                  "type": "Advanced",
-                  "expression": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "_Measures"
-                        }
-                      },
-                      "Property": "Discount Penetration By Band"
-                    }
-                  },
-                  "howCreated": 0
-                },
-                {
-                  "name": "d0245ad7f989e7bec3f8",
-                  "type": "Advanced",
-                  "expression": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "_Measures"
-                        }
-                      },
-                      "Property": "Items By Band"
-                    }
-                  },
-                  "howCreated": 0
-                },
-                {
-                  "name": "5e27eb6b16e51c562dd2",
-                  "type": "Advanced",
-                  "expression": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "_Measures"
-                        }
-                      },
-                      "Property": "Net Sales By Band"
-                    }
-                  },
-                  "howCreated": 0
-                },
-                {
-                  "name": "b957de7cf1b560c054d4",
-                  "type": "Categorical",
-                  "expression": {
-                    "Column": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "DIM_ITEM"
-                        }
-                      },
-                      "Property": "DEPARTMENT_NM"
-                    }
-                  },
-                  "howCreated": 0
-                }
-              ]
-            },
-            "singleVisual": {
-              "visualType": "barChart",
-              "objects": {},
-              "activeProjections": {
-                "Category": [
-                  {
-                    "Column": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "DIM_ITEM"
-                        }
-                      },
-                      "Property": "DEPARTMENT_NM"
-                    }
-                  }
-                ]
-              },
-              "projections": {
-                "Category": [
-                  {
-                    "Column": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "DIM_ITEM"
-                        }
-                      },
-                      "Property": "DEPARTMENT_NM"
-                    }
-                  }
-                ],
-                "Y": [
-                  {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "_Measures"
-                        }
-                      },
-                      "Property": "Sales Mix %"
-                    }
-                  }
-                ],
-                "Series": [
-                  {
-                    "Column": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "Band"
-                        }
-                      },
-                      "Property": "Band Label"
-                    }
-                  }
-                ],
-                "Tooltips": [
-                  {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "_Measures"
-                        }
-                      },
-                      "Property": "Discount Penetration By Band"
-                    }
-                  },
-                  {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "_Measures"
-                        }
-                      },
-                      "Property": "Items By Band"
-                    }
-                  },
-                  {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "_Measures"
-                        }
-                      },
-                      "Property": "Net Sales By Band"
-                    }
-                  }
-                ]
-              },
-              "parameters": {
-                "Category": [
-                  {
-                    "expr": {
-                      "Column": {
-                        "Expression": {
-                          "SourceRef": {
-                            "Entity": "Dimension"
-                          }
-                        },
-                        "Property": "Dimension"
-                      }
-                    },
-                    "index": 0,
-                    "length": 1
-                  }
-                ]
-              }
-            }
-          },
           "f87f52180ff2bf40d434": {
             "singleVisual": {
               "visualType": "textbox",
               "objects": {}
             }
           },
-          "49c66cf9f3e9d5122cba": {
+          "2fdd367619ee9a8c3e35": {
             "filters": {
               "byExpr": [
                 {
-                  "name": "25ee5f08071e6c4cba59",
+                  "name": "927626fa33212012069a",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Band"
+                        }
+                      },
+                      "Property": "Band Label"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "ff7ca4641ebb8ea4c59c",
                   "type": "Advanced",
                   "expression": {
                     "Measure": {
@@ -1281,88 +1512,13 @@
                           "Entity": "_Measures"
                         }
                       },
-                      "Property": "Cell A"
+                      "Property": "Band Items Value"
                     }
                   },
                   "howCreated": 0
                 },
                 {
-                  "name": "c4a2afc2e739f054c635",
-                  "type": "Advanced",
-                  "expression": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "_Measures"
-                        }
-                      },
-                      "Property": "Cell B"
-                    }
-                  },
-                  "howCreated": 0
-                },
-                {
-                  "name": "31c88412cd38ba6f477e",
-                  "type": "Advanced",
-                  "expression": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "_Measures"
-                        }
-                      },
-                      "Property": "Cell C"
-                    }
-                  },
-                  "howCreated": 0
-                },
-                {
-                  "name": "646d38afcadb9f251167",
-                  "type": "Advanced",
-                  "expression": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "_Measures"
-                        }
-                      },
-                      "Property": "Cell D"
-                    }
-                  },
-                  "howCreated": 0
-                },
-                {
-                  "name": "3eb2e1b61d509e7f7e26",
-                  "type": "Advanced",
-                  "expression": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "_Measures"
-                        }
-                      },
-                      "Property": "Cell Total"
-                    }
-                  },
-                  "howCreated": 0
-                },
-                {
-                  "name": "680c0dd590de34748c48",
-                  "type": "Advanced",
-                  "expression": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "_Measures"
-                        }
-                      },
-                      "Property": "Sales Mix % Band A"
-                    }
-                  },
-                  "howCreated": 0
-                },
-                {
-                  "name": "e9d0d6d51e87322d21df",
+                  "name": "2ca8b5082aa49065cec7",
                   "type": "Categorical",
                   "expression": {
                     "HierarchyLevel": {
@@ -1382,7 +1538,7 @@
                   "howCreated": 0
                 },
                 {
-                  "name": "7f669c47f83b481c5c61",
+                  "name": "1971ce32002907888ebf",
                   "type": "Categorical",
                   "expression": {
                     "HierarchyLevel": {
@@ -1402,7 +1558,7 @@
                   "howCreated": 0
                 },
                 {
-                  "name": "76256f32413acede3cf7",
+                  "name": "20dea0ffc9b581253e4f",
                   "type": "Categorical",
                   "expression": {
                     "HierarchyLevel": {
@@ -1422,7 +1578,7 @@
                   "howCreated": 0
                 },
                 {
-                  "name": "2f84075730f651e45977",
+                  "name": "183f4617c031f6715d4b",
                   "type": "Categorical",
                   "expression": {
                     "HierarchyLevel": {
@@ -1444,10 +1600,10 @@
               ]
             },
             "singleVisual": {
-              "visualType": "pivotTable",
+              "visualType": "clusteredColumnChart",
               "objects": {},
               "activeProjections": {
-                "Rows": [
+                "Category": [
                   {
                     "HierarchyLevel": {
                       "Expression": {
@@ -1464,62 +1620,19 @@
                     }
                   }
                 ]
-              },
-              "expansionStates": [
-                {
-                  "roles": [
-                    "Rows"
-                  ],
-                  "levels": [
-                    {
-                      "queryRefs": [
-                        "DIM_ITEM.Product.DEPARTMENT_NM"
-                      ],
-                      "isCollapsed": true,
-                      "identityKeys": [
-                        {
-                          "Column": {
-                            "Expression": {
-                              "SourceRef": {
-                                "Entity": "DIM_ITEM"
-                              }
-                            },
-                            "Property": "DEPARTMENT_NM"
-                          }
-                        }
-                      ],
-                      "isPinned": true
-                    },
-                    {
-                      "queryRefs": [
-                        "DIM_ITEM.Product.CATEGORY_NM"
-                      ],
-                      "isCollapsed": true,
-                      "isPinned": true
-                    },
-                    {
-                      "queryRefs": [
-                        "DIM_ITEM.Product.SUBCATEGORY_NM"
-                      ],
-                      "isCollapsed": true,
-                      "isPinned": true
-                    },
-                    {
-                      "queryRefs": [
-                        "DIM_ITEM.Product.ITEM_NM"
-                      ],
-                      "isCollapsed": true,
-                      "isPinned": true
-                    }
-                  ],
-                  "root": {
-                    "identityValues": null
-                  }
-                }
-              ],
-              "display": {
-                "mode": "hidden"
               }
+            }
+          },
+          "e5b50c8468ba645340e2": {
+            "singleVisual": {
+              "visualType": "actionButton",
+              "objects": {}
+            }
+          },
+          "7d0ee0a56c3405cf05c1": {
+            "singleVisual": {
+              "visualType": "actionButton",
+              "objects": {}
             }
           }
         }

@@ -4,16 +4,16 @@
   "position": {
     "x": 41,
     "y": 690,
-    "z": 23000,
+    "z": 22000,
     "height": 336,
     "width": 1824,
-    "tabOrder": 20000
+    "tabOrder": 19000
   },
   "visual": {
-    "visualType": "pivotTable",
+    "visualType": "tableEx",
     "query": {
       "queryState": {
-        "Rows": {
+        "Values": {
           "projections": [
             {
               "field": {
@@ -28,77 +28,8 @@
               },
               "queryRef": "DIM_ITEM.DEPARTMENT_NM",
               "nativeQueryRef": "Department",
-              "active": true,
               "displayName": "Department"
             },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "DIM_ITEM"
-                    }
-                  },
-                  "Property": "CATEGORY_NM"
-                }
-              },
-              "queryRef": "DIM_ITEM.CATEGORY_NM",
-              "nativeQueryRef": "Class",
-              "active": false,
-              "displayName": "Class"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "DIM_ITEM"
-                    }
-                  },
-                  "Property": "SUBCATEGORY_NM"
-                }
-              },
-              "queryRef": "DIM_ITEM.SUBCATEGORY_NM",
-              "nativeQueryRef": "Subclass",
-              "active": false,
-              "displayName": "Subclass"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "DIM_ITEM"
-                    }
-                  },
-                  "Property": "ITEM_NM"
-                }
-              },
-              "queryRef": "DIM_ITEM.ITEM_NM",
-              "nativeQueryRef": "ITEM_NM",
-              "active": false
-            }
-          ],
-          "fieldParameters": [
-            {
-              "parameterExpr": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Dimension"
-                    }
-                  },
-                  "Property": "Dimension"
-                }
-              },
-              "index": 0,
-              "length": 1,
-              "sortDirection": "Descending"
-            }
-          ]
-        },
-        "Values": {
-          "projections": [
             {
               "field": {
                 "Measure": {
@@ -189,25 +120,24 @@
               "nativeQueryRef": "Sales Mix %",
               "displayName": "Sales Mix %"
             }
+          ],
+          "fieldParameters": [
+            {
+              "parameterExpr": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Dimension"
+                    }
+                  },
+                  "Property": "Dimension"
+                }
+              },
+              "index": 0,
+              "length": 1
+            }
           ]
         }
-      },
-      "sortDefinition": {
-        "sort": [
-          {
-            "field": {
-              "Column": {
-                "Expression": {
-                  "SourceRef": {
-                    "Entity": "DIM_ITEM"
-                  }
-                },
-                "Property": "DEPARTMENT_NM"
-              }
-            },
-            "direction": "Descending"
-          }
-        ]
       }
     },
     "objects": {
@@ -345,56 +275,6 @@
                       "Value": "'#E8F1F4'"
                     }
                   }
-                }
-              }
-            }
-          }
-        }
-      ],
-      "rowHeaders": [
-        {
-          "properties": {
-            "expandCollapseButtonsColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#242424'"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      ],
-      "subTotals": [
-        {
-          "properties": {
-            "rowSubtotals": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "columnSubtotals": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
-                }
-              }
-            }
-          }
-        }
-      ],
-      "columnTotal": [
-        {
-          "properties": {
-            "applyToHeaders": {
-              "expr": {
-                "Literal": {
-                  "Value": "false"
                 }
               }
             }

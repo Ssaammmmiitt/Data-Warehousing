@@ -273,7 +273,7 @@ table DIM_DAY
 		mode: import
 		source =
 				let
-				    Source = Snowflake.Databases("bgwifit-jd83290.snowflakecomputing.com","MEDALLION_WH",[Implementation="2.0"]),
+				    Source = Snowflake.Databases("kflgvnl-hwb40045.snowflakecomputing.com","MEDALLION_WH",[Implementation="2.0"]),
 				    MEDALLION_HIST_DB_Database = Source{[Name="MEDALLION_HIST_DB",Kind="Database"]}[Data],
 				    GOLD_Schema = MEDALLION_HIST_DB_Database{[Name="GOLD",Kind="Schema"]}[Data],
 				    DIM_DAY_Table = GOLD_Schema{[Name="DIM_DAY",Kind="Table"]}[Data]

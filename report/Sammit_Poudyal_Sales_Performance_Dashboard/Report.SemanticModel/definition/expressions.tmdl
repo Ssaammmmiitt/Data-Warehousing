@@ -1,6 +1,6 @@
 expression DIM_CATEGORY =
 		let
-		    Source = Snowflake.Databases("bgwifit-jd83290.snowflakecomputing.com","MEDALLION_WH",[Implementation="2.0"]),
+		    Source = Snowflake.Databases("kflgvnl-hwb40045.snowflakecomputing.com","MEDALLION_WH",[Implementation="2.0"]),
 		    MEDALLION_HIST_DB_Database = Source{[Name="MEDALLION_HIST_DB",Kind="Database"]}[Data],
 		    GOLD_Schema = MEDALLION_HIST_DB_Database{[Name="GOLD",Kind="Schema"]}[Data],
 		    DIM_CATEGORY_Table = GOLD_Schema{[Name="DIM_CATEGORY",Kind="Table"]}[Data]
@@ -14,7 +14,7 @@ expression DIM_CATEGORY =
 
 expression DIM_DIVISION =
 		let
-		    Source = Snowflake.Databases("bgwifit-jd83290.snowflakecomputing.com","MEDALLION_WH",[Implementation="2.0"]),
+		    Source = Snowflake.Databases("kflgvnl-hwb40045.snowflakecomputing.com","MEDALLION_WH",[Implementation="2.0"]),
 		    MEDALLION_HIST_DB_Database = Source{[Name="MEDALLION_HIST_DB",Kind="Database"]}[Data],
 		    GOLD_Schema = MEDALLION_HIST_DB_Database{[Name="GOLD",Kind="Schema"]}[Data],
 		    DIM_DIVISION_Table = GOLD_Schema{[Name="DIM_DIVISION",Kind="Table"]}[Data]
@@ -28,7 +28,7 @@ expression DIM_DIVISION =
 
 expression DIM_DEPARTMENT =
 		let
-		    Source = Snowflake.Databases("bgwifit-jd83290.snowflakecomputing.com","MEDALLION_WH",[Implementation="2.0"]),
+		    Source = Snowflake.Databases("kflgvnl-hwb40045.snowflakecomputing.com","MEDALLION_WH",[Implementation="2.0"]),
 		    MEDALLION_HIST_DB_Database = Source{[Name="MEDALLION_HIST_DB",Kind="Database"]}[Data],
 		    GOLD_Schema = MEDALLION_HIST_DB_Database{[Name="GOLD",Kind="Schema"]}[Data],
 		    DIM_DEPARTMENT_Table = GOLD_Schema{[Name="DIM_DEPARTMENT",Kind="Table"]}[Data]
@@ -42,7 +42,7 @@ expression DIM_DEPARTMENT =
 
 expression DIM_REGION =
 		let
-		    Source = Snowflake.Databases("bgwifit-jd83290.snowflakecomputing.com","MEDALLION_WH",[Implementation="2.0"]),
+		    Source = Snowflake.Databases("kflgvnl-hwb40045.snowflakecomputing.com","MEDALLION_WH",[Implementation="2.0"]),
 		    MEDALLION_HIST_DB_Database = Source{[Name="MEDALLION_HIST_DB",Kind="Database"]}[Data],
 		    GOLD_Schema = MEDALLION_HIST_DB_Database{[Name="GOLD",Kind="Schema"]}[Data],
 		    DIM_REGION_Table = GOLD_Schema{[Name="DIM_REGION",Kind="Table"]}[Data]
@@ -56,7 +56,7 @@ expression DIM_REGION =
 
 expression DIM_SUBCATEGORY =
 		let
-		    Source = Snowflake.Databases("bgwifit-jd83290.snowflakecomputing.com","MEDALLION_WH",[Implementation="2.0"]),
+		    Source = Snowflake.Databases("kflgvnl-hwb40045.snowflakecomputing.com","MEDALLION_WH",[Implementation="2.0"]),
 		    MEDALLION_HIST_DB_Database = Source{[Name="MEDALLION_HIST_DB",Kind="Database"]}[Data],
 		    GOLD_Schema = MEDALLION_HIST_DB_Database{[Name="GOLD",Kind="Schema"]}[Data],
 		    DIM_SUBCATEGORY_Table = GOLD_Schema{[Name="DIM_SUBCATEGORY",Kind="Table"]}[Data]
@@ -70,7 +70,7 @@ expression DIM_SUBCATEGORY =
 
 expression DIM_CITY =
 		let
-		    Source = Snowflake.Databases("bgwifit-jd83290.snowflakecomputing.com","MEDALLION_WH",[Implementation="2.0"]),
+		    Source = Snowflake.Databases("kflgvnl-hwb40045.snowflakecomputing.com","MEDALLION_WH",[Implementation="2.0"]),
 		    MEDALLION_HIST_DB_Database = Source{[Name="MEDALLION_HIST_DB",Kind="Database"]}[Data],
 		    GOLD_Schema = MEDALLION_HIST_DB_Database{[Name="GOLD",Kind="Schema"]}[Data],
 		    DIM_CITY_Table = GOLD_Schema{[Name="DIM_CITY",Kind="Table"]}[Data]
