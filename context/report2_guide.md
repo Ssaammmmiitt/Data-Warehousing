@@ -14,7 +14,7 @@
 | 3 | Quarterly Distribution Report (Count / %) | Page 2 (screenshots 3 and 4 are the same layout; the toggle shows **%** in the capture) |
 | — | Drill through – Item Sales Detail | Hidden page — **no screenshot**; build from the brief (§13) |
 
-**Related:** Report 1 [`report_guide.md`](report_guide.md) · HIST load [`history_bulk_guide.md`](history_bulk_guide.md) · inventory [`final_state.md`](final_state.md) §19.6.
+**Related:** Report 1 [`report_guide.md`](report_guide.md) · HIST load [`history_bulk_guide.md`](history_bulk_guide.md) · inventory [`final_state.md`](final_state.md) §19.6 · **validate** [`report2_validation_guide.md`](report2_validation_guide.md) → proofs [`evidence/REPORT2_VALIDATION.md`](../evidence/REPORT2_VALIDATION.md).
 
 > **Sample numbers in the wireframe will not match yours.** The wireframe shows 5 departments and ~850 items. Your HIST data has **6 departments** and **~199 items**, so band counts will be smaller. Match the **structure and behaviour**, not the digits.
 
@@ -1902,15 +1902,16 @@ Yes — **duplicate** the chart. Do not start from a blank visual if you can avo
    - Dimension chart (`Dimension` on axis) → **eye open** (visible)
    - Drill chart (`Product` on axis) → **eye closed** (hidden)
    - Dimension slicer (the Total/Department/Size tiles) → **eye open**
+   - “Dimension” **text box** (the label next to the tiles) → **eye open**
    - Table → **eye open**
 4. Click **empty canvas** (nothing selected).
 5. Bookmarks pane → **Add**.
 6. Double-click the new bookmark → rename `View – Dimension` → Enter.
 7. Click **⋯** next to that bookmark:
-   - **Data** → **Off** (unticked)
+   - **Data** → **Off** (unticked) — view buttons must not clear filters
    - **Display** → **On**
    - **Current page** → **On**
-   - If it says **Selected visuals**: change to **All visuals**, **or** keep Selected and Ctrl+click in Selection only the two clustered columns + the Dimension slicer, then **⋯ → Update**.
+   - Prefer **Selected visuals**: in Selection, Ctrl+click only the two clustered columns + Dimension slicer + Dimension text box → then **⋯ → Update**. (Keeps More filters panel / other eyes alone.)
 8. Click **⋯ → Update** once more so the eye state is stored.
 
 **Bookmark 2 — Drill path**
@@ -1918,12 +1919,15 @@ Yes — **duplicate** the chart. Do not start from a blank visual if you can avo
 9. In Selection, set eyes like this:
    - Dimension chart → **eye closed**
    - Drill chart → **eye open**
-   - Dimension slicer → **eye closed** (hide the tiles; drill ignores them)
+   - Dimension slicer → **eye closed**
+   - “Dimension” text box → **eye closed**
    - Table → **eye open** (still shows last Dimension grouping — fine)
 10. Empty canvas → Bookmarks → **Add** → rename `View – Hierarchy`.
-11. **⋯** → Data **Off**, Display **On**, Current page **On**, same Selected/All rule as step 7 → **Update**.
+11. **⋯** → Data **Off**, Display **On**, Current page **On**, **Selected visuals** = the **same** set as step 7 → **Update**.
 
-**Test the bookmarks (before buttons):** click `View – Dimension` in the pane, then `View – Hierarchy`. The left chart should swap; table stays; Dimension tiles show only in By Dimension.
+**Test the bookmarks (before buttons):** click `View – Dimension` in the pane, then `View – Hierarchy`. The left chart should swap; Dimension tiles + label show only in By Dimension.
+
+**Important — Reset vs Drill path:** `Reset – Page 1` used to be **Display Off**, so it only cleared filters and **left** the slicer/label hidden if you were on Drill path. That is wrong. After the two view bookmarks exist, **re-update Reset** so it also restores the By Dimension layout (§12.1 and the fix table in §9.6.6).
 
 ---
 
@@ -1963,7 +1967,21 @@ Yes — **duplicate** the chart. Do not start from a blank visual if you can avo
 | Fx title became static after duplicate | Click the **Dimension** chart (not the copy) → Title → set **fx** → `Clustered Title` again. |
 | Drill chart still has `Dimension` on axis | You edited the wrong chart. Remove `Dimension`, add `Product` on the copy. |
 | Table is still a Matrix with Class under rows | Convert to Table; columns = Dimension + measures only. |
+| After **Reset filters**, Dimension slicer / “Dimension” text stay hidden | You were on Drill path; Reset had **Display Off** so it did not unhide them. Fix: §9.6.6 *Re-update Reset* below (or click **By Dimension** once). |
 | Page 2 later | Delete the drill chart and the two view buttons on the Page 2 copy (§10.1). |
+
+**Re-update Reset – Page 1 (do this once after §9.6 bookmarks exist):**
+
+1. Ctrl+click **By Dimension** (or manually: show Dimension chart + slicer + “Dimension” text; hide drill chart).
+2. Set default filters (Year 2026, Quarter Q4, Dimension = Department, Count, other slicers All) as in §12.1.
+3. If you use More filters panel (§12.2), leave it **closed**.
+4. Empty canvas → Bookmarks → **⋯** on `Reset – Page 1`:
+   - **Data** → **On**
+   - **Display** → **On** (this is the change)
+   - **Current page** → **On**
+   - **All visuals** (so every slicer resets)
+5. **⋯ → Update**.
+6. Test: go to **Drill path** (slicer hidden) → change a filter → Ctrl+click **Reset filters**. You must get default filters **and** Dimension slicer + label + Dimension chart back.
 
 ---
 
@@ -2156,15 +2174,16 @@ The copied slicers already filter the copied chart and table. After the two new 
 
 ### 12.1 Reset filters (both pages)
 
-**What you are building:** one **Reset filters** button per page. Each button runs a bookmark that stores the default slicer and filter state (**Data**) and nothing else (Display off). Do Page 1 first, then Page 2.
+**What you are building:** one **Reset filters** button per page. Page 2 is **Data only** (Display off). Page 1, **after** you build the By Dimension / Drill path views (§9.6), must also restore the **By Dimension** layout (Display on) so Reset does not leave the Dimension slicer hidden.
 
-**Rules for both bookmarks (the usual causes of a Reset that does nothing or only half works):**
+**Rules (the usual causes of a Reset that does nothing or only half works):**
 
 | Rule | Why |
 |------|-----|
 | Click **empty canvas** before you press **Add**, so no visual is selected | A selected slicer turns the bookmark into *Selected visuals* with that one slicer, and Reset then clears only that slicer. |
-| **Data ✔, Display ✘, Current page ✔, All visuals** | Data = slicers and filters. Display ✘ keeps the filter panel (§12.2) out of the reset. All visuals = every slicer counts. |
-| Set the default state **first**, then Add (or **Update**) | The bookmark stores whatever the slicers show at that moment. |
+| **Page 2:** Data ✔, Display ✘, Current page ✔, All visuals | Data = slicers. Display off keeps optional panels alone. |
+| **Page 1 (with §9.6):** Data ✔, **Display ✔**, Current page ✔, All visuals | Data clears filters; Display brings back Dimension slicer + label + Dimension chart (hides drill chart). Update Reset while More filters panel is **closed** if you use §12.2. |
+| Set the default state **first**, then Add (or **Update**) | The bookmark stores whatever the page shows at that moment. |
 | **Ctrl+click** the button in Desktop | A plain click only selects it. |
 
 **The default state (the same on every reset):**
@@ -2176,21 +2195,23 @@ The copied slicers already filter the copied chart and table. After the two new 
 | Department, Subclass, Region, Location Type → **All** | Department, Region, Location Type → **All** |
 | Dimension → **Department** | (no Dimension slicer on this page) |
 | Count / % → **Count** | Count / % → **Count** |
-| View mode left alone (Reset does not flip By Dimension / Drill path) | – |
-| More filters panel slicers (Class, Size, Colour, District, Location) → **All**, if you built §12.2 | Filters pane (Class, Size, Colour, District, Location) → **All** |
+| **By Dimension** layout visible (Dimension chart + slicer + “Dimension” text; drill chart hidden) | – |
+| More filters panel slicers (Class, Size, Colour, District, Location) → **All**, panel **closed**, if you built §12.2 | Filters pane (Class, Size, Colour, District, Location) → **All** |
 
 To clear a slicer: open its dropdown and untick everything, or hover its header and click the **eraser**. To clear a Filters-pane filter: hover it in the **Filters** pane → **eraser**.
 
 **Page 1**
 
-1. Go to **Item Performance Distribution**. Set every item in the Page 1 column of the table above.
+1. Go to **Item Performance Distribution**. Set every item in the Page 1 column of the table above. If §9.6 exists: also show By Dimension layout (Dimension chart + slicer + “Dimension” text visible; drill chart hidden; More filters panel closed).
 2. Click **empty canvas** (nothing selected).
 3. **View → Bookmarks** → **Add**. **Double-click** the new bookmark → rename `Reset – Page 1` → Enter.
-4. **⋯** next to it. Check: **Data** ✔, **Display** ✘, **Current page** ✔, and **All visuals** (not *Selected visuals*).
+4. **⋯** next to it. Check: **Data** ✔, **Display** ✔ (needed once §9.6 hides the Dimension slicer on Drill path), **Current page** ✔, and **All visuals**.
 5. **Insert → Buttons → Blank** → R12: x `1760`, y `250`, W `120`, H `28`.
 6. Format button → **Style → Text** On → `Reset filters`, font 11, bold, colour `#0F4C5C`; **Fill** `#FFF8EC`; **Border** `#F2A33A`.
 7. Format button → **Action** On → **Type: Bookmark** → **Bookmark: Reset – Page 1**. (Optional **Tooltip** → `Clear all filters`.)
-8. **Test:** change Year, Department, Dimension and Count/%, then **Ctrl+click** `Reset filters`. Slicers return to defaults. View mode (By Dimension / Drill path) is unchanged.
+8. **Test:** open **Drill path** (slicer hidden), change Year/Department, then **Ctrl+click** `Reset filters`. Defaults return **and** Dimension slicer + label + Dimension chart are visible again.
+
+If you built Reset **before** §9.6 with Display off: open By Dimension + defaults → **⋯ → Display On → Update** on `Reset – Page 1` (see §9.6.6).
 
 **Page 2**
 
@@ -2204,7 +2225,8 @@ To clear a slicer: open its dropdown and untick everything, or hover its header 
 
 - **It resets only one slicer, or the ⋯ menu shows *Selected visuals*:** set the page to the default state, click empty canvas, then in Bookmarks click **⋯** on that bookmark → choose **All visuals** → **Update**.
 - **You change the default later:** set the new default on the page, then **⋯ → Update** on the bookmark.
-- **The More filters panel opens or closes on reset:** Display is ticked. Untick it and **Update**.
+- **The More filters panel opens or closes on reset:** Update `Reset – Page 1` while the panel is in the state you want as default (usually **closed**). Do **not** turn Display off on Page 1 after §9.6, or Drill path will leave the Dimension slicer hidden after Reset.
+- **Dimension slicer missing after Reset:** you were on Drill path and Reset still has Display off — turn Display **on** and Update while By Dimension is showing.
 
 **Why not the eraser icon only:** the brief asks for a **button** that clears user-applied filters.
 
@@ -2502,6 +2524,8 @@ Why the changes: the detail table has no `DIM_DAY` column, so a transaction-line
 
 ## 14. Step H — Verification and save
 
+**Full validation phase (recommended):** follow [`report2_validation_guide.md`](report2_validation_guide.md) and fill proofs in [`evidence/REPORT2_VALIDATION.md`](../evidence/REPORT2_VALIDATION.md). The tables below are a short smoke list; the validation guide covers dual-view, Reset+Display, Moved titles, and Snowflake A1–A5 in run order.
+
 | # | Test | Pass |
 |---|------|------|
 | 1 | Refresh; Net Sales total unchanged vs Snowsight (~40.59M for all periods when unfiltered via a scratch card) | OK |
@@ -2569,8 +2593,8 @@ Use this once after §12.5 and §13 are done. Tick in the Pass column.
 
 **Known correct behaviours (do not treat as bugs):**
 
-- Page 2 Count/% only changes the 100% stacked column labels and the Last 4 Quarters cells. Selected Quarter already shows Items **and** % Items. Moved table is text only.
-- Page 1 Matrix follows Dimension at the first level, then drills Class → Subclass → Item. The charts follow Dimension; the Matrix does not switch to a pure Size/Colour-only hierarchy.
+- Page 2 Count/% mainly changes the 100% stacked column and the Last 4 Quarters cells. Selected Quarter already shows Items **and** % Items. Moved table is text only.
+- Page 1: **By Dimension** = flat Table + Dimension clustered column; **Drill path** = `Product` clustered column (Dept → Class → Subclass → Item). Do not expect Size/Colour to expand into Class on the table.
 - Wireframe sample counts will not match HIST (~199 items, 6 departments).
 
 ### 14.3 Snowflake validation (data alignment)

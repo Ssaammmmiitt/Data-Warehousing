@@ -224,11 +224,6 @@
       "type": "NoFilter"
     },
     {
-      "source": "919b561c8360d687df65",
-      "target": "1bf1427db2ec64c090d2",
-      "type": "DataFilter"
-    },
-    {
       "source": "b08823cbdcc154e73194",
       "target": "919b561c8360d687df65",
       "type": "DataFilter"

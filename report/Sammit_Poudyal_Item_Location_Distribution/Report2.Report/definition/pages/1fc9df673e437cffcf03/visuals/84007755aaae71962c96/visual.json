@@ -96,13 +96,13 @@
         "sort": [
           {
             "field": {
-              "Measure": {
+              "Column": {
                 "Expression": {
                   "SourceRef": {
-                    "Entity": "_Measures"
+                    "Entity": "DIM_DAY"
                   }
                 },
-                "Property": "Cell B"
+                "Property": "Year Quarter"
               }
             },
             "direction": "Descending"

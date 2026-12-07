@@ -308,12 +308,6 @@
               }
             }
           },
-          "1bf1427db2ec64c090d2": {
-            "singleVisual": {
-              "visualType": "actionButton",
-              "objects": {}
-            }
-          },
           "28c0c6bc7af39aaf90b9": {
             "filters": {
               "byExpr": [

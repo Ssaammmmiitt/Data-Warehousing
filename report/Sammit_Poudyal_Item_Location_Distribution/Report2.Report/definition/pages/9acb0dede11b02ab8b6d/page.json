@@ -124,7 +124,7 @@
                     [
                       {
                         "Literal": {
-                          "Value": "'Band B'"
+                          "Value": "'Band A'"
                         }
                       }
                     ]
@@ -164,21 +164,6 @@
           }
         },
         "type": "Categorical",
-        "howCreated": "Drillthrough"
-      },
-      {
-        "name": "7d4cbf2a57d8ff23c36f",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "DIM_ITEM"
-              }
-            },
-            "Property": "CATEGORY_NM"
-          }
-        },
-        "type": "Categorical",
         "filter": {
           "Version": 2,
           "From": [
@@ -200,7 +185,7 @@
                             "Source": "d"
                           }
                         },
-                        "Property": "CATEGORY_NM"
+                        "Property": "DEPARTMENT_NM"
                       }
                     }
                   ],
@@ -208,7 +193,7 @@
                     [
                       {
                         "Literal": {
-                          "Value": "'Produce'"
+                          "Value": "'General Merchandise'"
                         }
                       }
                     ]
@@ -218,6 +203,21 @@
             }
           ]
         },
+        "howCreated": "Drillthrough"
+      },
+      {
+        "name": "7d4cbf2a57d8ff23c36f",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "DIM_ITEM"
+              }
+            },
+            "Property": "CATEGORY_NM"
+          }
+        },
+        "type": "Categorical",
         "howCreated": "Drillthrough"
       },
       {
