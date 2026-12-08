@@ -1,13 +1,18 @@
 # Report 2 — Validation phase (how to run it)
 
-**Fast path (recommended):** run the script, then review the generated file against Desktop.
+**Fast path (recommended):** SQL and DAX reconciliation plus the UAT record.
 
-```powershell
-docker compose run --rm airflow-cli python /opt/airflow/evidence/report2_validation.py            # latest quarter
-docker compose run --rm airflow-cli python /opt/airflow/evidence/report2_validation.py --sel 2026Q4
-```
+1. Run the SQL checks (S01–S18) and generate the record:
 
-It writes `evidence/query-results/report2_validation_2026Q4.md`: automatic verdicts, the exact number every visual should show (Last 4, Selected Quarter, Moved list, Page 1 by Department / Colour / Location Type, drill to Class, district vs chain, drill-through record count), 9 manual behaviour ticks, 6 screenshots and an approval block. The phases below explain each check in detail.
+   ```powershell
+   docker compose run --rm airflow-cli python /opt/airflow/evidence/report2_validation.py --sel 2026Q4
+   ```
+
+   This runs [`evidence/report2/validate_report2.sql`](../evidence/report2/validate_report2.sql) and writes [`evidence/report2/REPORT2_UAT.md`](../evidence/report2/REPORT2_UAT.md) with every Snowflake value filled in.
+2. In Desktop, open **DAX query view**, paste [`evidence/report2/validate_report2.dax`](../evidence/report2/validate_report2.dax) and run it. Screenshot each result tab (D01–D18, D08b) to `evidence/screenshots/report2/dax/`.
+3. In `REPORT2_UAT.md`, fill the *Power BI* columns from the DAX tabs, run the UAT script (§6) and the interaction tests (§7), then sign off.
+
+The phases below explain each check in detail.
 
 Use this after Page 1 dual-view (§9.6), Page 2, Reset, drill-through, and Next/Back are built.  
 **Proof file to fill:** [`evidence/REPORT2_VALIDATION.md`](../evidence/REPORT2_VALIDATION.md) (short; one row or one screenshot note per check).

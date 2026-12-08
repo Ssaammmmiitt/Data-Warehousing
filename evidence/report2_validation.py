@@ -1,88 +1,69 @@
-"""Report 2 validation — runs the Snowflake checks behind Report2.pbip and writes ONE Markdown file.
+"""Report 2 validation — runs evidence/report2/validate_report2.sql and writes the UAT / reconciliation record.
 
-Recomputes the report's ABC band rule in SQL (same rule as the DAX `Band Engine`: rank items by
-Net Sales per quarter, Band A = items before the running share crosses 80%, B = 95%, C = rest,
-D = Net Sales <= 0, counted by ITEM_ID) and prints the number each Power BI visual should show.
-Compare those numbers on screen, tick the Desktop column, approve.
+The SQL file holds every check (S01 … S18, paired with D01 … D18 in validate_report2.dax). This script runs it
+on one Snowflake session, then writes evidence/report2/REPORT2_UAT.md with the Snowflake values filled in and
+an empty Power BI column per check, to complete from the DAX query view screenshots.
 
-Run inside the Airflow container (uses the snowflake_medallion connection, read-only queries):
+Run inside the Airflow container (snowflake_medallion connection; GOLD is only read, work tables are TEMPORARY):
 
     docker compose run --rm airflow-cli python /opt/airflow/evidence/report2_validation.py
     docker compose run --rm airflow-cli python /opt/airflow/evidence/report2_validation.py --sel 2026Q4 --db MEDALLION_HIST_DB
-
-Output: evidence/query-results/report2_validation_<YYYY>Q<q>.md
 """
 from __future__ import annotations
 
+import re
 import sys
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from decimal import Decimal
 from pathlib import Path
 
-from run_queries import RESULTS_DIR, connect, query
+from run_queries import EVIDENCE_DIR, connect, query
 
-BANDS = ("A", "B", "C", "D")
+SQL_FILE = EVIDENCE_DIR / "report2" / "validate_report2.sql"
+OUT_FILE = EVIDENCE_DIR / "report2" / "REPORT2_UAT.md"
+SHOTS = "../screenshots/report2"
+BAND_NAME = {1: "A", 2: "B", 3: "C", 4: "D"}
 
 
 def arg(argv: list[str], name: str, default: str | None = None) -> str | None:
     return argv[argv.index(name) + 1] if name in argv else default
 
 
-def sq(value: str) -> str:
-    return str(value).replace("'", "''")
+def statements(sql: str):
+    """Yield (check id, title, statement) for each statement; id is None for setup statements."""
+    for chunk in re.split(r";\s*\n", sql):
+        marker = re.search(r"^--\s*@(S\d+)\s+(.*)$", chunk, re.M)
+        body = "\n".join(l for l in chunk.splitlines() if not l.strip().startswith("--")).strip()
+        if body:
+            yield (marker.group(1), marker.group(2).strip()) if marker else (None, None), body
 
 
-def qlabel(qidx: int) -> str:
-    year, q = divmod(qidx - 1, 4)
-    return f"{year} Q{q + 1}"
+def run(conn, db: str, year: int, qn: int) -> tuple[dict, dict]:
+    sql = SQL_FILE.read_text(encoding="utf-8")
+    sql = re.sub(r"(?m)^USE DATABASE \w+;", f"USE DATABASE {db};", sql)
+    sql = re.sub(r"(?m)^SET \(YR, QN\) = \(\d+, \d+\);", f"SET (YR, QN) = ({year}, {qn});", sql)
+    results: dict[str, tuple[str, list[str], list[tuple]]] = {}
+    for (key, title), body in statements(sql):
+        cols, rows = query(conn, body)
+        if key:
+            results[key] = (title, cols, rows)
+            print(f"  {key} {title}: {len(rows)} rows")
+    _, row = query(conn, "SELECT $TOP_REGION, $TOP_DEPT")
+    return results, {"region": row[0][0], "dept": row[0][1]}
 
 
-def base(db: str, line_filter: str = "TRUE") -> str:
-    """CTEs: line (fact + flattened hierarchies), item_q (Net Sales per item per quarter), band."""
-    g = f"{db}.GOLD"
-    return f"""
-WITH line AS (
-    SELECT d.YEAR_NUM * 4 + d.QUARTER_NUM AS QIDX,
-           i.ITEM_ID, i.ITEM_NM, i.SIZE_NM, i.COLOUR_NM,
-           sc.SUBCATEGORY_NM, c.CATEGORY_NM, dp.DEPARTMENT_NM,
-           l.LOCN_NM, l.LOCN_TYPE, r.REGION_NM, dv.DIVISION_NM,
-           f.NET_SALES_AMT AS NS, f.SOLD_QTY AS UNITS, f.DISCOUNT_AMT AS DISC
-    FROM {g}.FCT_SALES f
-    JOIN {g}.DIM_DAY d ON d.DAY_KY = f.DAY_KY
-    JOIN {g}.DIM_ITEM i ON i.ITEM_KY = f.ITEM_KY
-    LEFT JOIN {g}.DIM_SUBCATEGORY sc ON sc.SUBCATEGORY_KY = i.SUBCATEGORY_KY
-    LEFT JOIN {g}.DIM_CATEGORY c ON c.CATEGORY_KY = sc.CATEGORY_KY
-    LEFT JOIN {g}.DIM_DEPARTMENT dp ON dp.DEPARTMENT_KY = c.DEPARTMENT_KY
-    JOIN {g}.DIM_LOCN l ON l.LOCN_KY = f.LOCN_KY
-    LEFT JOIN {g}.DIM_CITY ci ON ci.CITY_KY = l.CITY_KY
-    LEFT JOIN {g}.DIM_REGION r ON r.REGION_KY = ci.REGION_KY
-    LEFT JOIN {g}.DIM_DIVISION dv ON dv.DIVISION_KY = r.DIVISION_KY
-    WHERE {line_filter}
-),
-item_q AS (
-    SELECT QIDX, ITEM_ID, SUM(NS) AS NS FROM line GROUP BY QIDX, ITEM_ID
-),
-tot AS (
-    SELECT QIDX, SUM(IFF(NS > 0, NS, 0)) AS TOT FROM item_q GROUP BY QIDX
-),
-band AS (
-    SELECT a.QIDX, a.ITEM_ID, a.NS,
-           CASE WHEN a.NS <= 0 THEN 'D'
-                WHEN COALESCE(SUM(b.NS), 0) < 0.80 * t.TOT THEN 'A'
-                WHEN COALESCE(SUM(b.NS), 0) < 0.95 * t.TOT THEN 'B'
-                ELSE 'C' END AS BAND
-    FROM item_q a
-    JOIN tot t ON t.QIDX = a.QIDX
-    LEFT JOIN item_q b ON b.QIDX = a.QIDX AND b.NS > a.NS AND b.NS > 0
-    GROUP BY a.QIDX, a.ITEM_ID, a.NS, t.TOT
-)
-"""
-
+# ---------------------------------------------------------------- formatting
 
 def fmt(col: str, v) -> str:
     if v is None:
-        return ""
-    if col.endswith("_PCT"):
+        return "–"
+    if isinstance(v, (datetime, date)):
+        return v.isoformat()[:10]
+    if col in ("YEAR", "QIDX") or col.endswith("_ID"):
+        return str(v)
+    if col == "START_SHARE":
+        return f"{float(v):.2f}%"
+    if col.endswith("PCT"):
         return f"{float(v):.1f}%"
     if isinstance(v, (int, Decimal, float)) and not isinstance(v, bool):
         d = Decimal(str(v))
@@ -90,293 +71,284 @@ def fmt(col: str, v) -> str:
     return str(v)
 
 
-def table(cols: list[str], rows: list[tuple], desktop: bool = False) -> str:
-    head = cols + (["DESKTOP", "MATCH"] if desktop else [])
-    out = ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
+def label(col: str) -> str:
+    return col.replace("_PCT", " %").replace("_", " ").capitalize().replace(" a ", " A ")
+
+
+def grid(cols: list[str], rows: list[tuple], extra: tuple[str, ...] = ("Power BI", "Match")) -> str:
+    """Multi-row result; extra empty columns for the reviewer."""
+    head = [label(c) if not re.fullmatch(r"[A-D]", c) else c for c in cols] + list(extra)
+    out = ["| " + " | ".join(head) + " |", "|" + "|".join("---:" if i else "---" for i in range(len(head))) + "|"]
     for r in rows:
-        cells = [fmt(c, v) for c, v in zip(cols, r)] + (["", ""] if desktop else [])
-        out.append("| " + " | ".join(cells) + " |")
+        out.append("| " + " | ".join([fmt(c, v) for c, v in zip(cols, r)] + [""] * len(extra)) + " |")
     if not rows:
-        out.append("| " + " | ".join(["_(0 rows)_"] + [""] * (len(head) - 1)) + " |")
+        out.append("| _no rows_ |" + " |" * (len(head) - 1))
     return "\n".join(out) + "\n"
 
 
-def one(conn, sql: str):
-    return query(conn, sql)[1][0][0]
+def pivot(cols: list[str], row: tuple, expect: dict[str, str] | None = None) -> str:
+    """One-row result shown as Check | Snowflake | Power BI | Match (plus Expected when given)."""
+    expect = expect or {}
+    has_exp = bool(expect)
+    head = "| Check | Snowflake (SQL) |" + (" Expected |" if has_exp else "") + " Power BI (DAX) | Match |"
+    out = [head, "|---|---:|" + ("---:|" if has_exp else "") + "---:|:---:|"]
+    for c, v in zip(cols, row):
+        out.append(f"| {label(c)} | {fmt(c, v)} |" + (f" {expect.get(c, '')} |" if has_exp else "") + "  |  |")
+    return "\n".join(out) + "\n"
 
 
-def band_counts(conn, db: str, sel: int, line_filter: str = "TRUE") -> dict[str, str]:
-    _, rows = query(conn, base(db, line_filter) + f"SELECT ITEM_ID, BAND FROM band WHERE QIDX = {sel}")
-    return {str(i): b for i, b in rows}
+def shot(key: str) -> str:
+    d = "D" + key[1:]
+    return f"DAX: **{d}** in `validate_report2.dax` · Screenshot: [{d}.png]({SHOTS}/dax/{d}.png)\n\n"
 
 
-def by_dimension(conn, db: str, sel: int, col: str, label: str, dim_where: str = "TRUE") -> tuple[list[str], list[tuple]]:
-    """Page 1 table: bands ranked page-level, then split by one dimension (plus a Total row)."""
-    def part(expr: str) -> str:
-        return f"""
-    SELECT {expr} AS DIM,
-           COUNT(DISTINCT IFF(b.BAND = 'A', l.ITEM_ID, NULL)) AS A,
-           COUNT(DISTINCT IFF(b.BAND = 'B', l.ITEM_ID, NULL)) AS B,
-           COUNT(DISTINCT IFF(b.BAND = 'C', l.ITEM_ID, NULL)) AS C,
-           COUNT(DISTINCT IFF(b.BAND = 'D', l.ITEM_ID, NULL)) AS D,
-           COUNT(DISTINCT l.ITEM_ID) AS TOTAL,
-           ROUND(100 * SUM(IFF(b.BAND = 'A', l.NS, 0)) / NULLIF(SUM(l.NS), 0), 1) AS SALES_MIX_A_PCT
-    FROM line l JOIN band b ON b.QIDX = l.QIDX AND b.ITEM_ID = l.ITEM_ID
-    WHERE l.QIDX = {sel} AND {dim_where}
-    GROUP BY 1"""
-    sql = base(db) + f"""
-SELECT DIM, A, B, C, D, TOTAL,
-       ROUND(100 * A / NULLIF(TOTAL, 0), 1) AS A_PCT, ROUND(100 * B / NULLIF(TOTAL, 0), 1) AS B_PCT,
-       ROUND(100 * C / NULLIF(TOTAL, 0), 1) AS C_PCT, ROUND(100 * D / NULLIF(TOTAL, 0), 1) AS D_PCT,
-       SALES_MIX_A_PCT
-FROM ({part(col)} UNION ALL {part("'Total'")})
-ORDER BY IFF(DIM = 'Total', 1, 0), DIM"""
-    cols, rows = query(conn, sql)
-    cols[0] = label
-    return cols, rows
+def verdict(ok: bool | None) -> str:
+    return "–" if ok is None else ("PASS" if ok else "**FAIL**")
 
 
-def build(conn, db: str, sel_arg: str | None) -> tuple[str, str, list[tuple]]:
-    g = f"{db}.GOLD"
-    first_q, last_q = query(conn, base(db) + "SELECT MIN(QIDX), MAX(QIDX) FROM line")[1][0]
-    if sel_arg:
-        y, q = sel_arg.upper().split("Q")
-        sel = int(y) * 4 + int(q)
-    else:
-        sel = int(last_q)
-    first_q = int(first_q)
-    sel_lbl = qlabel(sel)
-    checks: list[tuple] = []
+# ---------------------------------------------------------------- document
 
-    # 1. Model health
-    health = [
-        ("Fact rows", one(conn, f"SELECT COUNT(*) FROM {g}.FCT_SALES")),
-        ("Net Sales, all periods", one(conn, f"SELECT ROUND(SUM(NET_SALES_AMT), 2) FROM {g}.FCT_SALES")),
-        ("Units, all periods", one(conn, f"SELECT ROUND(SUM(SOLD_QTY), 0) FROM {g}.FCT_SALES")),
-        ("First / last sale date", f"{one(conn, f'SELECT MIN(SALE_DT) FROM {g}.FCT_SALES')} / "
-                                   f"{one(conn, f'SELECT MAX(SALE_DT) FROM {g}.FCT_SALES')}"),
-        ("Distinct ITEM_ID", one(conn, f"SELECT COUNT(DISTINCT ITEM_ID) FROM {g}.DIM_ITEM")),
-        ("ITEM_ID with >1 SCD2 version", one(conn, f"SELECT COUNT(*) FROM (SELECT ITEM_ID FROM {g}.DIM_ITEM GROUP BY 1 HAVING COUNT(*) > 1)")),
+def build(res: dict, var: dict, db: str, sel_lbl: str) -> tuple[str, list[tuple]]:
+    def r(key):
+        return res[key][1], res[key][2]
+
+    region, dept = var["region"], var["dept"]
+    c01, (t01,) = r("S01")
+    tot = dict(zip(c01, t01))
+    c02, (t02,) = r("S02")
+    dq = dict(zip(c02, t02))
+    c03, (t03,) = r("S03")
+    per = dict(zip(c03, t03))
+    c05, years = r("S05")
+    c06, last4 = r("S06")
+    c07, selq = r("S07")
+    selb = {row[0]: dict(zip(c07, row)) for row in selq}
+    c08, depts = r("S08")
+    c13, seg = r("S13")
+    c14, changed = r("S14")
+    c15, cut = r("S15")
+    c16, moved = r("S16")
+    c17, moved_list = r("S17")
+    c18, (t18,) = r("S18")
+
+    # automatic checks (SQL only)
+    dq_keys = [k for k in c02 if k not in ("ITEM_IDS", "ITEM_VERSIONS")]
+    year_sum = sum(Decimal(str(y[-1])) for y in years)
+    rule_ok = all(
+        (b == 4) == (Decimal(str(ns)) <= 0)
+        and (b == 4 or (b == 1) == (float(sp) < 80) and (b == 3) == (float(sp) >= 95))
+        for _, ns, sp, b in cut
+    )
+    last4_ok = all(row[2] + row[3] + row[4] + row[5] == row[6] for row in last4)
+    a_share = float(last4[-1][-1]) if last4 else 0.0
+    dept_total = depts[-1] if depts else None
+    region_row = next((s for s in seg if s[0].startswith("2")), None)
+    checks = [
+        ("Net Sales = Gross Sales − Discount on every line", tot["NET_NOT_GROSS_LESS_DISCOUNT"] == 0),
+        ("No duplicate sales lines", tot["DUPLICATE_SALES_LINES"] == 0),
+        ("No orphan rows, duplicate keys or blank hierarchy names", all(dq[k] == 0 for k in dq_keys)),
+        ("Every sale sits on its own calendar date", per["SALES_ON_WRONG_DATE"] == 0),
+        ("Year totals add up to the all-period Net Sales", abs(year_sum - Decimal(str(tot["NET_SALES"]))) < Decimal("0.01")),
+        ("Band rule holds at the 80% / 95% cut-offs", rule_ok),
+        ("A + B + C + D = items in each of the last 4 quarters", last4_ok),
+        (f"Band A carries about 80% of Net Sales in {sel_lbl} ({a_share:.1f}%)", 75 <= a_share <= 90),
+        (f"Bands re-rank inside Region {region} ({len(changed)} items change band)", len(changed) > 0),
+        (f"Items moved band in the {sel_lbl} window ({len(moved_list)})", len(moved_list) > 0),
     ]
-    orphans = one(conn, f"""
-        SELECT COUNT_IF(i.ITEM_KY IS NULL) + COUNT_IF(d.DAY_KY IS NULL) + COUNT_IF(l.LOCN_KY IS NULL)
-        FROM {g}.FCT_SALES f
-        LEFT JOIN {g}.DIM_ITEM i ON i.ITEM_KY = f.ITEM_KY
-        LEFT JOIN {g}.DIM_DAY d ON d.DAY_KY = f.DAY_KY
-        LEFT JOIN {g}.DIM_LOCN l ON l.LOCN_KY = f.LOCN_KY""")
-    null_names = one(conn, base(db) + """
-        SELECT COUNT_IF(DEPARTMENT_NM IS NULL OR CATEGORY_NM IS NULL OR SUBCATEGORY_NM IS NULL
-                        OR REGION_NM IS NULL OR DIVISION_NM IS NULL OR LOCN_TYPE IS NULL) FROM line""")
-    health += [("Fact rows with no matching item/day/location", orphans),
-               ("Lines with a blank hierarchy name", null_names)]
-    checks.append(("Every fact row links to item, day and location", f"{orphans} orphans", "0",
-                   "PASS" if orphans == 0 else "FAIL"))
-    checks.append(("Hierarchy names complete (Dept/Class/Subclass/Region/Division/Location Type)",
-                   f"{null_names} blank", "0", "PASS" if null_names == 0 else "FAIL"))
+    auto_ok = all(ok for _, ok in checks)
 
-    # 2. Bands per quarter (Page 2 chart + Last 4 table)
-    dist_cols, dist = query(conn, base(db) + f"""
-SELECT QIDX, COUNT(*) AS ITEMS,
-       COUNT_IF(BAND = 'A') AS A, COUNT_IF(BAND = 'B') AS B, COUNT_IF(BAND = 'C') AS C, COUNT_IF(BAND = 'D') AS D,
-       ROUND(100 * COUNT_IF(BAND = 'A') / COUNT(*), 1) AS A_PCT, ROUND(100 * COUNT_IF(BAND = 'B') / COUNT(*), 1) AS B_PCT,
-       ROUND(100 * COUNT_IF(BAND = 'C') / COUNT(*), 1) AS C_PCT, ROUND(100 * COUNT_IF(BAND = 'D') / COUNT(*), 1) AS D_PCT,
-       ROUND(100 * SUM(IFF(BAND = 'A', NS, 0)) / NULLIF(SUM(NS), 0), 1) AS A_SALES_PCT
-FROM band WHERE QIDX BETWEEN {sel - 3} AND {sel} GROUP BY QIDX ORDER BY QIDX""")
-    dist = [(qlabel(int(r[0])),) + tuple(r[1:]) for r in dist]
-    dist_cols = ["QUARTER"] + dist_cols[1:]
-    sums_ok = all(r[1] == r[2] + r[3] + r[4] + r[5] for r in dist)
-    checks.append(("Bands add up: A+B+C+D = items, every quarter", f"{len(dist)} quarters checked", "all",
-                   "PASS" if dist and sums_ok else "FAIL"))
-    a_share = float(dist[-1][-1]) if dist else 0.0
-    checks.append((f"Band A share of Net Sales, {sel_lbl}", f"{a_share:.1f}%", "about 80% (75–90%)",
-                   "PASS" if 75 <= a_share <= 90 else "CHECK"))
+    def pct_rows(rows):
+        return [(row[0],) + tuple(round(100 * Decimal(row[i]) / Decimal(row[5]), 1) if row[5] else None for i in (1, 2, 3, 4)) for row in rows]
 
-    # 3. Selected quarter table (Page 2)
-    _, sq_rows = query(conn, base(db) + f"""
-SELECT b.BAND, COUNT(DISTINCT b.ITEM_ID) AS ITEMS, SUM(l.NS) AS NS, SUM(IFF(l.DISC > 0, l.NS, 0)) AS DISC_NS
-FROM band b JOIN line l ON l.QIDX = b.QIDX AND l.ITEM_ID = b.ITEM_ID
-WHERE b.QIDX = {sel} GROUP BY b.BAND""")
-    got = {r[0]: r for r in sq_rows}
-    items_all = sum(int(r[1]) for r in sq_rows) or 1
-    ns_all = sum(Decimal(str(r[2])) for r in sq_rows) or Decimal(1)
-    sel_cols = ["BAND", "ITEMS", "ITEMS_PCT", "NET_SALES", "MIX_PCT", "DISCOUNT_PENETRATION_PCT"]
-    sel_rows = []
-    for bnd in BANDS:
-        _, items, ns, dns = got.get(bnd, (bnd, 0, Decimal(0), Decimal(0)))
-        ns, dns = Decimal(str(ns)), Decimal(str(dns))
-        sel_rows.append((f"Band {bnd}", items, 100 * items / items_all, ns.quantize(Decimal("0.01")),
-                         100 * ns / ns_all, (100 * dns / ns) if ns else None))
-    sel_rows.append(("Total", items_all, 100.0, ns_all.quantize(Decimal("0.01")), 100.0, None))
+    band_a, band_b = selb.get("Band A", {}), selb.get("Band B", {})
+    ts = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    yr, qn = sel_lbl.split(" Q")
+    md: list[str] = []
+    add = md.append
 
-    # 4. Moved items (Page 2)
-    mv_cols, mv = query(conn, base(db) + f"""
-SELECT c.QIDX, COUNT(*) AS ITEMS_IN_BOTH, COUNT_IF(c.BAND <> p.BAND) AS MOVED,
-       COUNT_IF(c.BAND < p.BAND) AS MOVED_UP, COUNT_IF(c.BAND > p.BAND) AS MOVED_DOWN
-FROM band c JOIN band p ON p.ITEM_ID = c.ITEM_ID AND p.QIDX = c.QIDX - 3
-WHERE c.QIDX BETWEEN {sel - 4} AND {sel} GROUP BY c.QIDX ORDER BY c.QIDX""")
-    mv = [(f"{qlabel(int(r[0]) - 3)} → {qlabel(int(r[0]))}",) + tuple(r[1:]) for r in mv]
-    mv_cols = ["WINDOW"] + mv_cols[1:]
-    _, moved_list = query(conn, base(db) + f"""
-SELECT c.ITEM_ID, MAX(l.ITEM_NM) AS ITEM, MAX(l.SUBCATEGORY_NM) AS SUBCLASS,
-       'Band ' || p.BAND AS FROM_BAND, 'Band ' || c.BAND AS TO_BAND,
-       IFF(c.BAND < p.BAND, 'up', 'down') AS DIRECTION
-FROM band c
-JOIN band p ON p.ITEM_ID = c.ITEM_ID AND p.QIDX = c.QIDX - 3
-JOIN line l ON l.QIDX = c.QIDX AND l.ITEM_ID = c.ITEM_ID
-WHERE c.QIDX = {sel} AND c.BAND <> p.BAND
-GROUP BY c.ITEM_ID, p.BAND, c.BAND ORDER BY c.ITEM_ID""")
-    moved_sel = len(moved_list)
-    checks.append((f"Items moved band {qlabel(sel - 3)} → {sel_lbl}", f"{moved_sel} items", "> 0",
-                   "PASS" if moved_sel > 0 else "CHECK"))
-    checks.append(("Moved list never shows From = To", "0 rows with From = To", "0",
-                   "PASS" if all(r[3] != r[4] for r in moved_list) else "FAIL"))
-    earliest = qlabel(first_q + 3)
-    checks.append(("Moved table needs 4 quarters of history", f"first data quarter {qlabel(first_q)}",
-                   f"empty + 'not available' title before {earliest}", "INFO"))
+    add(f"# Report 2 — Validation, Reconciliation and UAT\n\n")
+    add("| | |\n|---|---|\n")
+    add("| Report | Item & Location Distribution (`report/Sammit_Poudyal_Item_Location_Distribution/Report2.pbip`) |\n")
+    add(f"| Data | Snowflake `{db}.GOLD` (import model refreshed before testing) |\n")
+    add(f"| Quarter under test | **{sel_lbl}** · Region test: **{region}** · Department test: **{dept}** |\n")
+    add(f"| Snowflake values generated | {ts} by `evidence/report2_validation.py` |\n")
+    add("| Tester / date | |\n")
+    add("| Overall result | ☐ Pass ☐ Pass with notes ☐ Fail |\n\n")
 
-    # 5. Page 1 by dimension
-    dims = [by_dimension(conn, db, sel, "l.DEPARTMENT_NM", "DEPARTMENT"),
-            by_dimension(conn, db, sel, "l.COLOUR_NM", "COLOUR"),
-            by_dimension(conn, db, sel, "l.LOCN_TYPE", "LOCATION_TYPE")]
-    top_dept = one(conn, base(db) + f"SELECT DEPARTMENT_NM FROM line WHERE QIDX = {sel} GROUP BY 1 ORDER BY SUM(NS) DESC LIMIT 1")
-    drill = by_dimension(conn, db, sel, "l.CATEGORY_NM", f"CLASS (in {top_dept})", f"l.DEPARTMENT_NM = '{sq(top_dept)}'")
+    add("## 1. Result at a glance\n\n")
+    add("| Area | Evidence | Snowflake self-checks | Power BI matches SQL |\n|---|---|:---:|:---:|\n")
+    add(f"| Data reconciliation | S01–S05 ↔ D01–D05 | {verdict(all(ok for _, ok in checks[:5]))} | ☐ |\n")
+    add(f"| Performance band engine | S06–S15 ↔ D06–D15 | {verdict(all(ok for _, ok in checks[5:9]))} | ☐ |\n")
+    add(f"| Quarter migration | S16–S18 ↔ D16–D18 | {verdict(checks[9][1])} | ☐ |\n")
+    add("| UAT scenarios (§6) | screenshots U01–U14 | – | ☐ |\n")
+    add("| Interaction and design (§7) | report settings + screenshots | – | ☐ |\n\n")
+    add("Snowflake self-checks (decided by SQL alone, before Power BI is opened):\n\n")
+    add("| Check | Result |\n|---|:---:|\n" + "".join(f"| {n} | {verdict(ok)} |\n" for n, ok in checks) + "\n")
+    if not auto_ok:
+        add("> A self-check failed: fix the data before comparing Power BI.\n\n")
 
-    # 6. Dynamic segmentation: one district vs the whole chain
-    district = one(conn, base(db) + f"SELECT REGION_NM FROM line WHERE QIDX = {sel} GROUP BY 1 ORDER BY SUM(NS) DESC LIMIT 1")
-    chain = band_counts(conn, db, sel)
-    dist_b = band_counts(conn, db, sel, f"r.REGION_NM = '{sq(district)}'")
-    loc_types = [r[0] for r in query(conn, f"SELECT DISTINCT LOCN_TYPE FROM {g}.DIM_LOCN WHERE LOCN_TYPE IS NOT NULL ORDER BY 1")[1]]
-    lt = next((t for t in loc_types if "ware" in str(t).lower()), loc_types[0] if loc_types else None)
-    lt_b = band_counts(conn, db, sel, f"l.LOCN_TYPE = '{sq(lt)}'") if lt else {}
+    add("## 2. How the report was checked\n\n")
+    add("Every number is produced twice, by two engines that share no code, and must be identical:\n\n")
+    add("| Route | File | What it proves |\n|---|---|---|\n")
+    add("| SQL on Snowflake | `evidence/report2/validate_report2.sql` (checks **S01–S18**) | What the numbers *should* be, straight from GOLD. The ABC rule is re-implemented in SQL. |\n")
+    add("| DAX on the model | `evidence/report2/validate_report2.dax` (queries **D01–D18**) | What the report *does* show: each query calls the report's own measures (`Cell A`, `Items By Band`, `Detail Rows`, `Band Moved` …). |\n")
+    add("| UAT in Power BI Desktop | §6 and §7 below | The visuals, slicers, buttons, drill and drill-through behave as the brief asks. |\n\n")
+    add("**Rule.** A check passes when the Power BI (DAX) value equals the Snowflake value (money to the cent, percentages to 0.1). "
+        "Write the DAX value in the *Power BI* column, or `=` when it is identical, and tick *Match*.\n\n")
+    add("**Running the DAX.** Power BI Desktop → *DAX query view* → New query → paste `validate_report2.dax` → Run. "
+        f"Each `EVALUATE` opens one result tab (D01 … D18). The file sets the Year/Quarter slicer context to {sel_lbl}, "
+        "Mode = Count, all other slicers = All, exactly like the report defaults. "
+        f"Screenshot each tab to `evidence/screenshots/report2/dax/Dnn.png`.\n\n")
+    add("**Band rule under test** (`Band Engine`): per quarter, items (by `ITEM_ID`, so SCD2 versions merge) are ranked by Net Sales. "
+        "An item is **A** while the Net Sales of the items ranked above it is below 80% of the positive total, **B** below 95%, "
+        "otherwise **C**; Net Sales ≤ 0 is **D**. Bands are ranked once for the page scope (all active slicers), then split by the dimension.\n\n")
 
-    def count_row(name: str, bands: dict[str, str]) -> tuple:
-        return (name,) + tuple(sum(1 for v in bands.values() if v == b) for b in BANDS) + (len(bands),)
+    add("## 3. Data reconciliation\n\n")
+    add("### 3.1 Totals, all periods (S01 ↔ D01)\n\n")
+    add(pivot(c01, t01, {"DUPLICATE_SALES_LINES": "0", "NET_NOT_GROSS_LESS_DISCOUNT": "0"}))
+    add("\nDiscount Penetration = Net Sales on discounted lines ÷ Net Sales.\n\n" + shot("S01"))
+    add("### 3.2 Data quality (S02 ↔ D02)\n\n")
+    add(pivot(c02, t02, {k: "0" for k in dq_keys}))
+    add("\n" + shot("S02"))
+    add("### 3.3 Sales period (S03 ↔ D03)\n\n")
+    add(pivot(c03, t03, {"SALES_ON_WRONG_DATE": "0"}))
+    add("\n`Slicer quarters` = rows in the `Slicer Period` table (calendar quarters up to 2026 Q4).\n\n" + shot("S03"))
+    add("### 3.4 Net Sales by quarter (S04 ↔ D04)\n\n")
+    add(grid(*r("S04")))
+    add("\n" + shot("S04"))
+    add("### 3.5 Net Sales by year (S05 ↔ D05)\n\n")
+    add(grid(c05, years))
+    add(f"\nGrand total of the years = **{fmt('', year_sum)}** = S01 Net Sales.\n\n" + shot("S05"))
 
-    seg_cols = ["SCOPE", "A", "B", "C", "D", "ITEMS"]
-    seg_rows = [count_row("Whole chain", chain), count_row(f"District = {district}", dist_b)]
-    if lt:
-        seg_rows.append(count_row(f"Location Type = {lt}", lt_b))
-    changed = sorted((i, chain[i], dist_b[i]) for i in dist_b if i in chain and chain[i] != dist_b[i])
-    names = {str(i): n for i, n in query(conn, base(db) + f"SELECT ITEM_ID, MAX(ITEM_NM) FROM line WHERE QIDX = {sel} GROUP BY 1")[1]}
-    changed_rows = [(i, names.get(i, ""), f"Band {a}", f"Band {b}") for i, a, b in changed[:15]]
-    checks.append((f"Bands recalculate inside one district ({district})",
-                   f"{len(changed)} items change band vs chain", "> 0", "PASS" if changed else "CHECK"))
+    add(f"## 4. Performance band reconciliation — {sel_lbl}\n\n")
+    add("### 4.1 The rule at the cut-offs (S15 ↔ D15)\n\n")
+    add("*Start share* = Net Sales of the items ranked above, as a share of the positive total. Shown for items near the "
+        "80% and 95% cut-offs. Band code 1 = A, 2 = B, 3 = C, 4 = D: the code must change exactly where Start share reaches 80 and 95.\n\n")
+    add(grid(c15, cut))
+    add("\n" + shot("S15"))
+    add(f"### 4.2 Last 4 quarters — Page 2 stacked column and table (S06 ↔ D06)\n\n")
+    add(grid(c06[1:], [row[1:] for row in last4]))
+    add("\n" + shot("S06"))
+    add(f"### 4.3 Selected Quarter table and drill-through records (S07 ↔ D07)\n\n")
+    add(grid(c07, selq))
+    add("\n`Detail records` = rows the Item Sales Detail page lists when you drill through on that band with Dimension = Total "
+        "(measure `Detail Rows`, also the *Records* card).\n\n" + shot("S07"))
+    add("### 4.4 Page 1 — Dimension = Department (S08 ↔ D08, % mode D08b)\n\n")
+    add(grid(c08, depts))
+    add("\nThe **Total** row is ranked on the page, not summed: an item counts once even if it appears in several rows. "
+        "In % mode (D08b) each cell = count ÷ the row Total:\n\n")
+    add(grid(["DEPARTMENT", "A_PCT", "B_PCT", "C_PCT", "D_PCT"], pct_rows(depts)))
+    add("\n" + shot("S08") + f"% mode screenshot: [D08b.png]({SHOTS}/dax/D08b.png)\n\n")
+    add("### 4.5 Page 1 — Dimension = Colour (S09 ↔ D09)\n\n" + grid(*r("S09")) + "\n" + shot("S09"))
+    add("### 4.6 Page 1 — Dimension = Location Type (S10 ↔ D10)\n\n" + grid(*r("S10")) + "\n" + shot("S10"))
+    add(f"### 4.7 Drill path — Department → Class inside {dept} (S11 ↔ D11, S12 ↔ D12)\n\n")
+    add("Expanded inside the drill chart (bands ranked on the whole page):\n\n" + grid(*r("S11")) + "\n" + shot("S11"))
+    add(f"With the Department slicer = {dept} (bands re-ranked inside the department):\n\n" + grid(*r("S12")) + "\n" + shot("S12"))
+    add("Record which one the drilled chart shows (screenshot U05): ☐ page-ranked (S11) ☐ re-ranked (S12). "
+        "Both are valid; the guide documents page-level ranking.\n\n")
+    add("### 4.8 Dynamic segmentation — bands follow the slicers (S13 ↔ D13, S14 ↔ D14)\n\n")
+    add(grid(c13, seg))
+    add(f"\nItems whose band differs inside Region **{region}** compared with the whole chain "
+        f"({len(changed)} items; 1 = A … 4 = D). This is the brief's *a chain Band A item can be Band C in one region*:\n\n")
+    add(grid(c14, changed))
+    add(f"\nD14 must return the same {len(changed)} rows (scroll the result; two screenshots are fine).\n\n"
+        + shot("S13") + f"D14 screenshot: [D14.png]({SHOTS}/dax/D14.png)\n\n")
 
-    # 7. Drill-through reference (Band A x top department)
-    lines_page = one(conn, base(db) + f"""
-SELECT COUNT(*) FROM line l JOIN band b ON b.QIDX = l.QIDX AND b.ITEM_ID = l.ITEM_ID
-WHERE l.QIDX = {sel} AND b.BAND = 'A' AND l.DEPARTMENT_NM = '{sq(top_dept)}'""")
-    lines_dept = one(conn, base(db, f"dp.DEPARTMENT_NM = '{sq(top_dept)}'") + f"""
-SELECT COUNT(*) FROM line l JOIN band b ON b.QIDX = l.QIDX AND b.ITEM_ID = l.ITEM_ID
-WHERE l.QIDX = {sel} AND b.BAND = 'A'""")
+    add("## 5. Quarter migration — Page 2 *Items that moved band*\n\n")
+    add("### 5.1 Moved items per 4-quarter window (S16 ↔ D16)\n\n" + grid(c16, moved) + "\n" + shot("S16"))
+    add(f"### 5.2 Items that moved in the {sel_lbl} window (S17 ↔ D17)\n\n")
+    add(grid(c17, moved_list))
+    add(f"\n{len(moved_list)} rows; no row may have From = To.\n\n" + shot("S17"))
+    add("### 5.3 History needed (S18 ↔ D18)\n\n" + pivot(c18, t18))
+    add(f"\nD18 must show the normal title for {sel_lbl} and the *not available … pick {t18[1]} or later* title for 2023 Q3.\n\n" + shot("S18"))
 
-    # ---------------- Markdown ----------------
-    ts = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%SZ")
-    md = [
-        f"# Report 2 validation — {sel_lbl}\n\n",
-        f"Generated {ts} by `evidence/report2_validation.py` against `{db}.GOLD` (read-only). "
-        "Report: `report/Sammit_Poudyal_Item_Location_Distribution/Report2.pbip`.\n\n",
-        "**Method.** The script recomputes the report's ABC rule in SQL, independently of DAX: per quarter, "
-        "items (by `ITEM_ID`, so SCD2 versions merge) are ranked by Net Sales; an item is **A** while the Net Sales "
-        "of items ranked above it is below 80% of the positive total, **B** below 95%, otherwise **C**; Net Sales ≤ 0 "
-        "is **D**. Bands are ranked once for the page scope, then split by the dimension — the same as `Band Engine`. "
-        "Each table below is what one Power BI visual should show. Fill **DESKTOP** / **MATCH** while looking at the report.\n\n",
-        f"**Desktop settings for every comparison:** Year **{sel_lbl[:4]}**, Quarter **Q{sel_lbl[-1]}**, "
-        "all other slicers **All**, Mode **Count** unless a table says %.\n\n",
-        "## Verdict (automatic)\n\n",
-        table(["CHECK", "FOUND", "EXPECTED", "STATUS"], checks),
-        "\nPASS/FAIL rows are decided by SQL. CHECK means look closer. INFO is context. "
-        "The Desktop comparisons below are the manual part.\n\n",
-        "## 1. Model data health\n\n",
-        "Desktop: scratch Card → Sum of `FCT_SALES[NET_SALES_AMT]` (Year/Quarter slicers do not filter a plain sum).\n\n",
-        table(["METRIC", "SNOWFLAKE"], health, desktop=True),
-        f"\n## 2. Page 2 — Last 4 Quarters ({qlabel(sel - 3)} → {sel_lbl})\n\n",
-        "Desktop: Quarterly Distribution → **Last 4 Quarters** table (Count: A–D; % mode: the `_PCT` columns) "
-        "and the 100% stacked column (rows must be in this order, oldest first).\n\n",
-        table(dist_cols, dist, desktop=True),
-        "\n`A_SALES_PCT` = Band A share of Net Sales in that quarter (≈ 80% by construction of the rule).\n\n",
-        f"## 3. Page 2 — Selected Quarter ({sel_lbl})\n\n",
-        "Desktop: **Selected Quarter** table (Items, % Items, Net Sales, Mix %). "
-        "`DISCOUNT_PENETRATION_PCT` = Net Sales on discounted lines ÷ Net Sales (stacked-bar tooltip on Page 1).\n\n",
-        table(sel_cols, sel_rows, desktop=True),
-        f"\n## 4. Page 2 — Items that moved band\n\n",
-        "Moved counts per 4-quarter window (first quarter → last quarter; items with sales in both):\n\n",
-        table(mv_cols, mv, desktop=True),
-        f"\nMoved table for {sel_lbl} ({moved_sel} rows; title should read "
-        f"*Items that moved band between {qlabel(sel - 3)} and {sel_lbl}*). "
-        f"Selecting a quarter before **{earliest}** must show an empty table and the *not available* title.\n\n",
-        table(["ITEM_ID", "ITEM", "SUBCLASS", "FROM_BAND", "TO_BAND", "DIRECTION"], moved_list),
-        f"\nDesktop row count: ______ · Same items: Y / N\n\n",
-        f"## 5. Page 1 — Selected Dimension vs Performance Band ({sel_lbl})\n\n",
-        "Desktop: **By Dimension** view, click each Dimension tile; compare the Table Grid "
-        "(Count: A–D/TOTAL; % mode: `_PCT` columns; **Sales Mix %** column = `SALES_MIX_A_PCT`). "
-        "The clustered column must show the same A–D counts. The **Total** row is page-level, so it is not the sum "
-        "of the rows when an item appears in more than one row (e.g. sold in both location types).\n\n",
+    add("## 6. UAT script\n\n")
+    add(f"Start every scenario from **Reset filters** (Year {yr}, Quarter Q{qn}, Mode Count, Dimension Department, By Dimension view). "
+        "Screenshots go to `evidence/screenshots/report2/uat/Unn.png`.\n\n")
+    add("| # | Scenario | Steps | Expected | Actual | Result |\n|---|---|---|---|---|:---:|\n")
+    uat = [
+        ("U01", "Default view", "Open the report on Page 1.",
+         f"Year {yr}, Quarter Q{qn}, Count, Department; grid Total row = A {fmt('', dept_total[1])} / B {fmt('', dept_total[2])} / "
+         f"C {fmt('', dept_total[3])} / D {fmt('', dept_total[4])} = {fmt('', dept_total[5])} items (§4.4)" if dept_total else "§4.4"),
+        ("U02", "Selected dimension", "Click each Dimension tile: Total, Department, Class, Subclass, Size, Colour, Region, District, Location Type.",
+         "Clustered column, Table grid and stacked bar regroup; titles name the dimension; Department / Colour / Location Type match §4.4–4.6"),
+        ("U03", "Count / % toggle", "Switch Mode to %, then back to Count.",
+         "Cells become shares of the row Total (§4.4 % table); titles say %; Sales Mix % column unchanged"),
+        ("U04", "Sales mix and discount", "Dimension = Total; hover the Band A segment of the stacked bar.",
+         f"Segments of each bar add to 100%; tooltip shows Items, Net Sales, Discount Penetration (Band A {fmt('DISCOUNT_PENETRATION_PCT', band_a.get('DISCOUNT_PENETRATION_PCT'))})"),
+        ("U05", "Drill path", f"Click *Drill path*; drill down on {dept}; continue to Subclass and Item; drill up to Department.",
+         f"Class bars for {dept} match §4.7; title shows the level; Dimension tiles hidden; drill up returns to Department"),
+        ("U06", "Back to By Dimension", "Click *By Dimension*.", "Dimension chart and tiles return; drill chart hidden"),
+        ("U07", "Bands follow slicers", f"Set Region = {region}.",
+         f"Total row = {' / '.join(fmt('', v) for v in region_row[1:5])} = {fmt('', region_row[5])} items (§4.8)" if region_row else "§4.8"),
+        ("U08", "Reset filters", "From Drill path with slicers changed, click *Reset filters*.",
+         "All slicers back to defaults and the By Dimension layout restored (tiles visible)"),
+        ("U09", "Next / Back", "Page 1 *Next* → Page 2; Page 2 *Back* → Page 1.", "Navigates; Year/Quarter/Region/Location Type/Department stay in sync"),
+        ("U10", "Quarterly distribution", f"Page 2, {sel_lbl}.",
+         f"Last 4 table = §4.2; Selected Quarter = §4.3 (Band A {fmt('', band_a.get('ITEMS'))} items, {fmt('MIX_PCT', band_a.get('MIX_PCT'))} of Net Sales); "
+         f"Moved table {len(moved_list)} rows (§5.2)"),
+        ("U11", "Moved needs history", "Page 2, select 2023 Q3.", f"Moved table empty; title says not available, pick {t18[1]} or later"),
+        ("U12", "Drill through", "Page 1, Dimension = Total; right-click the Band B column → Drill through → Item Sales Detail.",
+         f"Header lists the passed filters (Band B, {sel_lbl}); Records = {fmt('', band_b.get('DETAIL_RECORDS'))} (§4.3)"),
+        ("U13", "Drill-through Back", "Click *Back* on the detail page.", "Returns to Page 1 with its filters unchanged"),
+        ("U14", "Save and reopen", "Reset, save, close, reopen.", "Opens on Page 1 in the default state of U01"),
     ]
-    for cols, rows in dims:
-        md += [f"### Dimension = {cols[0].replace('_', ' ').title()}\n\n", table(cols, rows, desktop=True), "\n"]
-    md += [
-        f"## 6. Page 1 — Drill path (Department → Class)\n\n",
-        f"Desktop: **Drill path** view → drill down on **{top_dept}** (largest department in {sel_lbl}). "
-        "Bands stay page-level, so these counts must match the Class bars after drilling.\n\n",
-        table(drill[0], drill[1], desktop=True),
-        "\n## 7. Dynamic segmentation — bands follow the filters\n\n",
-        f"Desktop: set the **District** filter to **{district}** (largest district by Net Sales), then "
-        f"Location Type = **{lt}**. Page 1 Total row A–D must match.\n\n",
-        table(seg_cols, seg_rows, desktop=True),
-        f"\nItems whose band differs inside **{district}** vs the chain ({len(changed)} total, first 15 shown) — "
-        "proof that *a chain Band A item can be Band C in one district*:\n\n",
-        table(["ITEM_ID", "ITEM", "CHAIN_BAND", "DISTRICT_BAND"], changed_rows),
-        "\n## 8. Drill through — record count reference\n\n",
-        f"Desktop: Page 1, By Dimension = Department → right-click the **Band A** bar of **{top_dept}** → "
-        "Drill through → Item Sales Detail → read **Records**.\n\n",
-        table(["SCOPE", "LINES"], [
-            (f"Band A items (ranked page-level) × {top_dept}", lines_page),
-            (f"Band A items (re-ranked inside {top_dept} only)", lines_dept),
-        ], desktop=True),
-        "\nRecords should equal one of these. The first applies if the detail page keeps page-level bands; "
-        "the second if the drilled Department filter re-ranks items (it acts like a slicer on that page).\n\n",
-        "## 9. Behaviour checks (manual — not scriptable)\n\n",
-        "| # | Check | Pass |\n|---|---|---|\n",
-        "| 1 | Dimension tiles (Total, Department, Class, Subclass, Size, Colour, Region, District, Location Type) regroup clustered column, Table Grid and stacked bar; titles follow | |\n",
-        "| 2 | Count / % toggle switches values and titles; Sales Mix % column unchanged | |\n",
-        "| 3 | Stacked bar: every bar's segments add to 100%; tooltip shows Discount Penetration | |\n",
-        "| 4 | Drill path: Department → Class → Subclass → Item and back up; Dimension tiles hidden | |\n",
-        "| 5 | By Dimension restores the Dimension chart and tiles | |\n",
-        "| 6 | Reset filters (from either view) restores defaults **and** the By Dimension layout | |\n",
-        "| 7 | Next (Page 1) / Back (Page 2) navigate; drill-through Back returns to the source page | |\n",
-        "| 8 | Drill-through header shows the passed filters; Records card = table rows | |\n",
-        "| 9 | Save → close → reopen keeps defaults | |\n\n",
-        "## 10. Screenshots (only these)\n\n",
-        "Save under `evidence/screenshots/report2/` and link them here.\n\n",
-        "| File | What it shows |\n|---|---|\n",
-        f"| `01_page1_department_count.png` | Page 1, {sel_lbl}, Department, Count (compare with §5) |\n",
-        "| `02_page1_colour_percent.png` | Page 1, Colour, % mode |\n",
-        f"| `03_page1_drill_class.png` | Drill path drilled into {top_dept} (compare with §6) |\n",
-        f"| `04_page1_district_filter.png` | District = {district} (compare with §7) |\n",
-        "| `05_page2_quarterly.png` | Page 2 chart + Last 4 + Selected Quarter + Moved (compare with §2–§4) |\n",
-        "| `06_drillthrough_detail.png` | Item Sales Detail with filter summary and Records (compare with §8) |\n\n",
-        "## Approval\n\n",
-        "| | |\n|---|---|\n| Reviewed by | |\n| Date | |\n| Desktop refreshed before review | Y / N |\n"
-        "| Mismatches found (section and reason) | |\n| **Result** | APPROVED / CHANGES NEEDED |\n",
+    for u in uat:
+        add(f"| {u[0]} | {u[1]} | {u[2]} | {u[3]} | | ☐ |\n")
+
+    add("\n## 7. Interaction and design tests\n\n")
+    add("Settings read from the PBIR report files; confirm each one in Desktop.\n\n")
+    add("| # | Test | Configured | Result |\n|---|---|---|:---:|\n")
+    design = [
+        ("Visual interactions", "Page 1: 41 of 50 visual pairs set to *None*; Page 2: 22 of 50; detail page: 21 of 23. Clicking a bar must not filter the other visuals unless intended"),
+        ("Slicer selection", "Region, Location Type, Department, Subclass, Quarter: single select, dropdown. Year: confirm single select"),
+        ("Slicer sync", "Year, Quarter, Region, Location Type, Department, Mode synced Page 1 ↔ Page 2"),
+        ("Dimension slicer", "9 options, including **Total**; hidden in the Drill path view"),
+        ("Drill chart", "Separate clustered column on the `Product` hierarchy (Department → Class → Subclass → Item); Persist hierarchy level Off"),
+        ("Bookmarks", "Reset – Page 1 (Data + Display), Reset – Page 2, View - Dimension, View - Hierarchy (Display only)"),
+        ("Drill-through fields", "12: Band, Item ID, Department, Class, Subclass, Size, Colour, Region, District, Store, Location Type, Year Quarter"),
+        ("Detail page", "Hidden in view mode; Back button; Filter Summary card; Records card = `Detail Rows`"),
+        ("Disconnected period slicers", "`Slicer Period` has no relationship; measures read it through `Sel Q Idx`, so plain column sums are not filtered by Year/Quarter"),
+        ("Housekeeping", "Hidden matrix (pivot table) visuals remain on Page 2 and the detail page; delete them if unused"),
     ]
-    return "".join(md), sel_lbl.replace(" ", ""), checks
+    for i, (t, c) in enumerate(design, 1):
+        add(f"| I{i:02d} | {t} | {c} | ☐ |\n")
+
+    add("\n## 8. Expected behaviours (not defects)\n\n")
+    add("- The grid **Total** row is not the sum of the rows when one item sits in several rows (two location types, several colours).\n")
+    add("- Bands re-rank when a slicer narrows the page (§4.8). This is required by the brief.\n")
+    add(f"- The Moved table needs four quarters of history: empty before {t18[1]}.\n")
+    add("- The drill chart title uses `ISINSCOPE`; if Desktop does not refresh it, the guide's static-title fallback applies.\n")
+    add("- `Detail records` counts sales lines, not items.\n\n")
+
+    add("## 9. Evidence index\n\n")
+    add("| Folder | Files |\n|---|---|\n")
+    add("| `evidence/screenshots/report2/dax/` | D01 … D18 and D08b: one DAX query view result tab each |\n")
+    add("| `evidence/screenshots/report2/uat/` | U01 … U14: the UAT scenarios above |\n")
+    add("| `evidence/report2/` | `validate_report2.sql`, `validate_report2.dax`, this file |\n\n")
+
+    add("## 10. Sign-off\n\n")
+    add("| | |\n|---|---|\n| Mismatches (check id, SQL, DAX, cause) | |\n| Fixes applied | |\n"
+        "| Reviewed by | |\n| Date | |\n| **Result** | ☐ Approved ☐ Changes needed |\n")
+    return "".join(md), checks
 
 
 def main(argv: list[str]) -> None:
     db = arg(argv, "--db", "MEDALLION_HIST_DB")
-    out = Path(arg(argv, "--out", str(RESULTS_DIR)))
-    out.mkdir(parents=True, exist_ok=True)
+    sel = (arg(argv, "--sel", "2026Q4") or "2026Q4").upper()
+    year, qn = (int(x) for x in sel.split("Q"))
+    out = Path(arg(argv, "--out", str(OUT_FILE)))
     conn = connect()
     try:
-        text, sel, checks = build(conn, db, arg(argv, "--sel"))
+        res, var = run(conn, db, year, qn)
     finally:
         conn.close()
-    path = out / f"report2_validation_{sel}.md"
-    path.write_text(text, encoding="utf-8")
-    print(f"wrote {path}")
-    for c in checks:
-        print(f"  {c[3]:5} {c[0]}: {c[1]}")
+    text, checks = build(res, var, db, f"{year} Q{qn}")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(text, encoding="utf-8")
+    print(f"wrote {out}")
+    for name, ok in checks:
+        print(f"  {verdict(ok):8} {name}")
 
 
 if __name__ == "__main__":

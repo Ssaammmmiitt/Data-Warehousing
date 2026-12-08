@@ -1,0 +1,375 @@
+// =====================================================================================================
+// Report 2 (Item & Location Distribution) — DAX reconciliation
+//
+// Power BI Desktop → DAX query view → New query → paste this file → Run (Ctrl+Enter / F5 runs all).
+// Each EVALUATE is one result tab, D01 … D18, the same numbers as S01 … S18 in validate_report2.sql.
+// Screenshot each result tab as evidence/screenshots/report2/dax/Dnn.png (one tab per screenshot).
+//
+// The queries call the report's own measures, so they prove the model (not a copy of the logic).
+// To test another quarter change _Y / _Q here and SET (YR, QN) in the SQL file.
+// =====================================================================================================
+
+DEFINE
+    VAR _Y = 2026
+    VAR _Q = 4
+    VAR _SelQ = _Y * 4 + _Q
+    // Same as the Year + Quarter slicers on Page 1 / Page 2
+    VAR _Slicers = TREATAS ( { ( _Y, _Q ) }, 'Slicer Period'[Year], 'Slicer Period'[Quarter No] )
+
+    // Largest Region and Department by Net Sales in the quarter (= TOP_REGION / TOP_DEPT in the SQL)
+    VAR _Region =
+        MAXX (
+            TOPN ( 1, CALCULATETABLE ( ADDCOLUMNS ( VALUES ( DIM_LOCN[DIVISION_NM] ), "@ns", [Net Sales] ), DIM_DAY[Quarter Index] = _SelQ ), [@ns], DESC ),
+            DIM_LOCN[DIVISION_NM]
+        )
+    VAR _Dept =
+        MAXX (
+            TOPN ( 1, CALCULATETABLE ( ADDCOLUMNS ( VALUES ( DIM_ITEM[DEPARTMENT_NM] ), "@ns", [Net Sales] ), DIM_DAY[Quarter Index] = _SelQ ), [@ns], DESC ),
+            DIM_ITEM[DEPARTMENT_NM]
+        )
+
+// -----------------------------------------------------------------------------------------------------
+// A. Data reconciliation
+// -----------------------------------------------------------------------------------------------------
+
+// D01 Totals, all periods
+EVALUATE
+ROW (
+    "Sales lines", COUNTROWS ( FCT_SALES ),
+    "Duplicate sales lines",
+        COUNTROWS ( FCT_SALES )
+            - COUNTROWS ( SUMMARIZE ( FCT_SALES, FCT_SALES[TRANSACTION_ID], FCT_SALES[LINE_NUM] ) ),
+    "Gross Sales", SUM ( FCT_SALES[SALES_AMT] ),
+    "Discount", SUM ( FCT_SALES[DISCOUNT_AMT] ),
+    "Net Sales", [Net Sales],
+    "Tax", SUM ( FCT_SALES[TAX_AMT] ),
+    "Units", [Units],
+    "Discount Penetration %", ROUND ( 100 * [Discount Penetration], 1 ),
+    "Net <> Gross - Discount",
+        COUNTROWS (
+            FILTER (
+                FCT_SALES,
+                ABS ( FCT_SALES[NET_SALES_AMT] - ( FCT_SALES[SALES_AMT] - FCT_SALES[DISCOUNT_AMT] ) ) > 0.005
+            )
+        ) + 0
+)
+
+// D02 Data quality
+EVALUATE
+ROW (
+    "Sales with no item", COUNTROWS ( FILTER ( FCT_SALES, ISBLANK ( RELATED ( DIM_ITEM[ITEM_KY] ) ) ) ) + 0,
+    "Sales with no store", COUNTROWS ( FILTER ( FCT_SALES, ISBLANK ( RELATED ( DIM_LOCN[LOCN_KY] ) ) ) ) + 0,
+    "Sales with no date", COUNTROWS ( FILTER ( FCT_SALES, ISBLANK ( RELATED ( DIM_DAY[DAY_KY] ) ) ) ) + 0,
+    "Duplicate item keys", COUNTROWS ( DIM_ITEM ) - DISTINCTCOUNT ( DIM_ITEM[ITEM_KY] ),
+    "Duplicate store keys", COUNTROWS ( DIM_LOCN ) - DISTINCTCOUNT ( DIM_LOCN[LOCN_KY] ),
+    "Duplicate date keys", COUNTROWS ( DIM_DAY ) - DISTINCTCOUNT ( DIM_DAY[DAY_KY] ),
+    "Items with blank hierarchy",
+        COUNTROWS (
+            FILTER (
+                DIM_ITEM,
+                ISBLANK ( DIM_ITEM[DEPARTMENT_NM] ) || ISBLANK ( DIM_ITEM[CATEGORY_NM] )
+                    || ISBLANK ( DIM_ITEM[SUBCATEGORY_NM] )
+            )
+        ) + 0,
+    "Stores with blank hierarchy",
+        COUNTROWS (
+            FILTER (
+                DIM_LOCN,
+                ISBLANK ( DIM_LOCN[REGION_NM] ) || ISBLANK ( DIM_LOCN[DIVISION_NM] )
+                    || ISBLANK ( DIM_LOCN[LOCN_TYPE] )
+            )
+        ) + 0,
+    "Item IDs", DISTINCTCOUNT ( DIM_ITEM[ITEM_ID] ),
+    "Item versions", COUNTROWS ( DIM_ITEM )
+)
+
+// D03 Sales period
+EVALUATE
+ROW (
+    "First sale", MIN ( FCT_SALES[SALE_DT] ),
+    "Last sale", MAX ( FCT_SALES[SALE_DT] ),
+    "Days with sales", DISTINCTCOUNT ( FCT_SALES[SALE_DT] ),
+    "Quarters with sales", COUNTROWS ( SUMMARIZE ( FCT_SALES, DIM_DAY[Year Quarter] ) ),
+    "Sales on wrong date",
+        COUNTROWS ( FILTER ( FCT_SALES, RELATED ( DIM_DAY[CALENDAR_DT] ) <> FCT_SALES[SALE_DT] ) ) + 0,
+    "Slicer quarters", COUNTROWS ( 'Slicer Period' )
+)
+
+// D04 Net Sales by quarter
+EVALUATE
+SUMMARIZECOLUMNS (
+    DIM_DAY[Year Quarter Sort],
+    DIM_DAY[Year Quarter],
+    "Lines", COUNTROWS ( FCT_SALES ),
+    "Items", [Items With Sales],
+    "Days", DISTINCTCOUNT ( FCT_SALES[SALE_DT] ),
+    "Units", [Units],
+    "Net Sales", [Net Sales]
+)
+ORDER BY DIM_DAY[Year Quarter Sort]
+
+// D05 Net Sales by year
+EVALUATE
+SUMMARIZECOLUMNS (
+    DIM_DAY[YEAR_NUM],
+    "Lines", COUNTROWS ( FCT_SALES ),
+    "Items", [Items With Sales],
+    "Days", DISTINCTCOUNT ( FCT_SALES[SALE_DT] ),
+    "Units", [Units],
+    "Net Sales", [Net Sales]
+)
+ORDER BY DIM_DAY[YEAR_NUM]
+
+// -----------------------------------------------------------------------------------------------------
+// B. Performance bands (Year/Quarter slicers = _Y/_Q, everything else All, Mode = Count)
+// -----------------------------------------------------------------------------------------------------
+
+// D06 Last 4 quarters (Page 2 stacked column + Last 4 table)
+EVALUATE
+CALCULATETABLE (
+    SUMMARIZECOLUMNS (
+        DIM_DAY[Year Quarter Sort],
+        DIM_DAY[Year Quarter],
+        "A", [Cell A] + 0,
+        "B", [Cell B] + 0,
+        "C", [Cell C] + 0,
+        "D", [Cell D] + 0,
+        "Items", [Cell Total],
+        "A sales %", ROUND ( 100 * [Sales Mix % Band A], 1 )
+    ),
+    _Slicers,
+    FILTER ( ALL ( DIM_DAY[Quarter Index] ), DIM_DAY[Quarter Index] >= _SelQ - 3 && DIM_DAY[Quarter Index] <= _SelQ )
+)
+ORDER BY DIM_DAY[Year Quarter Sort]
+
+// D07 Selected Quarter table + drill-through Records per band
+EVALUATE
+CALCULATETABLE (
+    SUMMARIZECOLUMNS (
+        ROLLUPADDISSUBTOTAL ( Band[Band Label], "Is Total" ),
+        "Items", [Items By Band],
+        "% Items", ROUND ( 100 * [Items Pct], 1 ),
+        "Net Sales", [Net Sales By Band],
+        "Mix %", ROUND ( 100 * [Sales Mix %], 1 ),
+        "Discount Penetration %", ROUND ( 100 * [Discount Penetration By Band], 1 ),
+        "Detail records", [Detail Rows]
+    ),
+    _Slicers
+)
+ORDER BY [Is Total], Band[Band Label]
+
+// D08 Page 1, Dimension = Department (Table grid / clustered column)
+EVALUATE
+CALCULATETABLE (
+    SUMMARIZECOLUMNS (
+        ROLLUPADDISSUBTOTAL ( DIM_ITEM[DEPARTMENT_NM], "Is Total" ),
+        "A", [Cell A] + 0,
+        "B", [Cell B] + 0,
+        "C", [Cell C] + 0,
+        "D", [Cell D] + 0,
+        "Total", [Cell Total],
+        "Sales Mix % A", ROUND ( 100 * [Sales Mix % Band A], 1 )
+    ),
+    _Slicers
+)
+ORDER BY [Is Total], DIM_ITEM[DEPARTMENT_NM]
+
+// D08b Same grid in % mode (Count / % toggle)
+EVALUATE
+CALCULATETABLE (
+    SUMMARIZECOLUMNS (
+        ROLLUPADDISSUBTOTAL ( DIM_ITEM[DEPARTMENT_NM], "Is Total" ),
+        "A %", ROUND ( 100 * [Cell A], 1 ),
+        "B %", ROUND ( 100 * [Cell B], 1 ),
+        "C %", ROUND ( 100 * [Cell C], 1 ),
+        "D %", ROUND ( 100 * [Cell D], 1 ),
+        "Total %", ROUND ( 100 * [Cell Total], 1 )
+    ),
+    _Slicers,
+    TREATAS ( { "%" }, 'Mode Toggle'[Mode] )
+)
+ORDER BY [Is Total], DIM_ITEM[DEPARTMENT_NM]
+
+// D09 Page 1, Dimension = Colour
+EVALUATE
+CALCULATETABLE (
+    SUMMARIZECOLUMNS (
+        ROLLUPADDISSUBTOTAL ( DIM_ITEM[COLOUR_NM], "Is Total" ),
+        "A", [Cell A] + 0,
+        "B", [Cell B] + 0,
+        "C", [Cell C] + 0,
+        "D", [Cell D] + 0,
+        "Total", [Cell Total],
+        "Sales Mix % A", ROUND ( 100 * [Sales Mix % Band A], 1 )
+    ),
+    _Slicers
+)
+ORDER BY [Is Total], DIM_ITEM[COLOUR_NM]
+
+// D10 Page 1, Dimension = Location Type
+EVALUATE
+CALCULATETABLE (
+    SUMMARIZECOLUMNS (
+        ROLLUPADDISSUBTOTAL ( DIM_LOCN[LOCN_TYPE], "Is Total" ),
+        "A", [Cell A] + 0,
+        "B", [Cell B] + 0,
+        "C", [Cell C] + 0,
+        "D", [Cell D] + 0,
+        "Total", [Cell Total],
+        "Sales Mix % A", ROUND ( 100 * [Sales Mix % Band A], 1 )
+    ),
+    _Slicers
+)
+ORDER BY [Is Total], DIM_LOCN[LOCN_TYPE]
+
+// D11 Drill path: Department → Class, expanded inside _Dept (bands ranked on the whole page)
+EVALUATE
+CALCULATETABLE (
+    FILTER (
+        SUMMARIZECOLUMNS (
+            DIM_ITEM[DEPARTMENT_NM],
+            DIM_ITEM[CATEGORY_NM],
+            "A", [Cell A] + 0,
+            "B", [Cell B] + 0,
+            "C", [Cell C] + 0,
+            "D", [Cell D] + 0,
+            "Total", [Cell Total]
+        ),
+        DIM_ITEM[DEPARTMENT_NM] = _Dept
+    ),
+    _Slicers
+)
+ORDER BY DIM_ITEM[CATEGORY_NM]
+
+// D12 Same Classes with the Department slicer = _Dept (bands re-rank inside the Department)
+EVALUATE
+CALCULATETABLE (
+    SUMMARIZECOLUMNS (
+        ROLLUPADDISSUBTOTAL ( DIM_ITEM[CATEGORY_NM], "Is Total" ),
+        "A", [Cell A] + 0,
+        "B", [Cell B] + 0,
+        "C", [Cell C] + 0,
+        "D", [Cell D] + 0,
+        "Total", [Cell Total]
+    ),
+    _Slicers,
+    TREATAS ( { _Dept }, DIM_ITEM[DEPARTMENT_NM] )
+)
+ORDER BY [Is Total], DIM_ITEM[CATEGORY_NM]
+
+// D13 Dynamic segmentation: the Total row under each slicer
+EVALUATE
+UNION (
+    CALCULATETABLE (
+        ROW ( "Scope", "1 Whole chain", "A", [Cell A] + 0, "B", [Cell B] + 0, "C", [Cell C] + 0, "D", [Cell D] + 0, "Items", [Cell Total] ),
+        _Slicers
+    ),
+    CALCULATETABLE (
+        ROW ( "Scope", "2 Region = " & _Region, "A", [Cell A] + 0, "B", [Cell B] + 0, "C", [Cell C] + 0, "D", [Cell D] + 0, "Items", [Cell Total] ),
+        _Slicers,
+        TREATAS ( { _Region }, DIM_LOCN[DIVISION_NM] )
+    ),
+    CALCULATETABLE (
+        ROW ( "Scope", "3 Location Type = WAREHOUSE", "A", [Cell A] + 0, "B", [Cell B] + 0, "C", [Cell C] + 0, "D", [Cell D] + 0, "Items", [Cell Total] ),
+        _Slicers,
+        TREATAS ( { "WAREHOUSE" }, DIM_LOCN[LOCN_TYPE] )
+    ),
+    CALCULATETABLE (
+        ROW ( "Scope", "4 Department = " & _Dept, "A", [Cell A] + 0, "B", [Cell B] + 0, "C", [Cell C] + 0, "D", [Cell D] + 0, "Items", [Cell Total] ),
+        _Slicers,
+        TREATAS ( { _Dept }, DIM_ITEM[DEPARTMENT_NM] )
+    )
+)
+ORDER BY [Scope]
+
+// D14 Items whose band changes when the Region slicer is set (1 = A … 4 = D)
+EVALUATE
+VAR _chain =
+    CALCULATETABLE (
+        SUMMARIZECOLUMNS ( DIM_ITEM[ITEM_ID], "Chain band", [Band Code (Item)] ),
+        _Slicers
+    )
+VAR _region =
+    CALCULATETABLE (
+        SUMMARIZECOLUMNS ( DIM_ITEM[ITEM_ID], "Region band", [Band Code (Item)] ),
+        _Slicers,
+        TREATAS ( { _Region }, DIM_LOCN[DIVISION_NM] )
+    )
+RETURN
+    FILTER ( NATURALINNERJOIN ( _chain, _region ), [Chain band] <> [Region band] )
+ORDER BY DIM_ITEM[ITEM_ID]
+
+// D15 Band rule at the cut-offs: running share before the item between 79–81% (A/B) or 94–96% (B/C) (1 = A … 4 = D)
+EVALUATE
+VAR _items =
+    CALCULATETABLE (
+        SUMMARIZECOLUMNS (
+            DIM_ITEM[ITEM_ID],
+            "Item NS", CALCULATE ( [Net Sales], DIM_DAY[Quarter Index] = _SelQ ),
+            "Band code", [Band Code (Item)]
+        ),
+        _Slicers
+    )
+VAR _total = SUMX ( FILTER ( _items, [Item NS] > 0 ), [Item NS] )
+VAR _shares =
+    ADDCOLUMNS (
+        _items,
+        "Start share",
+            VAR _ns = [Item NS]
+            RETURN ROUND ( 100 * DIVIDE ( SUMX ( FILTER ( _items, [Item NS] > _ns && [Item NS] > 0 ), [Item NS] ), _total ), 2 ) + 0
+    )
+RETURN
+    FILTER (
+        _shares,
+        ( [Start share] >= 79 && [Start share] <= 81 ) || ( [Start share] >= 94 && [Start share] <= 96 )
+    )
+ORDER BY [Item NS] DESC
+
+// -----------------------------------------------------------------------------------------------------
+// C. Quarter migration (Page 2 "Items that moved band")
+// -----------------------------------------------------------------------------------------------------
+
+// D16 Moved items per 4-quarter window (window ends at the selected quarter and the four before it)
+EVALUATE
+VAR _windows = GENERATESERIES ( _SelQ - 4, _SelQ, 1 )
+RETURN
+    SELECTCOLUMNS (
+        _windows,
+        "Window",
+            INT ( ( [Value] - 4 ) / 4 ) & " Q" & ( MOD ( [Value] - 4, 4 ) + 1 ) & " -> "
+                & INT ( ( [Value] - 1 ) / 4 ) & " Q" & ( MOD ( [Value] - 1, 4 ) + 1 ),
+        "Moved",
+            VAR _end = [Value]
+            RETURN
+                CALCULATE (
+                    COUNTROWS ( FILTER ( VALUES ( DIM_ITEM[ITEM_ID] ), [Band Moved] = 1 ) ) + 0,
+                    TREATAS ( { ( INT ( ( _end - 1 ) / 4 ), MOD ( _end - 1, 4 ) + 1 ) }, 'Slicer Period'[Year], 'Slicer Period'[Quarter No] )
+                )
+    )
+ORDER BY [Window]
+
+// D17 Moved items in the selected window (Page 2 table) + its title
+EVALUATE
+CALCULATETABLE (
+    FILTER (
+        SUMMARIZECOLUMNS (
+            DIM_ITEM[ITEM_ID],
+            "From", [Band From],
+            "To", [Band To],
+            "Moved", [Band Moved]
+        ),
+        [Moved] = 1
+    ),
+    _Slicers
+)
+ORDER BY DIM_ITEM[ITEM_ID]
+
+// D18 Moved title: selected quarter vs a quarter without 4 quarters of history (2023 Q3)
+EVALUATE
+UNION (
+    CALCULATETABLE ( ROW ( "Selection", "Selected quarter", "Moved Title", [Moved Title] ), _Slicers ),
+    CALCULATETABLE (
+        ROW ( "Selection", "2023 Q3", "Moved Title", [Moved Title] ),
+        TREATAS ( { ( 2023, 3 ) }, 'Slicer Period'[Year], 'Slicer Period'[Quarter No] )
+    )
+)
