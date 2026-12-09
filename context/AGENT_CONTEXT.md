@@ -10,9 +10,10 @@ Attach this file at the start of a new chat when the task is **teaching the pipe
 
 1. Look at [`architecture-Simple view.png`](architecture-Simple%20view.png): the target. Every name comes from it.
 2. Read [`PROGRESS.md`](PROGRESS.md) → this file → [`LESSONS.md`](LESSONS.md) → [`ASSUMPTIONS.md`](ASSUMPTIONS.md) → [`THEORY.md`](THEORY.md) → latest lesson in [`lessons/`](lessons/) (currently [`14_medallion_daily.md`](lessons/14_medallion_daily.md)).
-3. Lesson 14 is the stitch: **one ds-driven daily DAG** + Airflow 3 backfill/Trigger (not five TaskGroups in one run). Lesson format as usual.
+3. **Writing SQL / metrics against Gold** (keep these three small; do not merge into this file): [`schema.md`](schema.md) · [`rules.md`](rules.md) · [`metrics.md`](metrics.md). Live warehouse status: [`final_state.md`](final_state.md).
+4. Lesson 14 is the stitch: **one ds-driven daily DAG** + Airflow 3 backfill/Trigger (not five TaskGroups in one run). Lesson format as usual.
    DAG naming: `dags/NN_<topic>.py`, `dag_id="NN_<topic>"`, tags `["medallion", "NN"]`.
-4. After each lesson: write `context/lessons/NN_<topic>.md`, update `LESSONS.md` + `PROGRESS.md`, THEORY if needed, section 7 here, and `README.md`.
+5. After each lesson: write `context/lessons/NN_<topic>.md`, update `LESSONS.md` + `PROGRESS.md`, THEORY if needed, section 7 here, and `README.md`.
 
 ## 2. The learner
 
@@ -47,6 +48,7 @@ Attach this file at the start of a new chat when the task is **teaching the pipe
 | Dates / L14 runs | Demo window still **10–14 Nov 2026** (add 15 for orphan). DAG `14_medallion_daily`: `schedule="@daily"`, `catchup=False`, `is_paused_upon_creation=True`, `max_active_runs=1`. First task **`generate_landing_day`** writes **this `ds` only**. Drive dates via UI Backfill/Trigger or `airflow backfill create --dag-id 14_medallion_daily --from-date … --to-date …`. Do **not** leave logical date as “today” unless you intend that day |
 | Stages | Internal stage `@my_int_stage` only. **External stage and storage integration dropped** by the learner on 18 Nov (no S3/Azure/GCS): departure 9. Don't teach or write them; list it in README limitations |
 | Auth | Key pair, `AIRFLOW_SVC` `TYPE = SERVICE`; key file `secrets/rsa_key.p8` mounted read-only; connection extra `private_key_file` |
+| Gold query docs | `schema.md` / `rules.md` / `metrics.md` only. `WEEK_OF_YEAR_NUM` = ISO week number; `YEAR_NUM` = calendar (no `iso_year`). PY weeks → `CALENDAR_DT - 364`. Net Sales → `SUM(SALES_AMT - DISCOUNT_AMT)`. Count items by `ITEM_ID` |
 | Connections | Imported from `secrets/connections.json` (template `include/config/connections.example.json`) |
 | Waiting | Teach FileSensor and Assets; **use FileSensor** (mapped ×4, `mode='reschedule'`) plus a `LIST @stage` check |
 | Email | Mailpit container in L11, `smtp_default` |

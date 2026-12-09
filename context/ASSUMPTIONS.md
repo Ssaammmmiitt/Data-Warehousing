@@ -4,6 +4,10 @@ Single place for what this project assumes and why. Update this file when a deci
 Detail lives in [THEORY.md](THEORY.md); the lesson plan is in [LESSONS.md](LESSONS.md); the
 target picture is [architecture-Simple view.png](architecture-Simple%20view.png).
 
+**Querying Gold (reports / SQL agents):** [schema.md](schema.md) · [rules.md](rules.md) · [metrics.md](metrics.md).
+`DIM_DAY.WEEK_OF_YEAR_NUM` is an ISO week number; `YEAR_NUM` is calendar (no `iso_year` column).
+Prior-year week compares use `CALENDAR_DT - 364`, not `YEAR_NUM - 1` + week number.
+
 ---
 
 ## Environment

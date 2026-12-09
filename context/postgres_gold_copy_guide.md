@@ -2,7 +2,7 @@
 
 Short setup: create a Postgres database, build the `gold` schema, then load tables from Snowflake.
 
-Related: [warehouse_schema.md](warehouse_schema.md) · DDL `include/sql/ddl/postgres/gold_schema.sql` · script `evidence/copy_gold_to_postgres.py`
+Related: [schema.md](schema.md) · DDL `include/sql/ddl/postgres/gold_schema.sql` · script `evidence/copy_gold_to_postgres.py`
 
 ---
 
