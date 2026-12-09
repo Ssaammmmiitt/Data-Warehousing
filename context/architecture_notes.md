@@ -1,15 +1,27 @@
 # Costco medallion architecture notes
 
-Assignment 2.2 places the 2.1 Costco star schema into Bronze, Silver and Gold layers. Diagram: `architecture.drawio` (page *Medallion Architecture* has full table structures; page *Simple view* is a one-glance version, explained in `architecture_simple.md`). Inventory: `layer_inventory.csv`. Model DDL: `create_tables.sql`.
+Assignment 2.2 places the 2.1 Costco star schema into Bronze, Silver and Gold layers. Diagram: `architecture.drawio` (page *Medallion Architecture* has full table structures; page *Simple view* is a one-glance version, explained in [`architecture_simple.md`](architecture_simple.md)). Model DDL: `include/sql/ddl/`. Gold query contract for reports and SQL agents: [`schema.md`](schema.md) / [`rules.md`](rules.md) / [`metrics.md`](metrics.md). As-built pipeline and report inventory: [`final_state.md`](final_state.md).
+
+**Snowflake (Dec 2026):** account `KFLGVNL-HWB40045` (`kflgvnl-hwb40045.snowflakecomputing.com`).
+
+| Database | Role |
+|---|---|
+| `MEDALLION_DB` | Live daily ETL (`retail_medallion_daily`, Variable `variables.json`) |
+| `MEDALLION_HIST_DB` | History clone for Power BI; both `.pbip` projects Import `GOLD` via `PBI_READER` / `PBI_READER_ROLE` |
+| `MEDALLION_REPORT_DB` | Earlier 58-day design; **not** the report source (superseded by HIST) |
+
+Schemas on each medallion database: `BRONZE`, `SILVER`, `GOLD`, `AUDIT`.
 
 ## Naming convention
 
-| Table type | Layer | Purpose | Objects |
+| Table type | Layer / schema | Purpose | Objects |
 |---|---|---|---|
-| **STG** | Bronze | Raw landing, no transformation | `STG_SALES`, `STG_INVENTORY`, `STG_ITEM_MASTER`, `STG_STORE_MASTER` |
-| **TMP** | Silver | Clean and compare against target | `TMP_SALES_LINE`, `TMP_CUSTOMER`, `TMP_ITEM_LOC_SNAPSHOT`, `TMP_ITEM_HIER`, `TMP_LOCN_HIER`; rejects in `C_REJ_TABLE` (stored in AUDIT) |
-| **TGT** | Gold | The dimension or fact itself | the 10 `DIM_*` and 3 `FCT_*` tables, keeping their 2.1 names |
-| **Aggregate** | Gold | Rolled-up marts on top of TGT | `AGG_DAILY_ITEM_LOCN_SALES` (+ view `VW_DAILY_ITEM_LOCN_SALES`) |
+| **STG** | Bronze / `BRONZE` | Raw landing, no transformation | `STG_SALES`, `STG_INVENTORY`, `STG_ITEM_MASTER`, `STG_STORE_MASTER` |
+| **TMP** | Silver / `SILVER` | Clean and compare against target | `TMP_SALES_LINE`, `TMP_CUSTOMER`, `TMP_ITEM_LOC_SNAPSHOT`, `TMP_ITEM_HIER`, `TMP_LOCN_HIER`; rejects in `AUDIT.C_REJ_TABLE` |
+| **TGT** | Gold / `GOLD` | The dimension or fact itself | the 10 `DIM_`* and 3 `FCT_*` tables, keeping their 2.1 names |
+| **Aggregate** | Gold / `GOLD` | Rolled-up marts on top of TGT | `AGG_DAILY_ITEM_LOCN_SALES` (+ view `VW_DAILY_ITEM_LOCN_SALES`) |
+
+There is **no** `TMP_QUARANTINE` table and **no** warehouse “report pack” objects. Rejects go to `AUDIT.C_REJ_TABLE`. Power BI builds measures in the Import model; proposed SQL packs (`VW_SALES_REPORT`, `AGG_DAILY_LOCN_SALES`, `VW_ITEM_QUARTER_BAND`) were design notes only.
 
 The incoming `*_YYYYMMDD.csv` files are source files, not tables, so they keep their file names. Each lands into the matching `STG_` table.
 
@@ -23,12 +35,14 @@ The 2.1 model does not name the source files, so four daily drops are defined to
 |---|---|---|---|
 | `sales_YYYYMMDD.csv` | One POS line per row, with member attributes when present | delta | `FCT_SALES`, `DIM_CUSTOMER` |
 | `inventory_YYYYMMDD.csv` | One item at one location for the snapshot day, with on-hand, reserved, in-transit, unit price and promo price | full | `FCT_INVENTORY`; Silver also detects price changes to build `FCT_PRICE` periods |
-| `item_master_YYYYMMDD.csv` | Flattened item, subcategory, category and department | full | `DIM_ITEM`, `DIM_SUBCATEGORY`, `DIM_CATEGORY`, `DIM_DEPARTMENT` |
+| `item_master_YYYYMMDD.csv` | Flattened item, subcategory, category and department (includes `SIZE_NM`, `COLOUR_NM`) | full | `DIM_ITEM`, `DIM_SUBCATEGORY`, `DIM_CATEGORY`, `DIM_DEPARTMENT` |
 | `store_master_YYYYMMDD.csv` | Flattened location, city, region and division | full | `DIM_LOCN`, `DIM_CITY`, `DIM_REGION`, `DIM_DIVISION` |
 
 `DIM_DAY` is generated. It is not a daily drop. The seed file is `seed_dim_day.csv`, version controlled and loaded straight into Gold (see [Departure](#departure-from-the-reference-architecture)).
 
-The assignment wording says 13 tables. The 2.1 model has **14**: 10 dimensions, 3 facts and 1 aggregate. All 14 appear exactly once in the inventory. `VW_DAILY_ITEM_LOCN_SALES` is a Gold Aggregate view (not a physical inventory row). On Gold tables, "partitioning" means a Snowflake clustering key.
+The assignment wording says 13 tables. The 2.1 model has **14**: 10 dimensions, 3 facts and 1 aggregate. All 14 appear exactly once. `VW_DAILY_ITEM_LOCN_SALES` is a Gold Aggregate view (not a physical inventory row). On Gold tables, "partitioning" means a Snowflake clustering key.
+
+**Consumers (as built):** Power BI **Report 1** (Sales Performance — QTD Trading + Running Total) and **Report 2** (Item & Location Distribution — ABC bands). Both Import `MEDALLION_HIST_DB.GOLD`. They read TGT facts/dims (AGG/VW optional). Ad-hoc finance / merchandising / data-science SQL against Gold remains valid but is not a shipped pack.
 
 ## Layer contracts
 
@@ -66,7 +80,7 @@ The assignment wording says 13 tables. The 2.1 model has **14**: 10 dimensions, 
 
 **Guarantees**
 
-- The 2.1 star-schema grain from `model_notes.md`.
+- The 2.1 star-schema grain from `model_notes.md` (plus as-built Size/Colour on `DIM_ITEM`).
 - SCD1 / SCD2 rules as documented in 2.1.
 - Fact foreign keys resolve to a dimension key (or the row stays quarantined).
 - Facts are idempotent on their natural keys: `(TRANSACTION_ID, LINE_NUM)`, `(ITEM_KY, LOCN_KY, SNAPSHOT_DT)`, `(ITEM_KY, LOCN_KY, EFFECTIVE_START_DT)`.
@@ -87,6 +101,7 @@ The assignment wording says 13 tables. The 2.1 model has **14**: 10 dimensions, 
 **Does not guarantee**
 
 - Transaction line detail (`TRANSACTION_ID`, `LINE_NUM`, `CUSTOMER_KY`).
+- Extra report-pack tables beyond AGG + `VW_DAILY_ITEM_LOCN_SALES`.
 
 ## Object placement (exactly once for every 2.1 table)
 
@@ -98,7 +113,7 @@ The assignment wording says 13 tables. The 2.1 model has **14**: 10 dimensions, 
 | `DIM_DAY` | Gold | TGT | Seeded calendar |
 | `FCT_SALES`, `FCT_INVENTORY`, `FCT_PRICE` | Gold | TGT | Atomic facts |
 | `AGG_DAILY_ITEM_LOCN_SALES` | Gold | Aggregate | Rollup for store / item reports |
-| `VW_DAILY_ITEM_LOCN_SALES` | Gold | Aggregate (view) | Live rollup; not in the CSV inventory |
+| `VW_DAILY_ITEM_LOCN_SALES` | Gold | Aggregate (view) | Live rollup over FCT |
 
 Bronze and Silver hold only STG and TMP objects. They are not 2.1 model tables:
 
@@ -116,11 +131,11 @@ Bronze and Silver hold only STG and TMP objects. They are not 2.1 model tables:
 | `TMP_ITEM_LOC_SNAPSHOT` | `snapshot_dt` | full | `inventory_YYYYMMDD.csv` |
 | `TMP_ITEM_HIER` | none | full | `item_master_YYYYMMDD.csv` |
 | `TMP_LOCN_HIER` | none | full | `store_master_YYYYMMDD.csv` |
-| `C_REJ_TABLE` | `ingest_dt` | delta | all (failed rows / files) |
+| `C_REJ_TABLE` (`AUDIT`) | `ingest_dt` | delta | all (failed rows from Silver gates + G7) |
 
 ## Quality gates
 
-At least six rules are required. Ten are defined. Each sits on a named layer boundary and has a failure action of **fail**, **quarantine** or **alert**.
+At least six rules are required. Ten are defined (plus G6b alert-only and G12 on inventory qty). Each sits on a named layer boundary and has a failure action of **fail**, **quarantine** or **alert**.
 
 | # | Boundary | Rule | Failure action |
 |---|---|---|---|
@@ -135,6 +150,8 @@ At least six rules are required. Ten are defined. Each sits on a named layer bou
 | 8 | TMP → TGT | Inventory snapshot row count is within ±20% of the prior day | **fail** (do not publish that day's inventory) |
 | 9 | TGT → Aggregate | `AGG` totals equal `FCT_SALES` totals per `DAY_KY` | **fail** |
 | 10 | TGT | Price periods for the same `(ITEM_KY, LOCN_KY)` do not overlap | **fail** |
+
+As-built task wiring and G11 recon: [`final_state.md`](final_state.md) §10–§12.
 
 ## Retention policy
 
@@ -156,7 +173,7 @@ Partitioning is what makes a single-day reload safe and cheap.
 1. **Land the correction.** Place the corrected file as a new version under `ingest_dt=D`. Keep the bad file; mark it superseded. Do not overwrite Bronze history.
 2. **Rebuild Silver for that ingest.** Overwrite Silver partitions that came from ingest D (`sale_dt` / `snapshot_dt` / full-refresh masters). Lineage columns record which ingest produced each row.
 3. `FCT_SALES`**.** Merge on `(TRANSACTION_ID, LINE_NUM)`. Then recompute `AGG_DAILY_ITEM_LOCN_SALES` only for the `DAY_KY` values touched by the merge (partition prune on `DAY_KY`).
-4. `FCT_INVENTORY`**.** `DELETE` where `SNAPSHOT_DT = D`, then insert the corrected snapshot (partition prune on `SNAPSHOT_DT`).
+4. `FCT_INVENTORY`**.** Soft-close pattern as built (never hard-delete history rows for open versions; rewind SQL handles day D forward). Assignment ideal: replace snapshot D then re-close.
 5. `FCT_PRICE`**.** Re-derive price periods from snapshot D forward for the `(item, location)` pairs that changed. No date partition: a period spans many days, so rewrite by business key, not by day folder.
 6. **SCD2 dimensions.** Roll back versions opened or closed on D (using `EFFECTIVE_START_DT` / `UPDATE_TS`), then re-apply the master files for D.
 7. `DIM_CUSTOMER`**.** SCD1 merge from the corrected sales extract for D.
@@ -176,17 +193,19 @@ Why this works with the chosen partitioning:
 
 **Justification:** The calendar is generated deterministically (`DAY_KY = YYYYMMDD`). There is no external system of record and nothing "raw" to preserve or cleanse. Routing it through Bronze and Silver would create two extra copies with no audit value. Traceability is kept by version-controlling the generator and `seed_dim_day.csv`. On the diagram the seed arrow bypasses Bronze and Silver and is labelled as the departure.
 
+Other as-built departures (soft-close inventory, physical `C_REJ_TABLE`, `ITEM_DESC` SCD1 inside SCD2 `DIM_ITEM`) are catalogued in [`final_state.md`](final_state.md).
+
 ## Acceptance checklist
 
 | Criterion | How it is met |
 |---|---|
-| Sources, three layers and consumers all shown | `architecture.drawio`: four drops → Bronze (STG) → Silver (TMP) → Gold (TGT → Aggregate) → consumers |
-| Naming convention STG / TMP / TGT / Aggregate | Naming convention section; table names and lane titles on both diagram pages; `Table type` column in `layer_inventory.csv` |
-| Every 2.1 object appears exactly once | 10 DIM + 3 FCT in Gold TGT; 1 AGG in Gold Aggregate; see `layer_inventory.csv` |
-| Format, partitioning and load pattern recorded | Every inventory row; also annotated on diagram boxes |
-| Contracts written out | Layer contracts section above |
+| Sources, three layers and consumers all shown | `architecture.drawio`: four drops → Bronze (STG) → Silver (TMP) → Gold (TGT → Aggregate) → Power BI Reports 1 & 2 on HIST |
+| Naming convention STG / TMP / TGT / Aggregate | Naming convention section; table names and lane titles on both diagram pages |
+| Every 2.1 object appears exactly once | 10 DIM + 3 FCT in Gold TGT; 1 AGG (+ VW) in Gold Aggregate |
+| Format, partitioning and load pattern recorded | Annotated on diagram boxes; DDL under `include/sql/ddl/` |
+| Contracts written out | Layer contracts section above; query rules in `rules.md` |
 | At least six quality gates with fail / quarantine / alert | Ten gates in the quality table |
 | Retention per layer | Retention policy table |
-| Reload policy for one bad day | Reload policy section; tied to partitioning |
+| Reload policy for one bad day | Reload policy section; tied to partitioning; as-built rewind in `final_state.md` §12 |
 | One justified departure | `DIM_DAY` seed bypass |
 | It works given the partitioning | Reload steps prune by `ingest_dt`, `sale_dt`, `snapshot_dt`, `DAY_KY`, `SNAPSHOT_DT` |

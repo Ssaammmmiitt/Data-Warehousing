@@ -8,6 +8,15 @@ Runbook: [context/runbook.md](context/runbook.md)
 
 ![Architecture, simple view](context/architecture-Simple%20view.png)
 
+<details>
+<summary>Full column-level diagram (Medallion Architecture page)</summary>
+
+![Architecture, medallion](context/architecture-Medallion%20Architecture.png)
+
+</details>
+
+Source: [`context/architecture.drawio`](context/architecture.drawio) · notes: [`architecture_simple.md`](context/architecture_simple.md), [`architecture_notes.md`](context/architecture_notes.md)
+
 **Data path:** Source files → Bronze (STG) → Silver (TMP) → Gold TGT → Gold Aggregate → Consumers
 
 ### DAG structure (`retail_medallion_daily`)

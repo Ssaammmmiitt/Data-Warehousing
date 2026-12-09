@@ -43,10 +43,10 @@ host is retired. See [snowflake_migration_guide.md](snowflake_migration_guide.md
 | Table type | Layer / schema | Promise | Tables |
 |---|---|---|---|
 | **STG** | Bronze / `BRONZE` | Land as-is | `STG_SALES`, `STG_INVENTORY`, `STG_ITEM_MASTER`, `STG_STORE_MASTER` |
-| **TMP** | Silver / `SILVER` | Typed, deduped, compared to TGT; rejects to quarantine | `TMP_SALES_LINE`, `TMP_CUSTOMER`, `TMP_ITEM_LOC_SNAPSHOT`, `TMP_ITEM_HIER`, `TMP_LOCN_HIER`, `TMP_QUARANTINE` |
+| **TMP** | Silver / `SILVER` | Typed, deduped, compared to TGT; rejects to quarantine | `TMP_SALES_LINE`, `TMP_CUSTOMER`, `TMP_ITEM_LOC_SNAPSHOT`, `TMP_ITEM_HIER`, `TMP_LOCN_HIER` |
 | **TGT** | Gold / `GOLD` | Star schema, SCD rules, FKs resolve | 10 `DIM_*` + `FCT_SALES`, `FCT_INVENTORY`, `FCT_PRICE` |
-| **Aggregate** | Gold / `GOLD` | Totals tie to `FCT_SALES` | `AGG_DAILY_ITEM_LOCN_SALES`, `VW_DAILY_ITEM_LOCN_SALES` |
-| — | `AUDIT` | Gate results and reconciliation | `RECON_DAILY_NET_SALES` (L11) |
+| **Aggregate** | Gold / `GOLD` | Totals tie to `FCT_SALES` | `AGG_DAILY_ITEM_LOCN_SALES`, `VW_DAILY_ITEM_LOCN_SALES` (no warehouse report packs) |
+| — | `AUDIT` | Rejects, gates, recon, control | `C_REJ_TABLE`, `C_BATCH_*`, `C_PARAM`, `C_LOAD_DATES`, `RECON_DAILY_CHECKS` |
 
 - **Source files** keep their names: `sales_`, `inventory_`, `item_master_`, `store_master_YYYYMMDD.csv`.
 - **STG lineage:** `_INGEST_DT`, `_SOURCE_FILE`, `_SOURCE_ROW_NUM`, `_INGEST_TS`, `_BATCH_ID`.

@@ -10,7 +10,7 @@
         <mxCell id="lane_brz" value="&lt;font style='font-size:26px'&gt;&lt;b&gt;2. BRONZE  ·  STG&lt;/b&gt;&lt;/font&gt;&lt;br&gt;&lt;font style='font-size:14px'&gt;Raw landing, no transformation  |  CSV  |  partition: ingest_dt  |  retention 400 days&lt;/font&gt;" style="swimlane;html=1;whiteSpace=wrap;startSize=120;fillColor=#8B4513;swimlaneFillColor=#F6E3D4;strokeColor=#8B4513;strokeWidth=3;fontColor=#FFFFFF;rounded=1;arcSize=2;collapsible=0;container=1;verticalAlign=middle;" vertex="1" parent="1">
           <mxGeometry x="760" y="260" width="640" height="2840" as="geometry" />
         </mxCell>
-        <mxCell id="lane_slv" value="&lt;font style='font-size:26px'&gt;&lt;b&gt;3. SILVER  ·  TMP&lt;/b&gt;&lt;/font&gt;&lt;br&gt;&lt;font style='font-size:14px'&gt;Clean and compare against target  |  Parquet  |  retention 3 years&lt;/font&gt;" style="swimlane;html=1;whiteSpace=wrap;startSize=120;fillColor=#546E7A;swimlaneFillColor=#EDF1F4;strokeColor=#546E7A;strokeWidth=3;fontColor=#FFFFFF;rounded=1;arcSize=2;collapsible=0;container=1;verticalAlign=middle;" vertex="1" parent="1">
+        <mxCell id="lane_slv" value="&lt;font style='font-size:26px'&gt;&lt;b&gt;3. SILVER  ·  TMP&lt;/b&gt;&lt;/font&gt;&lt;br&gt;&lt;font style='font-size:14px'&gt;Clean and compare against target  |  Snowflake tables  |  retention 3 years&lt;/font&gt;" style="swimlane;html=1;whiteSpace=wrap;startSize=120;fillColor=#546E7A;swimlaneFillColor=#EDF1F4;strokeColor=#546E7A;strokeWidth=3;fontColor=#FFFFFF;rounded=1;arcSize=2;collapsible=0;container=1;verticalAlign=middle;" vertex="1" parent="1">
           <mxGeometry x="1700" y="260" width="640" height="2840" as="geometry" />
         </mxCell>
         <mxCell id="lane_gold" value="&lt;font style='font-size:26px'&gt;&lt;b&gt;4. GOLD  ·  TGT&lt;/b&gt;&lt;/font&gt;&lt;br&gt;&lt;font style='font-size:14px'&gt;The dimensions and facts themselves  |  Snowflake tables  |  partition = clustering key  |  retention 7 years&lt;/font&gt;" style="swimlane;html=1;whiteSpace=wrap;startSize=120;fillColor=#B8860B;swimlaneFillColor=#FFF6DA;strokeColor=#B8860B;strokeWidth=3;fontColor=#FFFFFF;rounded=1;arcSize=2;collapsible=0;container=1;verticalAlign=middle;" vertex="1" parent="1">
@@ -19,7 +19,7 @@
         <mxCell id="lane_mrt" value="&lt;font style='font-size:26px'&gt;&lt;b&gt;5. GOLD  ·  AGGREGATE&lt;/b&gt;&lt;/font&gt;&lt;br&gt;&lt;font style='font-size:14px'&gt;Rolled-up marts on top of TGT  |  retention 3 years&lt;/font&gt;" style="swimlane;html=1;whiteSpace=wrap;startSize=120;fillColor=#8D6E00;swimlaneFillColor=#FFF6DA;strokeColor=#8D6E00;strokeWidth=3;fontColor=#FFFFFF;rounded=1;arcSize=2;collapsible=0;container=1;verticalAlign=middle;" vertex="1" parent="1">
           <mxGeometry x="6960" y="260" width="720" height="2840" as="geometry" />
         </mxCell>
-        <mxCell id="lane_con" value="&lt;font style='font-size:26px'&gt;&lt;b&gt;6. CONSUMERS&lt;/b&gt;&lt;/font&gt;&lt;br&gt;&lt;font style='font-size:14px'&gt;Who reads the data&lt;/font&gt;" style="swimlane;html=1;whiteSpace=wrap;startSize=120;fillColor=#6A1B9A;swimlaneFillColor=#F3E5F5;strokeColor=#6A1B9A;strokeWidth=3;fontColor=#FFFFFF;rounded=1;arcSize=2;collapsible=0;container=1;verticalAlign=middle;" vertex="1" parent="1">
+        <mxCell id="lane_con" value="&lt;font style='font-size:26px'&gt;&lt;b&gt;6. CONSUMERS&lt;/b&gt;&lt;/font&gt;&lt;br&gt;&lt;font style='font-size:14px'&gt;Power BI Import · MEDALLION_HIST_DB.GOLD · PBI_READER&lt;/font&gt;" style="swimlane;html=1;whiteSpace=wrap;startSize=120;fillColor=#6A1B9A;swimlaneFillColor=#F3E5F5;strokeColor=#6A1B9A;strokeWidth=3;fontColor=#FFFFFF;rounded=1;arcSize=2;collapsible=0;container=1;verticalAlign=middle;" vertex="1" parent="1">
           <mxGeometry x="7940" y="260" width="520" height="2840" as="geometry" />
         </mxCell>
         <mxCell id="brz_sales_b" value="CSV | ingest_dt | delta" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#8B4513;fontColor=#143642;fontSize=13;fontStyle=1;align=left;spacingLeft=8;arcSize=30;" vertex="1" parent="lane_brz">
@@ -542,7 +542,7 @@
           <mxGeometry x="80" y="1206" width="480" height="30" as="geometry" />
         </mxCell>
         <mxCell id="brz_item" value="STG_ITEM_MASTER" style="shape=table;startSize=34;container=1;collapsible=0;childLayout=tableLayout;fixedRows=1;rowLines=0;fontStyle=1;align=center;resizeLast=1;html=1;fillColor=#A0522D;strokeColor=#8B4513;fontColor=#FFFFFF;fontSize=14;rounded=0;" vertex="1" parent="lane_brz">
-          <mxGeometry x="80" y="1246" width="480" height="476" as="geometry" />
+          <mxGeometry x="80" y="1246" width="480" height="528" as="geometry" />
         </mxCell>
         <mxCell id="brz_item_r0" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=#FBEFE6;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;strokeColor=#8B4513;" vertex="1" parent="brz_item">
           <mxGeometry y="34" width="480" height="26" as="geometry" />
@@ -814,8 +814,44 @@
             <mxRectangle width="180" height="26" as="alternateBounds" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="brz_item_r15" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=#FBEFE6;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;strokeColor=#8B4513;" vertex="1" parent="brz_item">
+        <mxCell id="brz_item_size" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=#FBEFE6;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;strokeColor=#8B4513;" vertex="1" parent="brz_item">
           <mxGeometry y="424" width="480" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="brz_item_size_c0" value="" style="shape=partialRectangle;connectable=0;fillColor=#FBEFE6;top=0;left=0;bottom=0;right=0;overflow=hidden;whiteSpace=wrap;html=1;fontColor=#143642;fontSize=12;fontStyle=1;" vertex="1" parent="brz_item_size">
+          <mxGeometry x="0" width="60" height="26" as="geometry">
+            <mxRectangle width="60" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="brz_item_size_c1" value="SIZE_NM" style="shape=partialRectangle;connectable=0;fillColor=#FBEFE6;top=0;left=0;bottom=0;right=0;overflow=hidden;whiteSpace=wrap;html=1;fontColor=#143642;fontSize=12;align=left;spacingLeft=6;" vertex="1" parent="brz_item_size">
+          <mxGeometry x="60" width="240" height="26" as="geometry">
+            <mxRectangle width="240" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="brz_item_size_c2" value="VARCHAR" style="shape=partialRectangle;connectable=0;fillColor=#FBEFE6;top=0;left=0;bottom=0;right=0;overflow=hidden;whiteSpace=wrap;html=1;fontColor=#143642;fontSize=12;align=left;spacingLeft=6;fontColor=#555555;" vertex="1" parent="brz_item_size">
+          <mxGeometry x="300" width="180" height="26" as="geometry">
+            <mxRectangle width="180" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="brz_item_colour" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=#FBEFE6;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;strokeColor=#8B4513;" vertex="1" parent="brz_item">
+          <mxGeometry y="450" width="480" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="brz_item_colour_c0" value="" style="shape=partialRectangle;connectable=0;fillColor=#FBEFE6;top=0;left=0;bottom=0;right=0;overflow=hidden;whiteSpace=wrap;html=1;fontColor=#143642;fontSize=12;fontStyle=1;" vertex="1" parent="brz_item_colour">
+          <mxGeometry x="0" width="60" height="26" as="geometry">
+            <mxRectangle width="60" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="brz_item_colour_c1" value="COLOUR_NM" style="shape=partialRectangle;connectable=0;fillColor=#FBEFE6;top=0;left=0;bottom=0;right=0;overflow=hidden;whiteSpace=wrap;html=1;fontColor=#143642;fontSize=12;align=left;spacingLeft=6;" vertex="1" parent="brz_item_colour">
+          <mxGeometry x="60" width="240" height="26" as="geometry">
+            <mxRectangle width="240" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="brz_item_colour_c2" value="VARCHAR" style="shape=partialRectangle;connectable=0;fillColor=#FBEFE6;top=0;left=0;bottom=0;right=0;overflow=hidden;whiteSpace=wrap;html=1;fontColor=#143642;fontSize=12;align=left;spacingLeft=6;fontColor=#555555;" vertex="1" parent="brz_item_colour">
+          <mxGeometry x="300" width="180" height="26" as="geometry">
+            <mxRectangle width="180" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="brz_item_r15" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=#FBEFE6;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;strokeColor=#8B4513;" vertex="1" parent="brz_item">
+          <mxGeometry y="476" width="480" height="26" as="geometry" />
         </mxCell>
         <mxCell id="brz_item_r15_c0" value="Lineage" style="shape=partialRectangle;connectable=0;fillColor=#FBEFE6;top=0;left=0;bottom=0;right=0;overflow=hidden;whiteSpace=wrap;html=1;fontColor=#143642;fontSize=12;fontStyle=1;" vertex="1" parent="brz_item_r15">
           <mxGeometry x="0" width="60" height="26" as="geometry">
@@ -833,7 +869,7 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="brz_item_r16" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=#FBEFE6;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;strokeColor=#8B4513;" vertex="1" parent="brz_item">
-          <mxGeometry y="450" width="480" height="26" as="geometry" />
+          <mxGeometry y="502" width="480" height="26" as="geometry" />
         </mxCell>
         <mxCell id="brz_item_r16_c0" value="Lineage" style="shape=partialRectangle;connectable=0;fillColor=#FBEFE6;top=0;left=0;bottom=0;right=0;overflow=hidden;whiteSpace=wrap;html=1;fontColor=#143642;fontSize=12;fontStyle=1;" vertex="1" parent="brz_item_r16">
           <mxGeometry x="0" width="60" height="26" as="geometry">
@@ -1144,7 +1180,7 @@
             <mxRectangle width="180" height="26" as="alternateBounds" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="slv_sales_b" value="Parquet | sale_dt | delta" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#546E7A;fontColor=#143642;fontSize=13;fontStyle=1;align=left;spacingLeft=8;arcSize=30;" vertex="1" parent="lane_slv">
+        <mxCell id="slv_sales_b" value="table | sale_dt | delta" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#546E7A;fontColor=#143642;fontSize=13;fontStyle=1;align=left;spacingLeft=8;arcSize=30;" vertex="1" parent="lane_slv">
           <mxGeometry x="80" y="170" width="480" height="30" as="geometry" />
         </mxCell>
         <mxCell id="slv_sales" value="TMP_SALES_LINE" style="shape=table;startSize=34;container=1;collapsible=0;childLayout=tableLayout;fixedRows=1;rowLines=0;fontStyle=1;align=center;resizeLast=1;html=1;fillColor=#607D8B;strokeColor=#78909C;fontColor=#FFFFFF;fontSize=14;rounded=0;" vertex="1" parent="lane_slv">
@@ -1402,7 +1438,7 @@
             <mxRectangle width="180" height="24" as="alternateBounds" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="slv_cust_b" value="Parquet | none | delta" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#546E7A;fontColor=#143642;fontSize=13;fontStyle=1;align=left;spacingLeft=8;arcSize=30;" vertex="1" parent="lane_slv">
+        <mxCell id="slv_cust_b" value="table | none | delta" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#546E7A;fontColor=#143642;fontSize=13;fontStyle=1;align=left;spacingLeft=8;arcSize=30;" vertex="1" parent="lane_slv">
           <mxGeometry x="80" y="640" width="480" height="30" as="geometry" />
         </mxCell>
         <mxCell id="slv_cust" value="TMP_CUSTOMER" style="shape=table;startSize=34;container=1;collapsible=0;childLayout=tableLayout;fixedRows=1;rowLines=0;fontStyle=1;align=center;resizeLast=1;html=1;fillColor=#607D8B;strokeColor=#78909C;fontColor=#FFFFFF;fontSize=14;rounded=0;" vertex="1" parent="lane_slv">
@@ -1534,7 +1570,7 @@
             <mxRectangle width="180" height="24" as="alternateBounds" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="slv_snap_b" value="Parquet | snapshot_dt | full" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#546E7A;fontColor=#143642;fontSize=13;fontStyle=1;align=left;spacingLeft=8;arcSize=30;" vertex="1" parent="lane_slv">
+        <mxCell id="slv_snap_b" value="table | snapshot_dt | full" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#546E7A;fontColor=#143642;fontSize=13;fontStyle=1;align=left;spacingLeft=8;arcSize=30;" vertex="1" parent="lane_slv">
           <mxGeometry x="80" y="942" width="480" height="30" as="geometry" />
         </mxCell>
         <mxCell id="slv_snap" value="TMP_ITEM_LOC_SNAPSHOT" style="shape=table;startSize=34;container=1;collapsible=0;childLayout=tableLayout;fixedRows=1;rowLines=0;fontStyle=1;align=center;resizeLast=1;html=1;fillColor=#607D8B;strokeColor=#78909C;fontColor=#FFFFFF;fontSize=14;rounded=0;" vertex="1" parent="lane_slv">
@@ -1720,11 +1756,11 @@
             <mxRectangle width="180" height="24" as="alternateBounds" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="slv_item_b" value="Parquet | none | full" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#546E7A;fontColor=#143642;fontSize=13;fontStyle=1;align=left;spacingLeft=8;arcSize=30;" vertex="1" parent="lane_slv">
+        <mxCell id="slv_item_b" value="table | none | full" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#546E7A;fontColor=#143642;fontSize=13;fontStyle=1;align=left;spacingLeft=8;arcSize=30;" vertex="1" parent="lane_slv">
           <mxGeometry x="80" y="1316" width="480" height="30" as="geometry" />
         </mxCell>
         <mxCell id="slv_item" value="TMP_ITEM_HIER" style="shape=table;startSize=34;container=1;collapsible=0;childLayout=tableLayout;fixedRows=1;rowLines=0;fontStyle=1;align=center;resizeLast=1;html=1;fillColor=#607D8B;strokeColor=#78909C;fontColor=#FFFFFF;fontSize=14;rounded=0;" vertex="1" parent="lane_slv">
-          <mxGeometry x="80" y="1356" width="480" height="418" as="geometry" />
+          <mxGeometry x="80" y="1356" width="480" height="466" as="geometry" />
         </mxCell>
         <mxCell id="slv_item_r0" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=#FFFFFF;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;strokeColor=#78909C;" vertex="1" parent="slv_item">
           <mxGeometry y="34" width="480" height="24" as="geometry" />
@@ -1996,8 +2032,44 @@
             <mxRectangle width="180" height="24" as="alternateBounds" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="slv_item_r15" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=#FFFFFF;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;strokeColor=#78909C;" vertex="1" parent="slv_item">
+        <mxCell id="slv_item_size" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=#FFFFFF;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;strokeColor=#78909C;" vertex="1" parent="slv_item">
           <mxGeometry y="394" width="480" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="slv_item_size_c0" value="" style="shape=partialRectangle;connectable=0;fillColor=#FFFFFF;top=0;left=0;bottom=0;right=0;overflow=hidden;whiteSpace=wrap;html=1;fontColor=#143642;fontSize=12;fontStyle=1;" vertex="1" parent="slv_item_size">
+          <mxGeometry x="0" width="60" height="24" as="geometry">
+            <mxRectangle width="60" height="24" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="slv_item_size_c1" value="SIZE_NM" style="shape=partialRectangle;connectable=0;fillColor=#FFFFFF;top=0;left=0;bottom=0;right=0;overflow=hidden;whiteSpace=wrap;html=1;fontColor=#143642;fontSize=12;align=left;spacingLeft=6;" vertex="1" parent="slv_item_size">
+          <mxGeometry x="60" width="240" height="24" as="geometry">
+            <mxRectangle width="240" height="24" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="slv_item_size_c2" value="VARCHAR(50)" style="shape=partialRectangle;connectable=0;fillColor=#FFFFFF;top=0;left=0;bottom=0;right=0;overflow=hidden;whiteSpace=wrap;html=1;fontColor=#143642;fontSize=12;align=left;spacingLeft=6;fontColor=#555555;" vertex="1" parent="slv_item_size">
+          <mxGeometry x="300" width="180" height="24" as="geometry">
+            <mxRectangle width="180" height="24" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="slv_item_colour" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=#FFFFFF;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;strokeColor=#78909C;" vertex="1" parent="slv_item">
+          <mxGeometry y="418" width="480" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="slv_item_colour_c0" value="" style="shape=partialRectangle;connectable=0;fillColor=#FFFFFF;top=0;left=0;bottom=0;right=0;overflow=hidden;whiteSpace=wrap;html=1;fontColor=#143642;fontSize=12;fontStyle=1;" vertex="1" parent="slv_item_colour">
+          <mxGeometry x="0" width="60" height="24" as="geometry">
+            <mxRectangle width="60" height="24" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="slv_item_colour_c1" value="COLOUR_NM" style="shape=partialRectangle;connectable=0;fillColor=#FFFFFF;top=0;left=0;bottom=0;right=0;overflow=hidden;whiteSpace=wrap;html=1;fontColor=#143642;fontSize=12;align=left;spacingLeft=6;" vertex="1" parent="slv_item_colour">
+          <mxGeometry x="60" width="240" height="24" as="geometry">
+            <mxRectangle width="240" height="24" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="slv_item_colour_c2" value="VARCHAR(50)" style="shape=partialRectangle;connectable=0;fillColor=#FFFFFF;top=0;left=0;bottom=0;right=0;overflow=hidden;whiteSpace=wrap;html=1;fontColor=#143642;fontSize=12;align=left;spacingLeft=6;fontColor=#555555;" vertex="1" parent="slv_item_colour">
+          <mxGeometry x="300" width="180" height="24" as="geometry">
+            <mxRectangle width="180" height="24" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="slv_item_r15" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=#FFFFFF;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;strokeColor=#78909C;" vertex="1" parent="slv_item">
+          <mxGeometry y="442" width="480" height="24" as="geometry" />
         </mxCell>
         <mxCell id="slv_item_r15_c0" value="Lineage" style="shape=partialRectangle;connectable=0;fillColor=#FFFFFF;top=0;left=0;bottom=0;right=0;overflow=hidden;whiteSpace=wrap;html=1;fontColor=#143642;fontSize=12;fontStyle=1;" vertex="1" parent="slv_item_r15">
           <mxGeometry x="0" width="60" height="24" as="geometry">
@@ -2014,7 +2086,7 @@
             <mxRectangle width="180" height="24" as="alternateBounds" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="slv_locn_b" value="Parquet | none | full" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#546E7A;fontColor=#143642;fontSize=13;fontStyle=1;align=left;spacingLeft=8;arcSize=30;" vertex="1" parent="lane_slv">
+        <mxCell id="slv_locn_b" value="table | none | full" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#546E7A;fontColor=#143642;fontSize=13;fontStyle=1;align=left;spacingLeft=8;arcSize=30;" vertex="1" parent="lane_slv">
           <mxGeometry x="80" y="1834" width="480" height="30" as="geometry" />
         </mxCell>
         <mxCell id="slv_locn" value="TMP_LOCN_HIER" style="shape=table;startSize=34;container=1;collapsible=0;childLayout=tableLayout;fixedRows=1;rowLines=0;fontStyle=1;align=center;resizeLast=1;html=1;fillColor=#607D8B;strokeColor=#78909C;fontColor=#FFFFFF;fontSize=14;rounded=0;" vertex="1" parent="lane_slv">
@@ -2290,10 +2362,10 @@
             <mxRectangle width="180" height="24" as="alternateBounds" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="slv_q_b" value="Parquet | ingest_dt | delta  (kept 90 days)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#B85450;fontColor=#143642;fontSize=13;fontStyle=1;align=left;spacingLeft=8;arcSize=30;" vertex="1" parent="lane_slv">
+        <mxCell id="slv_q_b" value="Snowflake | ingest_dt | delta  (AUDIT · 90 days)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#B85450;fontColor=#143642;fontSize=13;fontStyle=1;align=left;spacingLeft=8;arcSize=30;" vertex="1" parent="lane_slv">
           <mxGeometry x="80" y="2328" width="480" height="30" as="geometry" />
         </mxCell>
-        <mxCell id="slv_q" value="TMP_QUARANTINE" style="shape=table;startSize=34;container=1;collapsible=0;childLayout=tableLayout;fixedRows=1;rowLines=0;fontStyle=1;align=center;resizeLast=1;html=1;fillColor=#B85450;strokeColor=#B85450;fontColor=#FFFFFF;fontSize=14;rounded=0;" vertex="1" parent="lane_slv">
+        <mxCell id="slv_q" value="C_REJ_TABLE (AUDIT)" style="shape=table;startSize=34;container=1;collapsible=0;childLayout=tableLayout;fixedRows=1;rowLines=0;fontStyle=1;align=center;resizeLast=1;html=1;fillColor=#B85450;strokeColor=#B85450;fontColor=#FFFFFF;fontSize=14;rounded=0;" vertex="1" parent="lane_slv">
           <mxGeometry x="80" y="2368" width="480" height="202" as="geometry" />
         </mxCell>
         <mxCell id="slv_q_r0" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=#FDECEA;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;strokeColor=#B85450;" vertex="1" parent="slv_q">
@@ -3017,7 +3089,7 @@
           <mxGeometry x="1560" y="380" width="330" height="30" as="geometry" />
         </mxCell>
         <mxCell id="FkrYSAVYgd9Qhf3JwcHr-163" parent="lane_gold" style="shape=table;startSize=30;container=1;collapsible=1;childLayout=tableLayout;fixedRows=1;rowLines=0;fontStyle=1;align=center;resizeLast=1;html=1;verticalAlign=middle;fillColor=#FAE5C7;strokeColor=#0F8B8D;rounded=0;labelBackgroundColor=none;fontColor=#143642;fontSize=15;" value="DIM_ITEM" vertex="1">
-          <mxGeometry height="430" width="480" x="2280" y="420" as="geometry" />
+          <mxGeometry height="490" width="480" x="2280" y="420" as="geometry" />
         </mxCell>
         <mxCell id="FkrYSAVYgd9Qhf3JwcHr-164" parent="FkrYSAVYgd9Qhf3JwcHr-163" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=#FAE5C7;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=1;align=center;verticalAlign=middle;strokeColor=#0F8B8D;rounded=0;labelBackgroundColor=none;fontColor=#143642;" value="" vertex="1">
           <mxGeometry height="40" width="480" y="30" as="geometry" />
@@ -3163,8 +3235,44 @@
             <mxRectangle height="30" width="180" as="alternateBounds" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="FkrYSAVYgd9Qhf3JwcHr-188" parent="FkrYSAVYgd9Qhf3JwcHr-163" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=#FAE5C7;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;align=center;verticalAlign=middle;strokeColor=#0F8B8D;rounded=0;labelBackgroundColor=none;fontColor=#143642;" value="" vertex="1">
+        <mxCell id="dim_item_size" parent="FkrYSAVYgd9Qhf3JwcHr-163" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=#FAE5C7;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;align=center;verticalAlign=middle;strokeColor=#0F8B8D;rounded=0;labelBackgroundColor=none;fontColor=#143642;" value="" vertex="1">
           <mxGeometry height="30" width="480" y="280" as="geometry" />
+        </mxCell>
+        <mxCell id="dim_item_size_a" parent="dim_item_size" style="shape=partialRectangle;connectable=0;fillColor=#FAE5C7;top=0;left=0;bottom=0;right=0;editable=1;overflow=hidden;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;strokeColor=#0F8B8D;rounded=0;labelBackgroundColor=none;fontColor=#143642;" value="Attr" vertex="1">
+          <mxGeometry height="30" width="60" as="geometry">
+            <mxRectangle height="30" width="60" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dim_item_size_b" parent="dim_item_size" style="shape=partialRectangle;connectable=0;fillColor=#FAE5C7;top=0;left=0;bottom=0;right=0;align=center;spacingLeft=6;overflow=hidden;whiteSpace=wrap;html=1;verticalAlign=middle;strokeColor=#0F8B8D;rounded=0;labelBackgroundColor=none;fontColor=#143642;" value="SIZE_NM" vertex="1">
+          <mxGeometry height="30" width="240" x="60" as="geometry">
+            <mxRectangle height="30" width="240" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dim_item_size_c" parent="dim_item_size" style="shape=partialRectangle;connectable=0;fillColor=#FAE5C7;top=0;left=0;bottom=0;right=0;align=center;spacingLeft=6;overflow=hidden;whiteSpace=wrap;html=1;verticalAlign=middle;strokeColor=#0F8B8D;rounded=0;labelBackgroundColor=none;fontColor=#143642;" value="VARCHAR(50)" vertex="1">
+          <mxGeometry height="30" width="180" x="300" as="geometry">
+            <mxRectangle height="30" width="180" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dim_item_colour" parent="FkrYSAVYgd9Qhf3JwcHr-163" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=#FAE5C7;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;align=center;verticalAlign=middle;strokeColor=#0F8B8D;rounded=0;labelBackgroundColor=none;fontColor=#143642;" value="" vertex="1">
+          <mxGeometry height="30" width="480" y="310" as="geometry" />
+        </mxCell>
+        <mxCell id="dim_item_colour_a" parent="dim_item_colour" style="shape=partialRectangle;connectable=0;fillColor=#FAE5C7;top=0;left=0;bottom=0;right=0;editable=1;overflow=hidden;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;strokeColor=#0F8B8D;rounded=0;labelBackgroundColor=none;fontColor=#143642;" value="Attr" vertex="1">
+          <mxGeometry height="30" width="60" as="geometry">
+            <mxRectangle height="30" width="60" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dim_item_colour_b" parent="dim_item_colour" style="shape=partialRectangle;connectable=0;fillColor=#FAE5C7;top=0;left=0;bottom=0;right=0;align=center;spacingLeft=6;overflow=hidden;whiteSpace=wrap;html=1;verticalAlign=middle;strokeColor=#0F8B8D;rounded=0;labelBackgroundColor=none;fontColor=#143642;" value="COLOUR_NM" vertex="1">
+          <mxGeometry height="30" width="240" x="60" as="geometry">
+            <mxRectangle height="30" width="240" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dim_item_colour_c" parent="dim_item_colour" style="shape=partialRectangle;connectable=0;fillColor=#FAE5C7;top=0;left=0;bottom=0;right=0;align=center;spacingLeft=6;overflow=hidden;whiteSpace=wrap;html=1;verticalAlign=middle;strokeColor=#0F8B8D;rounded=0;labelBackgroundColor=none;fontColor=#143642;" value="VARCHAR(50)" vertex="1">
+          <mxGeometry height="30" width="180" x="300" as="geometry">
+            <mxRectangle height="30" width="180" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="FkrYSAVYgd9Qhf3JwcHr-188" parent="FkrYSAVYgd9Qhf3JwcHr-163" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=#FAE5C7;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;align=center;verticalAlign=middle;strokeColor=#0F8B8D;rounded=0;labelBackgroundColor=none;fontColor=#143642;" value="" vertex="1">
+          <mxGeometry height="30" width="480" y="340" as="geometry" />
         </mxCell>
         <mxCell id="FkrYSAVYgd9Qhf3JwcHr-189" parent="FkrYSAVYgd9Qhf3JwcHr-188" style="shape=partialRectangle;connectable=0;fillColor=#FAE5C7;top=0;left=0;bottom=0;right=0;editable=1;overflow=hidden;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;strokeColor=#0F8B8D;rounded=0;labelBackgroundColor=none;fontColor=#143642;" value="SCD2 Control" vertex="1">
           <mxGeometry height="30" width="60" as="geometry">
@@ -3182,7 +3290,7 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="FkrYSAVYgd9Qhf3JwcHr-192" parent="FkrYSAVYgd9Qhf3JwcHr-163" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=#FAE5C7;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;align=center;verticalAlign=middle;strokeColor=#0F8B8D;rounded=0;labelBackgroundColor=none;fontColor=#143642;" value="" vertex="1">
-          <mxGeometry height="30" width="480" y="310" as="geometry" />
+          <mxGeometry height="30" width="480" y="370" as="geometry" />
         </mxCell>
         <mxCell id="FkrYSAVYgd9Qhf3JwcHr-193" parent="FkrYSAVYgd9Qhf3JwcHr-192" style="shape=partialRectangle;connectable=0;fillColor=#FAE5C7;top=0;left=0;bottom=0;right=0;editable=1;overflow=hidden;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;strokeColor=#0F8B8D;rounded=0;labelBackgroundColor=none;fontColor=#143642;" value="SCD2 Control" vertex="1">
           <mxGeometry height="30" width="60" as="geometry">
@@ -3200,7 +3308,7 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="FkrYSAVYgd9Qhf3JwcHr-196" parent="FkrYSAVYgd9Qhf3JwcHr-163" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=#FAE5C7;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;align=center;verticalAlign=middle;strokeColor=#0F8B8D;rounded=0;labelBackgroundColor=none;fontColor=#143642;" value="" vertex="1">
-          <mxGeometry height="30" width="480" y="340" as="geometry" />
+          <mxGeometry height="30" width="480" y="400" as="geometry" />
         </mxCell>
         <mxCell id="FkrYSAVYgd9Qhf3JwcHr-197" parent="FkrYSAVYgd9Qhf3JwcHr-196" style="shape=partialRectangle;connectable=0;fillColor=#FAE5C7;top=0;left=0;bottom=0;right=0;editable=1;overflow=hidden;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;strokeColor=#0F8B8D;rounded=0;labelBackgroundColor=none;fontColor=#143642;" value="SCD2 Control" vertex="1">
           <mxGeometry height="30" width="60" as="geometry">
@@ -3218,7 +3326,7 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="FkrYSAVYgd9Qhf3JwcHr-200" parent="FkrYSAVYgd9Qhf3JwcHr-163" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=#FAE5C7;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;align=center;verticalAlign=middle;strokeColor=#0F8B8D;rounded=0;labelBackgroundColor=none;fontColor=#143642;" value="" vertex="1">
-          <mxGeometry height="30" width="480" y="370" as="geometry" />
+          <mxGeometry height="30" width="480" y="430" as="geometry" />
         </mxCell>
         <mxCell id="FkrYSAVYgd9Qhf3JwcHr-201" parent="FkrYSAVYgd9Qhf3JwcHr-200" style="shape=partialRectangle;connectable=0;fillColor=#FAE5C7;top=0;left=0;bottom=0;right=0;editable=1;overflow=hidden;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;strokeColor=#0F8B8D;rounded=0;labelBackgroundColor=none;fontColor=#143642;" value="Audit" vertex="1">
           <mxGeometry height="30" width="60" as="geometry">
@@ -3236,7 +3344,7 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="FkrYSAVYgd9Qhf3JwcHr-204" parent="FkrYSAVYgd9Qhf3JwcHr-163" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=#FAE5C7;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;align=center;verticalAlign=middle;strokeColor=#0F8B8D;rounded=0;labelBackgroundColor=none;fontColor=#143642;" value="" vertex="1">
-          <mxGeometry height="30" width="480" y="400" as="geometry" />
+          <mxGeometry height="30" width="480" y="460" as="geometry" />
         </mxCell>
         <mxCell id="FkrYSAVYgd9Qhf3JwcHr-205" parent="FkrYSAVYgd9Qhf3JwcHr-204" style="shape=partialRectangle;connectable=0;fillColor=#FAE5C7;top=0;left=0;bottom=0;right=0;editable=1;overflow=hidden;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;strokeColor=#0F8B8D;rounded=0;labelBackgroundColor=none;fontColor=#143642;" value="Audit" vertex="1">
           <mxGeometry height="30" width="60" as="geometry">
@@ -5332,22 +5440,22 @@
         <mxCell id="mrt_vw" value="&lt;b style=font-size:16px&gt;VW_DAILY_ITEM_LOCN_SALES&lt;/b&gt;&lt;br&gt;View over FCT_SALES, same grain as the aggregate&lt;br&gt;(view, not a stored table)" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;strokeWidth=2;fillColor=#FFFFFF;strokeColor=#176B7A;fontColor=#143642;fontSize=13;arcSize=8;" vertex="1" parent="lane_mrt">
           <mxGeometry x="105" y="1100" width="510" height="110" as="geometry" />
         </mxCell>
-        <mxCell id="mrt_rep" value="&lt;b style=font-size:16px&gt;Report packs&lt;/b&gt;&lt;br&gt;Store daily sales, weekly category and region totals,&lt;br&gt;all summed from AGG_DAILY_ITEM_LOCN_SALES" style="rounded=1;whiteSpace=wrap;html=1;strokeWidth=2;fillColor=#FFFFFF;strokeColor=#176B7A;fontColor=#143642;fontSize=13;arcSize=8;" vertex="1" parent="lane_mrt">
+        <mxCell id="mrt_rep" value="&lt;b style=font-size:16px&gt;Power BI Import (HIST)&lt;/b&gt;&lt;br&gt;Reports read MEDALLION_HIST_DB.GOLD TGT&lt;br&gt;(AGG/VW optional — no warehouse report packs)" style="rounded=1;whiteSpace=wrap;html=1;strokeWidth=2;fillColor=#FFFFFF;strokeColor=#176B7A;fontColor=#143642;fontSize=13;arcSize=8;" vertex="1" parent="lane_mrt">
           <mxGeometry x="105" y="860" width="510" height="120" as="geometry" />
         </mxCell>
         <mxCell id="mrt_contract" value="&lt;b&gt;Aggregate contract&lt;/b&gt;&lt;br&gt;Guarantees: totals reconcile with FCT_SALES per DAY_KY (gate G9).&lt;br&gt;Rebuildable from TGT at any time.&lt;br&gt;Does not guarantee: transaction line detail." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#176B7A;fontColor=#143642;fontSize=15;align=left;spacingLeft=12;arcSize=6;" vertex="1" parent="lane_mrt">
           <mxGeometry x="105" y="2510" width="510" height="160" as="geometry" />
         </mxCell>
-        <mxCell id="con_bi" value="&lt;b style='font-size:16px'&gt;BI dashboards&lt;/b&gt;&lt;br&gt;Store and item sales, daily and weekly" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6A1B9A;strokeWidth=2;fontColor=#143642;fontSize=13;arcSize=12;" vertex="1" parent="lane_con">
+        <mxCell id="con_bi" value="&lt;b style='font-size:16px'&gt;Report 1 · Sales Performance&lt;/b&gt;&lt;br&gt;QTD Trading + Running Total · Import HIST Gold" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6A1B9A;strokeWidth=2;fontColor=#143642;fontSize=13;arcSize=12;" vertex="1" parent="lane_con">
           <mxGeometry x="60" y="420" width="400" height="110" as="geometry" />
         </mxCell>
-        <mxCell id="con_fin" value="&lt;b style='font-size:16px'&gt;Finance&lt;/b&gt;&lt;br&gt;Net sales, tax and discount reporting" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6A1B9A;strokeWidth=2;fontColor=#143642;fontSize=13;arcSize=12;" vertex="1" parent="lane_con">
+        <mxCell id="con_fin" value="&lt;b style='font-size:16px'&gt;Report 2 · Item &amp;amp; Location Distribution&lt;/b&gt;&lt;br&gt;ABC bands · dual charts · Import HIST Gold" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6A1B9A;strokeWidth=2;fontColor=#143642;fontSize=13;arcSize=12;" vertex="1" parent="lane_con">
           <mxGeometry x="60" y="700" width="400" height="110" as="geometry" />
         </mxCell>
-        <mxCell id="con_merch" value="&lt;b style='font-size:16px'&gt;Merchandising and pricing&lt;/b&gt;&lt;br&gt;Price history and promo analysis (FCT_PRICE)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6A1B9A;strokeWidth=2;fontColor=#143642;fontSize=13;arcSize=12;" vertex="1" parent="lane_con">
+        <mxCell id="con_merch" value="&lt;b style='font-size:16px'&gt;Ad-hoc / merchandising SQL&lt;/b&gt;&lt;br&gt;Optional reads of FCT_PRICE / inventory (not a shipped pack)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6A1B9A;strokeWidth=2;fontColor=#143642;fontSize=13;arcSize=12;" vertex="1" parent="lane_con">
           <mxGeometry x="60" y="980" width="400" height="110" as="geometry" />
         </mxCell>
-        <mxCell id="con_ds" value="&lt;b style='font-size:16px'&gt;Data science&lt;/b&gt;&lt;br&gt;Demand and stock models (Gold facts)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6A1B9A;strokeWidth=2;fontColor=#143642;fontSize=13;arcSize=12;" vertex="1" parent="lane_con">
+        <mxCell id="con_ds" value="&lt;b style='font-size:16px'&gt;PBI_READER on HIST&lt;/b&gt;&lt;br&gt;Account KFLGVNL-HWB40045 · SELECT-only Gold" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6A1B9A;strokeWidth=2;fontColor=#143642;fontSize=13;arcSize=12;" vertex="1" parent="lane_con">
           <mxGeometry x="60" y="1260" width="400" height="110" as="geometry" />
         </mxCell>
         <mxCell id="src_contract" value="&lt;b&gt;Drop contract&lt;/b&gt;&lt;br&gt;One file per drop per day, named *_YYYYMMDD.csv.&lt;br&gt;Arrives with a manifest row count.&lt;br&gt;Header must match the agreed schema." style="rounded=1;whiteSpace=wrap;html=1;fontColor=#143642;fontSize=17;align=left;verticalAlign=top;spacingLeft=12;spacingTop=8;arcSize=4;fillColor=#FFFFFF;strokeColor=#37474F;" vertex="1" parent="lane_src">
@@ -5374,7 +5482,7 @@
         <mxCell id="title" value="&lt;b&gt;Costco Retail DW: Medallion Architecture&lt;/b&gt;" style="text;html=1;fontSize=40;fontColor=#143642;align=left;verticalAlign=middle;" vertex="1" parent="1">
           <mxGeometry x="60" y="-150" width="2400" height="60" as="geometry" />
         </mxCell>
-        <mxCell id="subtitle" value="Assignment 2.2. The 14 tables from Costco.drawio (10 DIM + 3 FCT as Gold TGT; 1 AGG as Gold Aggregate). Table types follow STG (Bronze), TMP (Silver), TGT and Aggregate (Gold) appear exactly once. Badges above each table show format | partitioning | load pattern. Red hexagons are quality gates on each layer boundary." style="text;html=1;fontSize=18;fontColor=#455A64;align=left;verticalAlign=middle;whiteSpace=wrap;" vertex="1" parent="1">
+        <mxCell id="subtitle" value="As built Dec 2026 · account KFLGVNL-HWB40045. 14 tables (10 DIM + 3 FCT Gold TGT; 1 AGG + VW). Rejects → AUDIT.C_REJ_TABLE (not TMP_QUARANTINE). No warehouse report packs. Live ETL = MEDALLION_DB; reports Import MEDALLION_HIST_DB.GOLD. Badges: format | partitioning | load. Red hexagons = quality gates." style="text;html=1;fontSize=18;fontColor=#455A64;align=left;verticalAlign=middle;whiteSpace=wrap;" vertex="1" parent="1">
           <mxGeometry x="60" y="-85" width="3200" height="30" as="geometry" />
         </mxCell>
         <mxCell id="p_gates" value="Quality gates (rule at a named boundary, with its failure action)" style="shape=table;startSize=40;container=1;collapsible=0;childLayout=tableLayout;fixedRows=1;rowLines=1;fontStyle=1;align=center;html=1;fillColor=#B85450;strokeColor=#B85450;fontColor=#FFFFFF;fontSize=18;" vertex="1" parent="1">
@@ -6515,7 +6623,7 @@
       <mxCell id="m_vw" value="&lt;b&gt;VW_DAILY_ITEM_LOCN_SALES&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:11px' color='#455A64'&gt;view over FCT_SALES&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;strokeWidth=2;fillColor=#FFFFFF;strokeColor=#176B7A;fontColor=#143642;fontSize=12;" vertex="1" parent="1">
         <mxGeometry x="2180" y="410" width="260" height="70" as="geometry" />
       </mxCell>
-      <mxCell id="m_rep" value="&lt;b&gt;Report packs&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:11px' color='#455A64'&gt;store · week · category · region&lt;/font&gt;" style="shape=document;whiteSpace=wrap;html=1;boundedLbl=1;size=0.18;fillColor=#FFFFFF;strokeColor=#176B7A;strokeWidth=2;fontColor=#143642;fontSize=12;" vertex="1" parent="1">
+      <mxCell id="m_rep" value="&lt;b&gt;Power BI Import&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:11px' color='#455A64'&gt;HIST Gold TGT · Reports 1 &amp;amp; 2&lt;/font&gt;" style="shape=document;whiteSpace=wrap;html=1;boundedLbl=1;size=0.18;fillColor=#FFFFFF;strokeColor=#176B7A;strokeWidth=2;fontColor=#143642;fontSize=12;" vertex="1" parent="1">
         <mxGeometry x="2180" y="530" width="260" height="80" as="geometry" />
       </mxCell>
       <mxCell id="e_rollup" value="rolls up" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#176B7A;strokeWidth=3;fontStyle=1;fontSize=12;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.35;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="f_sales" target="m_agg">
@@ -6531,7 +6639,7 @@
           </Array>
         </mxGeometry>
       </mxCell>
-      <mxCell id="p_bi" value="BI dashboards" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#E1BEE7;strokeColor=#6A1B9A;strokeWidth=2;fontColor=#143642;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+      <mxCell id="p_bi" value="Power BI Reports 1 &amp;amp; 2" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#E1BEE7;strokeColor=#6A1B9A;strokeWidth=2;fontColor=#143642;fontSize=12;fontStyle=1;" vertex="1" parent="1">
         <mxGeometry x="2680.0" y="240" width="40" height="70" as="geometry" />
       </mxCell>
       <mxCell id="p_fin" value="Finance" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#E1BEE7;strokeColor=#6A1B9A;strokeWidth=2;fontColor=#143642;fontSize=12;fontStyle=1;" vertex="1" parent="1">
@@ -6589,7 +6697,7 @@
       <mxCell id="card_mrt" value="&lt;b&gt;Format&lt;/b&gt; table + view&lt;br&gt;&lt;b&gt;Partition&lt;/b&gt; DAY_KY&lt;br&gt;&lt;b&gt;Load&lt;/b&gt; recompute touched days&lt;br&gt;&lt;b&gt;Retention&lt;/b&gt; 3 yrs, rebuilt from TGT&lt;br&gt;&lt;b&gt;Guarantees&lt;/b&gt; totals = FCT_SALES (G9)&lt;br&gt;&lt;b&gt;Not&lt;/b&gt; line detail" style="rounded=1;whiteSpace=wrap;html=1;arcSize=4;fillColor=#FFFFFF;strokeWidth=1.5;fontColor=#143642;fontSize=12;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;strokeColor=#8D6E00;" vertex="1" parent="1">
         <mxGeometry x="2170" y="900" width="280" height="210" as="geometry" />
       </mxCell>
-      <mxCell id="card_con" value="&lt;b&gt;Reads&lt;/b&gt;&lt;br&gt;Aggregate for reports&lt;br&gt;TGT for detail and history&lt;br&gt;Never STG / TMP" style="rounded=1;whiteSpace=wrap;html=1;arcSize=4;fillColor=#FFFFFF;strokeWidth=1.5;fontColor=#143642;fontSize=12;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;strokeColor=#6A1B9A;" vertex="1" parent="1">
+      <mxCell id="card_con" value="&lt;b&gt;Reads&lt;/b&gt;&lt;br&gt;HIST Gold TGT (Import)&lt;br&gt;AGG/VW optional&lt;br&gt;Never STG / TMP · PBI_READER" style="rounded=1;whiteSpace=wrap;html=1;arcSize=4;fillColor=#FFFFFF;strokeWidth=1.5;fontColor=#143642;fontSize=12;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;strokeColor=#6A1B9A;" vertex="1" parent="1">
         <mxGeometry x="2590" y="900" width="220" height="210" as="geometry" />
       </mxCell>
       <mxCell id="p_gates" value="&lt;b style='font-size:17px'&gt;Quality gates&lt;/b&gt; (boundary · rule · action)&lt;br&gt;&lt;br&gt;&lt;b&gt;G1&lt;/b&gt; Source→STG · 4 files before the sensor deadline, none empty · &lt;i&gt;fail&lt;/i&gt;&lt;br&gt;&lt;b&gt;G2&lt;/b&gt; Source→STG · every row has the contracted column count · &lt;i&gt;fail&lt;/i&gt;&lt;br&gt;&lt;b&gt;G3&lt;/b&gt; STG→TMP · business keys not null · &lt;i&gt;reject row&lt;/i&gt;&lt;br&gt;&lt;b&gt;G4&lt;/b&gt; STG→TMP · (TRANSACTION_ID, LINE_NUM) unique · &lt;i&gt;keep latest, reject rest&lt;/i&gt;&lt;br&gt;&lt;b&gt;G5&lt;/b&gt; STG→TMP · sale date within D-7..D · &lt;i&gt;reject row&lt;/i&gt;&lt;br&gt;&lt;b&gt;G6&lt;/b&gt; STG→TMP · qty &amp;gt; 0, net = sales − discount · &lt;i&gt;reject row&lt;/i&gt; (reserved &amp;gt; on hand: &lt;i&gt;alert&lt;/i&gt;)&lt;br&gt;&lt;b&gt;G12&lt;/b&gt; STG→TMP · outlier rules (qty, price, line amount, on hand) · &lt;i&gt;reject row&lt;/i&gt;&lt;br&gt;&lt;b&gt;G7&lt;/b&gt; TMP→TGT · item and store resolve to a surrogate key · &lt;i&gt;reject row + alert&lt;/i&gt;&lt;br&gt;&lt;b&gt;G8&lt;/b&gt; TMP→TGT · inventory rows within ±20% of prior day · &lt;i&gt;fail&lt;/i&gt;&lt;br&gt;&lt;b&gt;G9&lt;/b&gt; TGT→Aggregate · AGG totals = FCT_SALES per day · &lt;i&gt;fail&lt;/i&gt;&lt;br&gt;&lt;b&gt;G10&lt;/b&gt; TGT · no overlapping price periods · &lt;i&gt;fail&lt;/i&gt;&lt;br&gt;&lt;b&gt;G11&lt;/b&gt; Reconcile · row count, amount, orphans, freshness, duplicates · &lt;i&gt;fail&lt;/i&gt;&lt;br&gt;&lt;b&gt;PK&lt;/b&gt; every Gold table · no duplicate keys · &lt;i&gt;fail&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=3;fontColor=#143642;fontSize=13;align=left;verticalAlign=top;spacingLeft=14;spacingTop=8;strokeWidth=2;fillColor=#FFF5F5;strokeColor=#B85450;" vertex="1" parent="1">
@@ -6682,7 +6790,7 @@
       <mxCell id="hist_idem" value="&lt;b&gt;4. Idempotent&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:11px' color='#004D40'&gt;TRUNCATE / DELETE then reload each layer&lt;br&gt;Re-run safe · verify V*.sql each stage&lt;br&gt;Variable = variables_hist.json&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;strokeWidth=2;fontSize=13;fontColor=#143642;fillColor=#FFFFFF;strokeColor=#00695C;" vertex="1" parent="1">
         <mxGeometry x="1400" y="2010" width="400" height="140" as="geometry" />
       </mxCell>
-      <mxCell id="hist_pbi" value="&lt;b&gt;5. Consumers&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:11px' color='#004D40'&gt;Power BI pDatabase = MEDALLION_HIST_DB&lt;br&gt;Reports 1 &amp;amp; 2 · daily DAG may continue&lt;br&gt;after high water on HIST only&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;strokeWidth=2;fontSize=13;fontColor=#143642;fillColor=#FFFFFF;strokeColor=#00695C;" vertex="1" parent="1">
+      <mxCell id="hist_pbi" value="&lt;b&gt;5. Consumers&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:11px' color='#004D40'&gt;Power BI → MEDALLION_HIST_DB.GOLD&lt;br&gt;PBI_READER · host kflgvnl-hwb40045…&lt;br&gt;Reports 1 &amp;amp; 2 · live DAG stays on MEDALLION_DB&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;strokeWidth=2;fontSize=13;fontColor=#143642;fillColor=#FFFFFF;strokeColor=#00695C;" vertex="1" parent="1">
         <mxGeometry x="1840" y="2010" width="400" height="140" as="geometry" />
       </mxCell>
       <mxCell id="hist_note" value="&lt;b&gt;Guide:&lt;/b&gt; context/history_bulk_guide.md · SQL: include/sql/bulk/ · Live ETL DB stays on Variable variables.json → MEDALLION_DB" style="text;html=1;fontSize=13;fontColor=#143642;align=left;verticalAlign=middle;whiteSpace=wrap;" vertex="1" parent="1">
