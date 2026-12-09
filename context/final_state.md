@@ -1,22 +1,22 @@
 # Final state encyclopedia — medallion pipeline, history, and reporting
 
-*Private working notes (gitignored). Snapshot · 1 Dec 2026. Inventory of `report/Sammit_Poudyal_Sales_Performance_Dashboard` was read from the `.pbip` (TMDL + visual JSON), not by clicking Power BI Desktop.*
+*Private working notes (gitignored). Snapshot · **9 Dec 2026**.* Inventory of both `.pbip` projects is from TMDL + visual JSON. Snowflake host for both reports: `kflgvnl-hwb40045.snowflakecomputing.com` (`MEDALLION_HIST_DB.GOLD`). The old trial account (`bgwifit-jd83290…`) is retired.
 
 > **How to read this file**
 >
-> 1. **[1. Current project situation](#1-current-project-situation)** — three databases, what is finished, what is not, timeline, numbers, which doc owns which question.
-> 2. **[19. Reporting guide](#19-reporting-guide--what-is-built-and-what-is-not)** — Report 1 page by page and measure by measure, defects, demo script, brief vs shipped.
-> 3. **[20. Master matrix](#20-master-built-vs-not-built--whole-project)** — one built/not-built table for pipeline + history + both reports.
+> 1. **[1. Current project situation](#1-current-project-situation)** — databases, what is finished, what is not, doc map.
+> 2. **[19. Reporting guide](#19-reporting-guide--what-is-built-and-what-is-not)** — Report 1 / Report 2 inventory.
+> 3. **[20. Master matrix](#20-master-built-vs-not-built--whole-project)** — built vs not for the whole project.
 > 4. **[0. Platform stack](#0-platform-stack--warehouse--database--schema--objects)** then **[A. Sequential run book](#a-sequential-run-book--every-step-in-order)** for one DAG day.
-> 5. **[Master map](#master-map--jump-anywhere)** to jump. **[B. Presentation Q&A](#b-presentation--demo-qa-bank)** for a demo.
+> 5. **Gold query contract (agents / SQL):** [`schema.md`](schema.md) · [`rules.md`](rules.md) · [`metrics.md`](metrics.md). Migration: [`snowflake_migration_guide.md`](snowflake_migration_guide.md).
 >
-> Do not copy long sections into the other context files. Those files keep one job each (see the doc map in §1). `ASSUMPTIONS.md` stays the assumption record; this file does not restate it.
+> Do not copy long sections into the other context files. Those files keep one job each (see the doc map in §1).
 
 ---
 
 ## 0. Platform stack — warehouse → database → schema → objects
 
-<a id="0-platform-stack--warehouse--database--schema--objects"></a>
+
 
 Snowflake (and this repo) are built **outside-in**: compute and tenancy first, then containers for data, then objects the DAG fills every day. Nothing in Gold exists until something above it in this stack exists.
 
@@ -191,31 +191,32 @@ Each `[nn …]` is detailed in [A. Sequential run book](#a-sequential-run-book--
 
 ## Table of contents
 
-0. **[0. Platform stack — warehouse → DB → schema → objects](#0-platform-stack--warehouse--database--schema--objects)** ← start here for Snowflake hierarchy
-1. **[A. Sequential run book — every step in order](#a-sequential-run-book--every-step-in-order)** ← DAG execution order
-2. **[B. Presentation & demo Q&A bank](#b-presentation--demo-qa-bank)** ← interview / demo questions
-3. **[1. Current project situation](#1-current-project-situation)** ← finished / not finished / doc map
-4. [2. Big picture — medallion promise](#2-big-picture-medallion-promise)
-5. [3. DAG flow structure (how one day runs)](#3-dag-flow-structure-how-one-day-runs)
-6. [4. DAG Python file — line-by-line / function-by-function](#4-dag-python-file-line-by-line-function-by-function)
-7. [5. config.py — shared constants](#5-configpy-shared-constants)
-8. [6. runner.py — every helper](#6-runnerpy-every-helper)
-9. [7. generate_complex.py — source factory](#7-generate_complexpy-source-factory)
-10. [8. SQL pattern encyclopedia](#8-sql-pattern-encyclopedia)
-11. [9. Stage-by-stage deep dive (tasks + SQL + what-if)](#9-stage-by-stage-deep-dive-tasks-sql-what-if)
-12. [10. Gate catalog](#10-gate-catalog)
-13. [11. Control / audit tables](#11-control-audit-tables)
-14. [12. Reload / rewind](#12-reload-rewind)
-15. [13. Evidence timeline (what happened after what)](#13-evidence-timeline-what-happened-after-what)
-16. [14. Tests, docker, evidence tools](#14-tests-docker-evidence-tools)
-17. [15. Complete SQL file index](#15-complete-sql-file-index)
-18. [16. Failure modes & design departures](#16-failure-modes-design-departures)
-19. [17. Ideas to keep](#17-ideas-to-keep)
-20. [18. Appendix — every SQL file (purpose, patterns, what-if)](#18-appendix-every-sql-file-purpose-patterns-what-if)
-21. **[19. Reporting guide — what is built and what is not](#19-reporting-guide--what-is-built-and-what-is-not)** ← Report 1 / 2 inventory
-22. **[20. Master built vs not built — whole project](#20-master-built-vs-not-built--whole-project)** ← one matrix for everything
+1. **[0. Platform stack — warehouse → DB → schema → objects](#0-platform-stack--warehouse--database--schema--objects)** ← start here for Snowflake hierarchy
+2. **[A. Sequential run book — every step in order](#a-sequential-run-book--every-step-in-order)** ← DAG execution order
+3. **[B. Presentation & demo Q&A bank](#b-presentation--demo-qa-bank)** ← interview / demo questions
+4. **[1. Current project situation](#1-current-project-situation)** ← finished / not finished / doc map
+5. [2. Big picture — medallion promise](#2-big-picture-medallion-promise)
+6. [3. DAG flow structure (how one day runs)](#3-dag-flow-structure-how-one-day-runs)
+7. [4. DAG Python file — line-by-line / function-by-function](#4-dag-python-file-line-by-line-function-by-function)
+8. [5. config.py — shared constants](#5-configpy-shared-constants)
+9. [6. runner.py — every helper](#6-runnerpy-every-helper)
+10. [7. generate_complex.py — source factory](#7-generate_complexpy-source-factory)
+11. [8. SQL pattern encyclopedia](#8-sql-pattern-encyclopedia)
+12. [9. Stage-by-stage deep dive (tasks + SQL + what-if)](#9-stage-by-stage-deep-dive-tasks-sql-what-if)
+13. [10. Gate catalog](#10-gate-catalog)
+14. [11. Control / audit tables](#11-control-audit-tables)
+15. [12. Reload / rewind](#12-reload-rewind)
+16. [13. Evidence timeline (what happened after what)](#13-evidence-timeline-what-happened-after-what)
+17. [14. Tests, docker, evidence tools](#14-tests-docker-evidence-tools)
+18. [15. Complete SQL file index](#15-complete-sql-file-index)
+19. [16. Failure modes & design departures](#16-failure-modes-design-departures)
+20. [17. Ideas to keep](#17-ideas-to-keep)
+21. [18. Appendix — every SQL file (purpose, patterns, what-if)](#18-appendix-every-sql-file-purpose-patterns-what-if)
+22. **[19. Reporting guide — what is built and what is not](#19-reporting-guide--what-is-built-and-what-is-not)** ← Report 1 / 2 inventory
+23. **[20. Master built vs not built — whole project](#20-master-built-vs-not-built--whole-project)** ← one matrix for everything
 
 ---
+
 ## A. Sequential run book — every step in order
 
 This chapter is the **execution model**: what Airflow runs for one business date `ds`, in dependency order, including nested Python calls and SQL statements. Parallel branches are marked. After every step: **what**, **code/SQL**, **why this design**, **what if absent**.
@@ -787,13 +788,13 @@ g07_keys_resolve ────────┼─ g08 → fct_inventory
 
 ## 1. Current project situation
 
-<a id="1-current-project-situation"></a>
 
-*Snapshot date for this encyclopedia: **4 Dec 2026**.* The repo is three finished layers of work (lessons → daily DAG → multi-year history) plus **Report 1** (two pages built; Challenge page not started) and **Report 2** (all three pages built: Item Performance Distribution, Quarterly Distribution, and hidden drill-through Item Sales Detail). Read this section before the DAG encyclopedia. The run book in §A still describes **one day of the daily DAG**. It does not describe the history clone or the Power BI files. Short report status: [`report_guide.md`](report_guide.md) (Report 1) and [`report2_guide.md`](report2_guide.md) (Report 2). Full inventory: **§19**. Whole-project matrix: **§20**.
+
+*Snapshot date for this encyclopedia: **9 Dec 2026**.* The repo is three finished layers (lessons → daily DAG → multi-year history) plus **Report 1** and **Report 2**, both Import-mode on the **new** Snowflake account’s `MEDALLION_HIST_DB.GOLD`. Short guides: [`report_guide.md`](report_guide.md), [`report2_guide.md`](report2_guide.md). Query contract: [`schema.md`](schema.md) / [`rules.md`](rules.md) / [`metrics.md`](metrics.md). Full inventory: **§19**. Matrix: **§20**. Account move: [`snowflake_migration_guide.md`](snowflake_migration_guide.md).
 
 ### 1.0 One-paragraph verdict
 
-You have a teaching-and-evidence grade **Airflow 3 + Snowflake medallion** (`retail_medallion_daily`) that lands four CSVs a day, quarantines bad rows, builds SCD dimensions and soft-close inventory, reconciles five G11 checks, and can rewind a past day. You also have a **~4-year history clone** (`MEDALLION_HIST_DB`) loaded with bulk SQL, **Power BI Report 1** (`report/Sammit_Poudyal_Sales_Performance_Dashboard/Report.pbip` — QTD Trading Dashboard + Running Total), and **Power BI Report 2** (`report/Sammit_Poudyal_Item_Location_Distribution/Report2.pbip` — dynamic ABC performance banding by `ITEM_ID`, field-parameter Dimension switcher, Count/% toggle, drill up/down matrix, 4-quarter migration + moved-items conditional formatting, Reset bookmarks, and hidden `Item Sales Detail` drill-through page). What you do **not** have yet: Report 1 Challenge page (LFL cards + Top N + Other — steps in `report_guide.md` §5), a `pDatabase` parameter, inventory or customer pages, warehouse report views (`VW_SALES_REPORT`, etc.), or email alerts.
+You have a teaching-and-evidence grade **Airflow 3 + Snowflake medallion** (`retail_medallion_daily`) that lands four CSVs a day, quarantines bad rows, builds SCD dimensions and soft-close inventory, reconciles G11, and can rewind a past day. History lives in `MEDALLION_HIST_DB` on account `KFLGVNL-HWB40045` (host `kflgvnl-hwb40045.snowflakecomputing.com`); both Power BI reports refresh with `PBI_READER` / `PBI_READER_ROLE`. **Report 1** — QTD Trading Dashboard + Running Total. **Report 2** — ABC bands by `ITEM_ID`, Dimension vs Drill-path dual clustered columns + flat Table, Count/%, 4-quarter migration, Reset bookmarks (Display On for Page 1), hidden Item Sales Detail; SQL↔DAX validation pack under `evidence/report2/` and `report/.../validation.md`. Still open: Report 1 Challenge page, `pDatabase` parameter, inventory/customer pages, warehouse report views, email alerts.
 
 ### 1.1 Three databases — do not mix them
 
@@ -828,7 +829,9 @@ Optional safety clone named in the history guide: `MEDALLION_DB_SNAPSHOT_YYYYMMD
 | Six departments (D01–D06) | Built in the generator/profile (includes Beverages, Health & Beauty, Frozen) | `report_profile.py` / `generate_complex.py` |
 | Power BI semantic model for Report 1 | Built in `report/Sammit_Poudyal_Sales_Performance_Dashboard/Report.pbip`: star fold, 7 model relationships, calendar columns, disconnected `Slicer Quarter` (strict single-select, default **2026 Q4**), Sel/TREATAS cards, YoY labels, trading measures | §19 / `report_guide.md` |
 | Report 1 canvases | Two pages populated: **QTD Trading Dashboard**, **Running Total**. Green/red YoY on cards + Page 1 tables (incl. totals). Challenge page not started | §19.4–§19.5 |
-| Power BI Report 2 (Item & Location Distribution) | Built in `report/Sammit_Poudyal_Item_Location_Distribution/Report2.pbip`: 54 measures (dynamic ABC `Band Engine` by `ITEM_ID`, Count/% toggle, Discount Penetration, 4-quarter band migration, drill-through), 3 pages (**Item Performance Distribution**, **Quarterly Distribution**, hidden **Item Sales Detail**), field parameter, drill up/down matrix, Reset bookmarks | §19.6 / `report2_guide.md` |
+| Power BI Report 2 (Item & Location Distribution) | Built: ABC `Band Engine`, Dimension / Drill-path dual charts + flat Table, Count/%, migration, Reset + View bookmarks, drill-through; validation evidence in `report/.../validation.md` | §19.6 / `report2_guide.md` |
+| Snowflake account migration | Done. Both reports’ M queries use `kflgvnl-hwb40045.snowflakecomputing.com`. Old trial host retired. Reader user `PBI_READER` | `snowflake_migration_guide.md` Phase 8 |
+| Gold query docs | `schema.md` (full column types), `rules.md`, `metrics.md` | context/ |
 | Offline tests | `tests/run_all.py` (wiring, determinism, contracts, no Snowflake writes required for the offline set) | §14 |
 | Bootstrap + platform DDL | `00_bootstrap.sql` (manual) + `setup_platform` every run | §0 |
 
@@ -867,6 +870,9 @@ Do **not** paste long status tables from this file into the others. Each file ke
 | What the history CSVs contain | `history_data_brief.md` | |
 | Report 1 status + Challenge | `report_guide.md` | |
 | Report 2 build guide (bands, bookmarks, drill through) | `report2_guide.md` | |
+| Report 2 validation / UAT results | `report/Sammit_Poudyal_Item_Location_Distribution/validation.md` | |
+| Gold schema / query rules / metric formulas | `schema.md`, `rules.md`, `metrics.md` | |
+| Move account / repoint Power BI | `snowflake_migration_guide.md` | |
 | Report 1 deep-dive (architecture, every measure, concepts) | `report_details.md` | |
 | Built vs not built in the report | §19 | `report_guide.md` (short status lives there) |
 | Built vs not built for the whole project | §20 | every other context file |
@@ -948,6 +954,7 @@ airflow-medallion/   (or this copied folder)
 ---
 
 [← Prev](#1-current-project-situation) · [↑ Top](#master-map--jump-anywhere) · [Next →](#3-dag-flow-structure-how-one-day-runs)
+
 ## 2. Big picture — medallion promise
 
 ```
@@ -2554,7 +2561,7 @@ Screenshots: `evidence/screenshots/`. Narrative: `evidence/EVIDENCE.md`.
 
 ## B. Presentation & demo Q&A bank
 
-<a id="b-presentation--demo-qa-bank"></a>
+
 
 [← Master map](#master-map--jump-anywhere) · [↑ Top](#master-map--jump-anywhere) · [Limitations deep dive →](#b7-limitations-of-this-pipeline-say-these-out-loud)
 
@@ -2579,33 +2586,43 @@ Use this chapter to prep a live demo or panel. Each item has a **short answer yo
 ### B1. Easy / warm-up
 
 #### Q1. What does this project do in one sentence?
+
 **Say:** It lands four daily retail CSV files into Snowflake through Bronze → Silver → Gold, cleans bad rows into a quarantine table, builds a star schema, and reconciles Gold back to the source file every day.
 
 #### Q2. What is a medallion architecture?
+
 **Say:** Layered data: Bronze keeps raw landings, Silver cleans and types, Gold is the curated model for consumers. Each layer has a clear promise so failures are contained.
 
 #### Q3. How many DAGs do you have?
+
 **Say:** One — `retail_medallion_daily`. One run loads one business date `ds`. History is a backfill of many runs.
 
 #### Q4. What are the four source files?
+
 **Say:** `sales_`, `inventory_`, `item_master_`, `store_master_YYYYMMDD.csv`.
 
 #### Q5. Where do secrets live?
+
 **Say:** Airflow Connections and the Fernet-encrypted metastore — not in DAG Python or git. Database/schema/paths live in Variable `medallion_config`.
 
 #### Q6. What is `ds`?
+
 **Say:** The logical business date of the run (Airflow data interval / logical date). We set the UI to UTC so `ds` matches the calendar day we mean.
 
 #### Q7. What is STG vs TMP vs DIM/FCT?
+
 **Say:** STG = Bronze raw VARCHAR + lineage. TMP = Silver typed/gated. DIM/FCT = Gold dimensions and facts.
 
 #### Q8. What happens to a bad sales line?
+
 **Say:** It is rejected into `AUDIT.C_REJ_TABLE` with a gate id and reason; the run usually stays green; recon still accounts for it so source = Gold + rejects.
 
 #### Q9. How do you prove a day loaded correctly?
+
 **Say:** Task grid green; Snowsight recon (five PASS); layer row flow `ROW_DIFF=0`; control tables show watermark and batch log.
 
 #### Q10. What is the evidence pack?
+
 **Say:** Screenshots and narrative in `evidence/EVIDENCE.md` for fresh start, five-day backfill, daily run, idempotent rerun, and past-day reload.
 
 [← B top](#b-presentation--demo-qa-bank) · [Next → B2](#b2-technical--solid)
@@ -2615,54 +2632,69 @@ Use this chapter to prep a live demo or panel. Each item has a **short answer yo
 ### B2. Technical — solid
 
 #### Q11. Why `max_active_runs = 1`?
+
 **Say:** SCD2, inventory soft-close, and price periods close the prior version using `ds − 1`. Parallel days would race and corrupt “current” rows.
 **If we didn’t:** Two days could both close/open the same dimension key unpredictably.
 
 #### Q12. Why DELETE day + `COPY FORCE=TRUE` in Bronze?
+
 **Say:** DELETE clears that day’s partition; FORCE reloads even if Snowflake load history already saw the file. Together they make Clear/rerun idempotent.
 **If DELETE only:** Empty day after a “already loaded” skip. **If FORCE only:** Duplicate rows for the day.
 
 #### Q13. Why `PUT OVERWRITE = TRUE`?
+
 **Say:** A corrected landing file must replace the staged `.csv.gz`. With FALSE, COPY can reload stale bytes after you “fixed” the CSV.
 
 #### Q14. Why are Bronze columns mostly VARCHAR?
+
 **Say:** Bronze promises “as landed,” not typed truth. Casting belongs in Silver where rejects are explicit.
 
 #### Q15. Why `INSERT OVERWRITE` for hierarchy TMP tables?
+
 **Say:** Gold SCD2 only needs today’s hierarchy snapshot. Overwrite replaces the whole TMP table with that slice — simple and correct because Gold filters `_INGEST_DT = ds`.
 **Alternatives:** DELETE day + INSERT (keeps other days unused); MERGE (overkill).
 
 #### Q16. Why MERGE for `FCT_SALES` instead of DELETE+INSERT?
+
 **Say:** Business key `(TRANSACTION_ID, LINE_NUM)` upsert updates measures in place and inserts new lines without discarding surrogate keys unnecessarily. Soft idempotency on rerun.
 **Alternative:** DELETE where sale day = ds then INSERT — also valid; we chose MERGE for fact grain stability.
 
 #### Q17. Explain SCD2 close-and-insert.
+
 **Say:** If HASH of tracked attributes changes on the current row, set `EFFECTIVE_END_DT = ds−1`, `CURRENT_FLG=FALSE`, then INSERT a new version starting `ds` with `CURRENT_FLG=TRUE`.
 **If we only UPDATE in place:** Lose history (store 1008 city move would vanish).
 **If we INSERT without closing:** Multiple current rows → ambiguous joins.
 
 #### Q18. Why is `ITEM_DESC` SCD1 while other item attrs are SCD2?
+
 **Say:** Description edits are noisy. We version structural attributes; description overwrites on the current row to avoid version explosion.
 
 #### Q19. What does soft-close inventory mean?
+
 **Say:** We never DELETE stock history. Changed or vanished rows get an end date; a new open row starts; same-day reruns UPDATE the open `SNAPSHOT_DT = ds` row to avoid PK clashes.
 
 #### Q20. Why quarantine G7 orphans before `FCT_SALES` if the fact MERGE already INNER JOINs dims?
+
 **Say:** Without G7, orphans are silently dropped by the join **and** missing from `C_REJ_TABLE`, so `STG ≠ FCT + rejects` and G11 fails with no audit trail. G7 makes the drop accounted for.
 
 #### Q21. What is G11 and why five checks?
+
 **Say:** Persisted daily reconciliation: row count, amount, orphan %, freshness, duplicates. One net-sales check is not enough for warehouse trust.
 
 #### Q22. Why does `C_LOAD_DATES` run last and use `GREATEST`?
+
 **Say:** Watermarks must advance only on a green run, and only forward. Moving Gold backward is exclusively the rewind script’s job.
 
 #### Q23. How does past-day reload work?
+
 **Say:** If `ds` < Gold high-water, rewind Gold to end of `ds−1`, load `ds`, then replay later days in order (`max_active_runs=1`). We record `GOLD_REWOUND_FROM` in `C_PARAM`.
 
 #### Q24. Why one Snowflake session in `runner.run_sql_files`?
+
 **Say:** TEMP tables (`TMP_INV_D`, `TMP_PRICE_D`) and multi-statement SCD2 must see prior statements in the same session.
 
 #### Q25. What offline tests do you run?
+
 **Say:** `tests/run_all.py` — DAG import, retries, SQL registry ↔ DAG, no hardcoding, generator determinism, defect buckets, G2 contracts — no Snowflake writes.
 
 [← B1](#b1-easy--warm-up) · [↑ B top](#b-presentation--demo-qa-bank) · [Next → B3](#b3-business-logic--product)
@@ -2672,33 +2704,43 @@ Use this chapter to prep a live demo or panel. Each item has a **short answer yo
 ### B3. Business logic / product
 
 #### Q26. Why reject bad rows instead of failing the whole day?
+
 **Say:** Retail days always have dirty POS lines. Quarantine preserves good sales for reporting while keeping a full audit of rejects. Structural problems (missing files, recon fail, PK break) still fail the run.
 
 #### Q27. When would you fail the day instead of rejecting?
+
 **Say:** Examples: G1/G2 (no trustworthy file), G8 (inventory file looks truncated vs prior day), G9/G11 (warehouse doesn’t reconcile), G10 (price timeline invalid), PK duplicates. Those mean the day’s product is unsafe.
 
 #### Q28. How do you explain net sales to finance?
+
 **Say:** Source file net = Gold `FCT_SALES` net + quarantined net for that ingest day (G11 AMOUNT). We don’t “lose” money in the pipeline — we classify it.
 
 #### Q29. A store moves city (LOCN 1008). What should history look like?
+
 **Say:** Two SCD2 versions on `DIM_LOCN`: old city ends the day before the move; new city is current from the move day. Facts keep the surrogate key that was current when they loaded (as-of load semantics in this design).
 
 #### Q30. Why plant defects on purpose?
+
 **Say:** To prove gates fire with deterministic evidence (10–14 Nov each hit a different class). Demo without controlled defects can’t show quarantine/recon clearly.
 
 #### Q31. Valid premium outlier vs G12 anomaly — what’s the difference?
+
 **Say:** G12 rejects values outside configured rules. We also plant a legitimate high-value line that **must remain in Gold** so stakeholders see “outlier ≠ always bad.”
 
 #### Q32. Who consumes Gold vs Aggregate?
+
 **Say:** Detail analysts / ops join TGT facts and dims; reporting prefers Aggregate / `VW_DAILY_ITEM_LOCN_SALES` for rolled-up net sales by day/item/store (and region rollups in evidence).
 
 #### Q33. What business question does soft-close inventory answer?
+
 **Say:** “What was on hand as of date X, and when did that stock picture stop being current?” — not only today’s snapshot.
 
 #### Q34. What does `C_BATCH_SCRIPTS` buy the business?
+
 **Say:** An in-database run book: which task, which script, which gate, fail vs reject vs alert — auditable without opening Git.
 
 #### Q35. How do you handle “yesterday’s file arrived late today”?
+
 **Say:** In this demo, generation is in-DAG so lateness is simulated by sensors. In production: land under the business date, run/backfill that `ds` (and rewind if Gold already moved past it). Don’t silently attach late files to “today.”
 
 [← B2](#b2-technical--solid) · [↑ B top](#b-presentation--demo-qa-bank) · [Next → B4](#b4-hard--extreme)
@@ -2708,49 +2750,64 @@ Use this chapter to prep a live demo or panel. Each item has a **short answer yo
 ### B4. Hard / extreme
 
 #### Q36. You Clear an old day after newer Gold exists, without rewind. What breaks?
+
 **Say:** SCD2/soft-close/price logic closes “current” rows that belong to the future timeline and opens versions with the wrong end dating. High-water lies. Recon may still pass for that day while history is wrong — the dangerous case.
 **Handle correctly:** Backfill from bad day forward with reprocess so rewind runs first.
 
 #### Q37. FORCE=TRUE but you forgot day DELETE. Prove the failure mode.
+
 **Say:** Second run appends another full copy of the day’s STG rows. Silver may G4 some sales dupes but inventory/masters duplicate; identity and G11 blow up or silently double amounts depending on gates.
 
 #### Q38. G7 is removed but INNER JOIN remains. What does G11 show?
+
 **Say:** ROW_COUNT/AMOUNT fail: STG > FCT + rejects because orphans vanished without reject rows. ORPHANS check may look “fine” (zero G7 rejects) while data is missing — false confidence.
 
 #### Q39. Two Airflow workers process day 12 and 13 in parallel. Describe a concrete race.
+
 **Say:** Day 13 closes store 1008’s Spokane version and opens Portland. Day 12 rewind/load might reopen Spokane as current or delete Portland versions depending on timing. Final CURRENT_FLG set is nondeterministic. That is why `max_active_runs=1`.
 
 #### Q40. `C_BATCH_LOG` insert fails (permissions). Does the pipeline fail? Should it?
+
 **Say:** No — callbacks swallow errors so logging never fails the business load. Tradeoff: you can lose audit telemetry. Prefer alerting on skipped log writes in production.
 
 #### Q41. UI timezone is local (UTC+5:45). You trigger “20 Nov 00:00.” What `ds` do you get?
+
 **Say:** Often **19 Nov** UTC logical date. Evidence pitfall. Fix: UI timezone UTC or use CLI with explicit UTC logical date.
 
 #### Q42. Inventory column order swaps ON_HAND and RESERVED. What happens?
+
 **Say:** Positional COPY still succeeds (types are VARCHAR then cast). G6b may alert massively; AVAILABLE_QTY wrong; G12 may mis-fire; Gold stock lies while G2 still passes (count unchanged). **Defense:** schema contract tests, Parquet/Avro with names, or header+name mapping — we used positional by brief + G2 count only.
 
 #### Q43. How would you reload only Silver for one day without touching Gold?
+
 **Say:** Not supported as a first-class path today. You’d need a narrower DAG/task subset or manual SQL. Full day Clear reruns Bronze→Gold. Limitation — say it honestly.
 
 #### Q44. SCD2 HASH omits `CITY_KY` on `DIM_LOCN`. What happens on the 1008 move?
+
 **Say:** No version open — city change invisible. Facts still join “current” row with wrong city attribute. Classic silent SCD bug. We include parent key in the HASH for that reason.
 
 #### Q45. After rewind to 11 Nov, you forget to replay 12–20. What do consumers see?
+
 **Say:** Gold watermark and data only through 11 Nov (or through whatever backfill finished). Freshness G11 fails on later scheduled days until catch-up. Business thinks “pipeline green historically” but mart is stale.
 
 #### Q46. Can MERGE `FCT_SALES` resurrect a line you intended to delete from the source?
+
 **Say:** Yes if you only ship a file without that line but don’t delete the fact grain for the day. Our day is file-replace at Bronze + MERGE updates/inserts survivors; **lines removed from source are not automatically deleted from FCT** unless we add anti-join delete. **Limitation / extreme interview point.**
 
 #### Q47. How do you stop PII (email/phone) from spreading?
+
 **Say:** Today member attributes flow STG→TMP_CUSTOMER→DIM_CUSTOMER for the demo. Production: tokenize/hash in Silver, column-level masking in Snowflake, separate PII vault, minimize Gold attributes. Ethical + compliance gap to acknowledge.
 
 #### Q48. Fernet key rotated after connections imported. What breaks?
+
 **Say:** Existing encrypted Connections won’t decrypt. Documented “do not change lightly.” Recovery: re-enter connections or restore key.
 
 #### Q49. Design a zero-downtime schema change to add a Bronze column.
+
 **Say:** Add nullable column via additive DDL (not OR REPLACE); extend COPY select list; extend G2 contract; backfill nulls; update Silver cast. Never recreate STG with OR REPLACE in this project.
 
 #### Q50. Prove idempotency mathematically for latest-day Clear.
+
 **Say:** Let S be Snowflake state after first green run of day D. Bronze DELETE+COPY, Silver DELETE+insert/MERGE, Gold MERGE/soft-close same-day UPDATE paths are written so a second apply yields S′ with equal business fingerprints (`idem_day_fingerprint` counts/nets; SCD version counts unchanged). We showed before/after screenshots for 20 Nov.
 
 [← B3](#b3-business-logic--product) · [↑ B top](#b-presentation--demo-qa-bank) · [Next → B5](#b5-ethics-responsibility--trust)
@@ -2760,27 +2817,35 @@ Use this chapter to prep a live demo or panel. Each item has a **short answer yo
 ### B5. Ethics, responsibility & trust
 
 #### Q51. Is generating fake customer emails/phones ethical for a demo?
+
 **Say:** Synthetic data is fine for learning; label it clearly as fake; never use real customer extracts in screenshots/git. Our generator creates synthetic members.
 
 #### Q52. Screenshots and credentials?
+
 **Say:** Redact Snowflake account identifiers and any secrets before publishing evidence. Connections never appear in repo.
 
 #### Q53. Quarantine still stores full `RAW_RECORD`. Is that OK?
+
 **Say:** Needed for audit, but it retains PII/payload. Production: encrypt at rest, restrict AUDIT roles, retention TTL, hash sensitive fields in the VARIANT.
 
 #### Q54. Who is accountable when G11 passes but a business KPI looks wrong?
+
 **Say:** G11 proves pipeline accounting identity, not that source POS is correct. Bad source with consistent rejects still “passes.” Ownership: source systems for capture; data eng for transformation integrity; analytics for metric definitions.
 
 #### Q55. Should alerts only go to task logs?
+
 **Say:** No for production — on-call won’t see them. We log G6b/G7 as ALERT for the demo; production needs Slack/email/PagerDuty. Stated limitation.
 
 #### Q56. Planted defects in a shared Snowflake account — any risk?
+
 **Say:** Use a dedicated demo database/role; don’t plant defects in production warehouses; document that data is intentional test dirt so analysts don’t treat it as real loss.
 
 #### Q57. How do you avoid training the business to ignore fails?
+
 **Say:** Separate REJECT (row) from FAIL (run). Don’t soft-fail structural gates. Keep recon mandatory before watermark advance.
 
 #### Q58. Open-source / resume portfolio: what must never ship?
+
 **Say:** `.env`, private keys, Fernet key, connection exports, unredacted account URLs, real customer files. Keep `secrets/` gitignored; Variable JSON without secrets only.
 
 [← B4](#b4-hard--extreme) · [↑ B top](#b-presentation--demo-qa-bank) · [Next → B6](#b6-same-problem-multiple-designs--why-we-chose-ours)
@@ -2800,12 +2865,12 @@ Use this chapter to prep a live demo or panel. Each item has a **short answer yo
 
 #### Problem: Bad rows
 
-| Option | Pros | Cons | Our choice |
-|---|---|---|---|
-| Quarantine table + continue | Auditable; recon works | Must enforce identity | **Yes (`C_REJ_TABLE`)** |
-| Fail entire run | Strict | Fragile retail days | Only for structural gates |
-| Silent drop | Convenient | Lies | Never |
-| Dead-letter queue external | Scalable | More moving parts | Future prod |
+| Option                      | Pros                   | Cons                  | Our choice                  |
+| --------------------------- | ---------------------- | --------------------- | --------------------------- |
+| Quarantine table + continue | Auditable; recon works | Must enforce identity | **Yes (**`C_REJ_TABLE`**)** |
+| Fail entire run             | Strict                 | Fragile retail days   | Only for structural gates   |
+| Silent drop                 | Convenient             | Lies                  | Never                       |
+| Dead-letter queue external  | Scalable               | More moving parts     | Future prod                 |
 
 #### Problem: Dimension history
 
@@ -2862,7 +2927,7 @@ Be proactive — interviewers trust people who name limits.
 4. **Single-threaded days** — `max_active_runs=1` limits throughput; correct but not horizontal.
 5. **Past-day fix is operationally heavy** — rewind + ordered replay; easy to misuse with a naive Clear.
 6. **Alerts are logs only** — no ticket/Slack/PagerDuty integration (`SMTP_CONN_ID` unused).
-7. **`C_BATCH_LOG` best-effort** — telemetry can fail silently without failing the run.
+7. `C_BATCH_LOG` **best-effort** — telemetry can fail silently without failing the run.
 8. **Removed source lines not deleted from FCT** — MERGE upserts survivors; no systematic “file is full replace of fact grain” delete.
 9. **PII in clear in AUDIT/Gold paths** — demo synthetic, not production privacy engineering.
 10. **G2 is column count, not schema names for inventory** — positional file can swap meanings and still pass G2.
@@ -2910,27 +2975,33 @@ Be proactive — interviewers trust people who name limits.
 Use these as spoken stories while clicking the UI / Snowsight.
 
 #### Story: Fresh start
+
 **Ask yourself:** How do you rebuild from empty?
 **Handle:** Drop schemas → `setup_platform` recreates IF NOT EXISTS → offline tests → unpause/backfill.
 **Wrong way:** CREATE OR REPLACE tables every run (wipes history).
 
 #### Story: Five-day history
+
 **Handle:** Backfill 10–14 with `max_active_runs=1`; each day one defect class; show rejects + recon 5/5 + SCD2/SCD1.
 **Wrong way:** catchup storm or parallel days.
 
 #### Story: Idempotent rerun
+
 **Handle:** Clear latest green run only; compare fingerprint/layer counts; SCD versions unchanged; `C_BATCH_LOG` try 1 and 2.
 **Wrong way:** Clear a mid-history day to “test rerun.”
 
 #### Story: One bad day (12 Nov)
+
 **Handle:** Backfill 12→14 reprocess; show rewind log + `GOLD_REWOUND_FROM`; Clear 20 Nov to catch up; recon still PASS.
 **Wrong way:** Clear 12 Nov alone while 20 Nov Gold exists.
 
 #### Story: Binder / logging bug
+
 **Handle:** Avoided `%(name)s` in SQL comments after KeyError; logging fixed without failing loads.
 **Lesson:** Callbacks must be paranoid; SQL binders scan comments.
 
 #### Story: Timezone bug
+
 **Handle:** Set UI UTC; document local offset trap.
 **Lesson:** Logical date ≠ wall-clock date string in another TZ.
 
@@ -2950,7 +3021,7 @@ Use these as spoken stories while clicking the UI / Snowsight.
 
 ## 19. Reporting guide — what is built and what is not
 
-<a id="19-reporting-guide--what-is-built-and-what-is-not"></a>
+
 
 This is the status of the Power BI work as saved in `report/Sammit_Poudyal_Sales_Performance_Dashboard/Report.pbip` on **1 Dec 2026**. It is a **file inventory** read from the `.pbip` (TMDL + visual JSON), not a claim that every visual was clicked in Desktop in this session, and not a fresh Snowsight total.
 
@@ -2995,16 +3066,17 @@ report/Sammit_Poudyal_Sales_Performance_Dashboard  (Import mode, theme Fluent2-C
   (Challenge page — not created yet)
 ```
 
-| Fact | What the file shows |
-|---|---|
-| Project | `report/Sammit_Poudyal_Sales_Performance_Dashboard/Report.pbip` plus `Report.Report` and `Report.SemanticModel` |
-| Server | `bgwifit-jd83290.snowflakecomputing.com`, warehouse `MEDALLION_WH` |
-| Database | Hardcoded `MEDALLION_HIST_DB` in every M partition. **No `pDatabase` parameter** |
-| Mode | **Import** (not DirectQuery). Charts work offline until Refresh |
-| Pages | Two built. Order: QTD Trading Dashboard (`cc754cef1cf1de611fa3`), then Running Total (`784005914c920fb88160`). Canvas 1920×1080, background `#FAF7F2`. Challenge not started |
-| Theme | Fluent2-CY26SU10 |
-| Not imported | `FCT_PRICE`, `AGG_DAILY_ITEM_LOCN_SALES`, `VW_DAILY_ITEM_LOCN_SALES` |
-| Not created in Snowflake for the report | `VW_SALES_REPORT`, `AGG_DAILY_LOCN_SALES`, `VW_ITEM_QUARTER_BAND`, ISO/`PY_DAY_KY` columns on `DIM_DAY` |
+| Fact                                    | What the file shows                                                                                                                                                          |
+| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Project                                 | `report/Sammit_Poudyal_Sales_Performance_Dashboard/Report.pbip` plus `Report.Report` and `Report.SemanticModel`                                                              |
+| Server                                  | `kflgvnl-hwb40045.snowflakecomputing.com`, warehouse `MEDALLION_WH` (same host as Report 2; old trial account retired)                                                       |
+| Database                                | Hardcoded `MEDALLION_HIST_DB` in every M partition. **No** `pDatabase` **parameter**                                                                                         |
+| Auth (Desktop)                          | `PBI_READER` / `PBI_READER_ROLE` (password / `LEGACY_SERVICE`)                                                                                                               |
+| Mode                                    | **Import** (not DirectQuery). Charts work offline until Refresh                                                                                                              |
+| Pages                                   | Two built. Order: QTD Trading Dashboard (`cc754cef1cf1de611fa3`), then Running Total (`784005914c920fb88160`). Canvas 1920×1080, background `#FAF7F2`. Challenge not started |
+| Theme                                   | Fluent2-CY26SU10                                                                                                                                                             |
+| Not imported                            | `FCT_PRICE`, `AGG_DAILY_ITEM_LOCN_SALES`, `VW_DAILY_ITEM_LOCN_SALES`                                                                                                         |
+| Not created in Snowflake for the report | `VW_SALES_REPORT`, `AGG_DAILY_LOCN_SALES`, `VW_ITEM_QUARTER_BAND`, ISO/`PY_DAY_KY` columns on `DIM_DAY`                                                                      |
 
 The six parent dimensions are **M expressions** (`expressions.tmdl`: `DIM_DEPARTMENT`, `DIM_CATEGORY`, `DIM_SUBCATEGORY`, `DIM_DIVISION`, `DIM_REGION`, `DIM_CITY`). They are not model tables. `DIM_ITEM` left-joins them and then drops `SUBCATEGORY_KY` / `CATEGORY_KY` / `DEPARTMENT_KY`. `DIM_LOCN` does the same for city → region → division and drops those keys. That is the star fold. It is done.
 
@@ -3030,7 +3102,7 @@ The six parent dimensions are **M expressions** (`expressions.tmdl`: `DIM_DEPART
 
 `Slicer Quarter` has **no** relationship. That is required. If a line is drawn to `DIM_DAY`, Table B cannot show the previous quarters.
 
-**Also present, and not part of the star:** a hidden `LocalDateTable_*` for many date and timestamp columns (`SALE_DT`, `INSERT_TS`, `UPDATE_TS`, SCD effective dates, and so on). Auto date/time is still on. Trading visuals use `DIM_DAY` and the measures, so those hidden tables are not the report’s calendar. They are leftover model weight. Do not build a visual on them.
+**Also present, and not part of the star:** a hidden `LocalDateTable_`* for many date and timestamp columns (`SALE_DT`, `INSERT_TS`, `UPDATE_TS`, SCD effective dates, and so on). Auto date/time is still on. Trading visuals use `DIM_DAY` and the measures, so those hidden tables are not the report’s calendar. They are leftover model weight. Do not build a visual on them.
 
 **Hierarchies (drill paths, not joins):**
 
@@ -3041,7 +3113,7 @@ The six parent dimensions are **M expressions** (`expressions.tmdl`: `DIM_DEPART
 | `DIM_DAY` | Calendar | Year → Quarter number → Month name → Date |
 | `DIM_DAY` | Trading Calendar | Year Quarter → Month Label → Week Label → Date |
 
-**Calendar columns on `DIM_DAY` (DAX, not warehouse columns):** `Year Quarter` (`YEAR & " Q" & QUARTER`), `Year Quarter Sort`, `Month Label`, `Month Sort`, `Week Label`, `Week Sort`, `Quarter Start`, `Quarter End`, `Day Of Quarter` (day index inside the quarter, 1-based). Sort-by is set on the label columns.
+**Calendar columns on** `DIM_DAY` **(DAX, not warehouse columns):** `Year Quarter` (`YEAR & " Q" & QUARTER`), `Year Quarter Sort`, `Month Label`, `Month Sort`, `Week Label`, `Week Sort`, `Quarter Start`, `Quarter End`, `Day Of Quarter` (day index inside the quarter, 1-based). Sort-by is set on the label columns.
 
 `Slicer Quarter` is a **dynamic** calculated table (no hard-coded quarter):
 
@@ -3071,7 +3143,7 @@ The dropdown stops at the quarter of the last sale date (today 2026 Q4), so late
 
 Count stores with `LOCN_ID` and items with `ITEM_ID`. The measures that do this (`Active Locations`) use `LOCN_ID`. No visual displays that measure yet.
 
-**Columns present on folded `DIM_ITEM` that Report 2 needs:** `SIZE_NM`, `COLOUR_NM` (and hierarchy names). They are in the model. Nothing charts them yet.
+**Columns present on folded** `DIM_ITEM` **that Report 2 needs:** `SIZE_NM`, `COLOUR_NM` (and hierarchy names). They are in the model. Nothing charts them yet.
 
 ---
 
@@ -3194,7 +3266,7 @@ Slicer-to-slicer interactions on this page are also `NoFilter`, same idea as pag
 - Helper / disconnected tables: `Slicer Period` (Year, Quarter, Quarter No, Year Quarter, capped at 2026 Q4), `Band` (A/B/C/D + Label + Sort + Link=1), `Band Link` (1-row bridge between `Band` and `FCT_SALES` so Desktop allows `Band` and `DIM_ITEM` on the same visual without filtering sales), `Band Metric`, `Mode Toggle` (Count / %), `Dimension` (field parameter: Total, Department, Class, Subclass, Size, Colour, Region, District, Location Type).
 - Calculated columns: `DIM_DAY[Quarter Index]` (`YEAR_NUM * 4 + QUARTER_NUM`), `DIM_ITEM[Total]` (`"Total"`).
 - **54 measures** in `_Measures.tmdl`:
-  - **Dynamic ABC engine (`Band Engine`, `Band Value`):** ranks items by `ITEM_ID` (never `ITEM_KY` — SCD2 splits items) inside the active filter context (80% A, next 15% B, last 5% C, ≤ 0 D). Captures `_days = VALUES ( DIM_DAY[DAY_KY] )` and re-applies `TREATAS ( _days, FCT_SALES[DAY_KY] )` after `REMOVEFILTERS ( FCT_SALES )` so every quarter ranks on its own period rather than all-period totals (~15–46 items change band per quarter; ~37 between 2026 Q1 and 2026 Q4).
+  - **Dynamic ABC engine (**`Band Engine`**,** `Band Value`**):** ranks items by `ITEM_ID` (never `ITEM_KY` — SCD2 splits items) inside the active filter context (80% A, next 15% B, last 5% C, ≤ 0 D). Captures `_days = VALUES ( DIM_DAY[DAY_KY] )` and re-applies `TREATAS ( _days, FCT_SALES[DAY_KY] )` after `REMOVEFILTERS ( FCT_SALES )` so every quarter ranks on its own period rather than all-period totals (~15–46 items change band per quarter; ~37 between 2026 Q1 and 2026 Q4).
   - **Band metrics, mix & penetration:** `Items By Band`, `Net Sales By Band`, `Units By Band`, `Discounted Net Sales By Band`, `Detail Rows`, `Band Code (Item)`, `Items All Bands`, `Sales Mix %`, `Units Mix %`, `Sales Mix % Band A`, `Discount Penetration By Band`, `Discount Penetration`.
   - **Count / % toggle:** `Is Percent Mode`, `Band Items Value`, `Cell A`–`Cell D`, `Cell Total` (dynamic format `IF ( [Is Percent Mode], "0.0%", "#,0" )`).
   - **4-quarter migration & conditional colours:** `Is Last 4 Quarters`, `Last Q Idx`, `First Q Idx`, `First Q Label`, `Band Code First Q`, `Band Code Last Q`, `Band From`, `Band To`, `Band Moved`, `Band Move Direction`, `Move Font Color` (`#2E7D32` / `#C62828`), `Move Fill Color` (`#E3F2E5` / `#FBE4E4`), `Moved Title`, `Selected Quarter Title`.
@@ -3204,10 +3276,10 @@ Slicer-to-slicer interactions on this page are also `NoFilter`, same idea as pag
 
 | Page / Bookmark | State | What is on it |
 |---|---|---|
-| **Item Performance Distribution** (Page 1, 33 visuals) | **Built** | Year, Quarter, Department, Subclass, Region, Location Type slicers; `Dimension` field-parameter buttons; Count/% toggle; **Reset filters** button (`Reset - Page 1`); Clustered Column (Dimension vs Band); Stacked Bar (Sales Mix % + Discount Penetration tooltip); Matrix Grid (Rows = `Dimension` → `CATEGORY_NM` → `SUBCATEGORY_NM` → `ITEM_NM` for drill up/down); Filters pane for Class, Size, Colour, District, Location |
+| **Item Performance Distribution** (Page 1) | **Built** | Year, Quarter, Department, Subclass, Region, Location Type slicers; `Dimension` tiles; Count/%; **By Dimension** / **Drill path** bookmarks (overlapping clustered columns: Dimension chart vs `Product` hierarchy chart; flat Table on Dimension); Stacked Bar (Sales Mix % + Discount Penetration); **Reset filters** (`Reset - Page 1`, Data + Display On); Persist hierarchy level Off |
 | **Quarterly Distribution** (Page 2, 30 visuals) | **Built** | Synced Year, Quarter, Department, Region, Location Type, Count/% slicers; **Reset filters** button (`Reset – Page 2`); 100% Stacked Column (Last 4 Quarters); Selected Quarter table (Band, Items, % Items, Net Sales, Mix %); Last 4 Quarters table; Moved Items table (`Band Moved = 1`, `Item ID` key kept, Field-value font + fill conditional formatting on `To`) |
 | **Item Sales Detail** (Hidden drill-through, 23 visuals) | **Built** | `HiddenInViewMode`, `Drillthrough` binding on 12 fields with **Keep all filters** ON; **Back** button; `Filter Summary` card; `Records` card (`Detail Rows`, title = `Records`); transaction-line table (`SALE_DT` ungrouped, `LINE_NUM` Don't summarize, `Detail Line In Scope = 1`, `Item Band (Detail)`) |
-| **Bookmarks (`Reset - Page 1`, `Reset – Page 2`)** | **Built** | Both `All visuals`, `Data` ON, `Display` OFF, `Current page` ON (`preserveNewVisualVisibility` stripped from JSON for clean schema check) |
+| **Bookmarks** | **Built** | `Reset - Page 1` (Data + Display On — restores By Dimension layout), `Reset – Page 2`, `View - Dimension`, `View - Hierarchy` (Display On) |
 
 **Practice pages and extras — still not made:**
 
@@ -3462,7 +3534,7 @@ Do **not** claim: published app, `pDatabase`, Challenge canvas, Top N + Other, i
 
 ## 20. Master built vs not built — whole project
 
-<a id="20-master-built-vs-not-built--whole-project"></a>
+
 
 One place that answers “is X done?” for pipeline, history, and reporting. Update this when §1 or §19 changes. Detail for any “partial” row lives in the section cited.
 
@@ -3559,6 +3631,6 @@ One place that answers “is X done?” for pipeline, history, and reporting. Up
 
 ---
 
-*End of the project encyclopedia for pipeline + reporting status. Update §1, §19, and §20 when the `.pbip`, HIST target, or DAG changes. Tracked in git (no longer gitignored). Do not copy long status tables into the other context files — those files keep one job each (§1.4).*
+*End of the project encyclopedia for pipeline + reporting status. Update §1, §19, and §20 when the* `.pbip`*, HIST target, or DAG changes. Tracked in git (no longer gitignored). Do not copy long status tables into the other context files — those files keep one job each (§1.4).*
 
 [← §19](#19-reporting-guide--what-is-built-and-what-is-not) · [↑ Top](#1-current-project-situation) · [Doc map](#14-doc-map--one-job-per-file)

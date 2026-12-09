@@ -1,10 +1,10 @@
 # Agent handoff: airflow-medallion
 
-Attach this file at the start of a new chat when the task is **teaching the pipeline**. Last updated as a teaching contract **20 Nov 2026**; live status moved **28 Nov 2026**.
+Attach this file at the start of a new chat when the task is **teaching the pipeline**. Teaching contract **20 Nov 2026**; live status refreshed **9 Dec 2026**.
 
-**Live status** (databases, history load, what the Power BI file contains, built vs not): [`final_state.md`](final_state.md) §1, §19, §20. Do not extend this file into a second encyclopedia.
+**Live status** (databases, history, both reports, built vs not): [`final_state.md`](final_state.md) §1, §19, §20. Do not extend this file into a second encyclopedia.
 
-**Status of the course:** Lessons **1–14 done**. The DAG is `dags/retail_medallion_daily.py` (`retail_medallion_daily`), not `14_medallion_daily`. Later work — history clone and Report 1 — is outside the lesson sequence.
+**Status of the course:** Lessons **1–14 done**. DAG `dags/retail_medallion_daily.py`. Outside the lesson sequence (also done): HIST load on account **`KFLGVNL-HWB40045`**, Report 1 + Report 2 Import from `MEDALLION_HIST_DB.GOLD` (host `kflgvnl-hwb40045.snowflakecomputing.com`, user `PBI_READER`). Gold query contract: [`schema.md`](schema.md) · [`rules.md`](rules.md) · [`metrics.md`](metrics.md). Account move: [`snowflake_migration_guide.md`](snowflake_migration_guide.md).
 
 ## 1. Start here
 

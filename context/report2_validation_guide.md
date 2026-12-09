@@ -10,14 +10,16 @@
 
    This runs [`evidence/report2/validate_report2.sql`](../evidence/report2/validate_report2.sql) and writes [`evidence/report2/REPORT2_UAT.md`](../evidence/report2/REPORT2_UAT.md) with every Snowflake value filled in.
 2. In Desktop, open **DAX query view**, paste [`evidence/report2/validate_report2.dax`](../evidence/report2/validate_report2.dax) and run it. Screenshot each result tab (D01–D18, D08b) to `evidence/screenshots/report2/dax/`.
-3. In `REPORT2_UAT.md`, fill the *Power BI* columns from the DAX tabs, run the UAT script (§6) and the interaction tests (§7), then sign off.
+3. In `REPORT2_UAT.md`, fill the *Power BI* columns from the DAX tabs (or use the compact signed pack already under the report folder).
+
+**Signed / compact results (with screenshots):**  
+[`report/Sammit_Poudyal_Item_Location_Distribution/validation.md`](../report/Sammit_Poudyal_Item_Location_Distribution/validation.md)
 
 The phases below explain each check in detail.
 
-Use this after Page 1 dual-view (§9.6), Page 2, Reset, drill-through, and Next/Back are built.  
-**Proof file to fill:** [`evidence/REPORT2_VALIDATION.md`](../evidence/REPORT2_VALIDATION.md) (short; one row or one screenshot note per check).
+Use this after Page 1 dual-view (§9.6), Page 2, Reset, drill-through, and Next/Back are built.
 
-**Related:** build steps [`report2_guide.md`](report2_guide.md) · Snowflake numbers also in that guide §14.3.
+**Related:** build [`report2_guide.md`](report2_guide.md) · Gold contract [`schema.md`](schema.md) / [`rules.md`](rules.md) / [`metrics.md`](metrics.md) · host refresh [`snowflake_migration_guide.md`](snowflake_migration_guide.md) Phase 8.
 
 ---
 

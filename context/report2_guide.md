@@ -3,7 +3,8 @@
 **Goal:** Show buyers and store ops how items fall into **Performance Bands A–D**, how that mix looks by product and location attributes, and how bands **shift over the last four quarters**.
 
 **Database:** `MEDALLION_HIST_DB.GOLD` only (same as Report 1).  
-**You will practise:** field parameters, bookmarks, shapes/buttons, drill up/down, drill through, **dynamic** ABC banding in DAX, ranking + cumulative share.
+**Snowflake host:** `kflgvnl-hwb40045.snowflakecomputing.com` · Desktop login `PBI_READER` / `PBI_READER_ROLE`.  
+**You will practise:** field parameters, bookmarks, shapes/buttons, Dimension vs Drill-path charts, drill through, **dynamic** ABC banding in DAX, ranking + cumulative share.
 
 **Wireframes (your four screenshots):**
 
@@ -14,7 +15,7 @@
 | 3 | Quarterly Distribution Report (Count / %) | Page 2 (screenshots 3 and 4 are the same layout; the toggle shows **%** in the capture) |
 | — | Drill through – Item Sales Detail | Hidden page — **no screenshot**; build from the brief (§13) |
 
-**Related:** Report 1 [`report_guide.md`](report_guide.md) · HIST load [`history_bulk_guide.md`](history_bulk_guide.md) · inventory [`final_state.md`](final_state.md) §19.6 · **validate** [`report2_validation_guide.md`](report2_validation_guide.md) → proofs [`evidence/REPORT2_VALIDATION.md`](../evidence/REPORT2_VALIDATION.md).
+**Related:** Report 1 [`report_guide.md`](report_guide.md) · HIST [`history_bulk_guide.md`](history_bulk_guide.md) · inventory [`final_state.md`](final_state.md) §19.6 · Gold contract [`schema.md`](schema.md) / [`rules.md`](rules.md) / [`metrics.md`](metrics.md) · **validate** [`report2_validation_guide.md`](report2_validation_guide.md) → results [`../report/Sammit_Poudyal_Item_Location_Distribution/validation.md`](../report/Sammit_Poudyal_Item_Location_Distribution/validation.md) · account move [`snowflake_migration_guide.md`](snowflake_migration_guide.md).
 
 > **Sample numbers in the wireframe will not match yours.** The wireframe shows 5 departments and ~850 items. Your HIST data has **6 departments** and **~199 items**, so band counts will be smaller. Match the **structure and behaviour**, not the digits.
 

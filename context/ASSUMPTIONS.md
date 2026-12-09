@@ -8,6 +8,11 @@ target picture is [architecture-Simple view.png](architecture-Simple%20view.png)
 `DIM_DAY.WEEK_OF_YEAR_NUM` is an ISO week number; `YEAR_NUM` is calendar (no `iso_year` column).
 Prior-year week compares use `CALENDAR_DT - 364`, not `YEAR_NUM - 1` + week number.
 
+**Reporting account (as of Dec 2026):** Snowflake **`KFLGVNL-HWB40045`**
+(`kflgvnl-hwb40045.snowflakecomputing.com`). Both `.pbip` reports import
+`MEDALLION_HIST_DB.GOLD` via `PBI_READER` / `PBI_READER_ROLE`. The previous trial
+host is retired. See [snowflake_migration_guide.md](snowflake_migration_guide.md).
+
 ---
 
 ## Environment
@@ -16,8 +21,9 @@ Prior-year week compares use `CALENDAR_DT - 364`, not `YEAR_NUM - 1` + week numb
 |---|---|
 | Airflow **3.3.2** in Docker Compose (official image) | Matches "2.7+"; Snowflake provider already included, no custom image |
 | Learner on **Windows + PowerShell**; SQL run in **Snowsight** | No Astro CLI / SnowSQL required |
-| Snowflake trial with **ACCOUNTADMIN** | Enough to create warehouse, role, service user, stages |
+| Active Snowflake account **`KFLGVNL-HWB40045`** with **ACCOUNTADMIN** | Pipeline + HIST + both Power BI reports; old trial account expired |
 | Auth = **key pair**, user `AIRFLOW_SVC` (`TYPE = SERVICE`) | No password, no MFA for an unattended scheduler |
+| Power BI auth = `PBI_READER` (`LEGACY_SERVICE` + password) | Desktop refresh without MFA; SELECT-only on HIST Gold |
 | Port **8080** free (stop `day3-airflow` if needed) | Same default UI port |
 
 ---

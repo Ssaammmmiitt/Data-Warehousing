@@ -5,7 +5,7 @@ One DAG run = one business date `ds`. Days must load in order (`max_active_runs 
 Run every command from the project root.
 
 ```powershell
-cd C:\Users\sammit.poudyal\Desktop\Bootcamp\airflow-medallion
+cd C:\Users\sammit.poudyal\Desktop\Bootcamp\copied
 docker compose up -d
 ```
 

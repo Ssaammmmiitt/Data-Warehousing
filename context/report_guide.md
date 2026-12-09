@@ -2,6 +2,8 @@
 
 **File:** `report/Sammit_Poudyal_Sales_Performance_Dashboard/Report.pbip`  
 **Database:** `MEDALLION_HIST_DB.GOLD` only (never live `MEDALLION_DB`).  
+**Snowflake host:** `kflgvnl-hwb40045.snowflakecomputing.com` · warehouse `MEDALLION_WH`  
+**Desktop login:** `PBI_READER` / `PBI_READER_ROLE` (Database credentials).  
 **Format:** Power BI Project (`.pbip`).
 
 **Related docs (not duplicated here):**
@@ -9,13 +11,14 @@
 | Doc | Job |
 |-----|-----|
 | [`final_state.md`](final_state.md) §19–§20 | Full built / not-built inventory |
+| [`schema.md`](schema.md) · [`rules.md`](rules.md) · [`metrics.md`](metrics.md) | Gold columns, query rules, metric formulas |
+| [`snowflake_migration_guide.md`](snowflake_migration_guide.md) | Account move + Phase 8 refresh |
 | [`history_bulk_guide.md`](history_bulk_guide.md) | Load HIST |
-| [`history_data_brief.md`](history_data_brief.md) | How history files are generated |
 | [`ASSUMPTIONS.md`](ASSUMPTIONS.md) | Pipeline / teaching assumptions |
 
 **Desktop rule:** close Power BI before agent edits to the `.pbip`. Whatever Quarter is selected when you **Save** becomes the open default — leave **2026 Q4**.
 
-Snowsight check (no filters): `Net Sales` ≈ **40,588,605.49**.
+**Refresh:** Home → Refresh → Database user `PBI_READER`. If an old host appears, clear it under Data source settings. Snowsight check (no filters): `Net Sales` ≈ **40,588,605.49**.
 
 ---
 
